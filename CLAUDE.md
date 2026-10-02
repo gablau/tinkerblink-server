@@ -75,12 +75,12 @@ Punti d'ingresso utili:
 Si usano JDK e Maven di `buildtools/` (Maven non è nel PATH). Da Git Bash, nella radice:
 
 ```bash
-export JAVA_HOME="$PWD/buildtools/jdk-11.0.15.1"      # oppure jdk-21.0.12.1+1
-export PATH="$JAVA_HOME/bin:$PWD/buildtools/apache-maven-3.8.6/bin:$PATH"
+source setenv.sh                  # JDK 21 e Maven di buildtools/ nel PATH della shell
 mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-<versione>.jar
 ```
 
-- Il `pom.xml` compila ancora con `release 11`, ma build e test passano anche con il JDK 21.
+- Il `pom.xml` compila con `release 21`: serve il JDK 21 sia per la build sia per far girare
+  il jar (il JDK 11 di `buildtools/` non basta più).
 - Checkstyle gira a ogni build (`checkstyle.xml`) e la fa fallire: righe fino a 120 caratteri,
   file che finiscono con un a capo LF.
 - Avvio: `java -jar server-<versione>.jar -dataFolder <cartella>`.
