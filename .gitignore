@@ -3,5 +3,6 @@
 .idea
 target
 *.log
+*.log.*
 dependency-reduced-pom.xml
 buildtools
