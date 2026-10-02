@@ -42,7 +42,7 @@
         </dependency>
 
         <dependency>
-            <groupId>com.github.kenglxn.qrgen</groupId>
+            <groupId>com.github.kenglxn.QRGen.javase</groupId>
             <artifactId>javase</artifactId>
             <version>${qrgen.version}</version>
         </dependency>

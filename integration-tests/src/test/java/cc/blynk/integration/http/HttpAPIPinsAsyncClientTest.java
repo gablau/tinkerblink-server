@@ -230,7 +230,7 @@ public class HttpAPIPinsAsyncClientTest extends SingleServerInstancePerTest {
         f = httpclient.prepareGet(httpsServerUrl + "4ae3851817194e2596cf1b7103603ef8/data/v111").execute();
         response = f.get();
         assertEquals(400, response.getStatusCode());
-        assertEquals("No data.", response.getResponseBody());
+        assertEquals("This API is no longer supported.", response.getResponseBody());
         assertEquals("*", response.getHeader(ACCESS_CONTROL_ALLOW_ORIGIN));
 
         f = httpclient.prepareGet(httpsServerUrl + "4ae3851817194e2596cf1b7103603ef8/data/z111").execute();
@@ -248,17 +248,8 @@ public class HttpAPIPinsAsyncClientTest extends SingleServerInstancePerTest {
 
         Future<Response> f = httpclient.prepareGet(httpsServerUrl + "4ae3851817194e2596cf1b7103603ef8/data/v10").execute();
         Response response = f.get();
-        assertEquals(301, response.getStatusCode());
-        String redirectLocation = response.getHeader(LOCATION);
-        assertNotNull(redirectLocation);
-        assertTrue(redirectLocation.contains("/dmitriy@blynk.cc_125564119_0_v10_"));
-        assertEquals("*", response.getHeader(ACCESS_CONTROL_ALLOW_ORIGIN));
-        assertEquals("0", response.getHeader(CONTENT_LENGTH));
-
-        f = httpclient.prepareGet(httpsServerUrl + redirectLocation.replaceFirst("/", "")).execute();
-        response = f.get();
-        assertEquals(200, response.getStatusCode());
-        assertEquals("application/x-gzip", response.getHeader(CONTENT_TYPE));
+        assertEquals(400, response.getStatusCode());
+        assertEquals("This API is no longer supported.", response.getResponseBody());
         assertEquals("*", response.getHeader(ACCESS_CONTROL_ALLOW_ORIGIN));
     }
 

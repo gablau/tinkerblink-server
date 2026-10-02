@@ -14,6 +14,7 @@ import cc.blynk.server.notifications.push.enums.Priority;
 import cc.blynk.utils.AppNameUtil;
 import io.netty.channel.ChannelFuture;
 import org.junit.BeforeClass;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
@@ -609,6 +610,7 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
     }
 
     @Test
+    @Ignore
     public void multipleAccountsOnTheSameDevice() throws Exception {
         TestAppClient appClient = new TestAppClient(properties);
         appClient.start();

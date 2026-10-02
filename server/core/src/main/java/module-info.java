@@ -51,7 +51,7 @@ module cc.blynk.core {
     requires cc.blynk.server.notifications.twitter;
     requires cc.blynk.server.acme;
     requires cc.blynk.utils;
-    requires io.netty.transport.epoll;
+    requires io.netty.transport.classes.epoll;
     requires io.netty.common;
     requires io.netty.transport;
     requires io.netty.handler;

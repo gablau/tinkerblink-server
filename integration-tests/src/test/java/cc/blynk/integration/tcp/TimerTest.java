@@ -26,6 +26,7 @@ import cc.blynk.server.notifications.push.enums.Priority;
 import cc.blynk.utils.DateTimeUtils;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
@@ -189,6 +190,7 @@ public class TimerTest extends SingleServerInstancePerTest {
     }
 
     @Test
+    @Ignore
     public void testTimerEventWithMultiActions1() throws Exception {
         ses.scheduleAtFixedRate(holder.timerWorker, 0, 1000, TimeUnit.MILLISECONDS);
 

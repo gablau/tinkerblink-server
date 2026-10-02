@@ -4,7 +4,7 @@
     <Appenders>
 
         <RollingFile name="postgresDBLog" fileName="${sys:logs.folder}/postgres.log"
-              filePattern="${sys:logs.folder}/archive/postgres.log.%d{yyyy-MM-dd}">
+              filePattern="${sys:logs.folder}/archive/postgres.%d{yyyy-MM-dd}.log.zip">
             <PatternLayout>
                 <pattern>%d{HH:mm:ss.SSS} - %msg%n</pattern>
             </PatternLayout>
@@ -14,7 +14,7 @@
         </RollingFile>
 
         <RollingFile name="workersLog" fileName="${sys:logs.folder}/worker.log"
-                     filePattern="${sys:logs.folder}/archive/worker.log.%d{yyyy-MM-dd}">
+                     filePattern="${sys:logs.folder}/archive/worker.%d{yyyy-MM-dd}.log.zip">
             <PatternLayout>
                 <pattern>%d{HH:mm:ss.SSS} - %msg%n</pattern>
             </PatternLayout>
@@ -24,7 +24,7 @@
         </RollingFile>
 
         <RollingFile name="statsLog" fileName="${sys:logs.folder}/stats.log"
-                     filePattern="${sys:logs.folder}/archive/stats.log.%d{yyyy-MM-dd}">
+                     filePattern="${sys:logs.folder}/archive/stats.%d{yyyy-MM-dd}.log.zip">
             <PatternLayout>
                 <pattern>%msg%n</pattern>
             </PatternLayout>
@@ -34,7 +34,7 @@
         </RollingFile>
 
         <RollingFile name="userLog" fileName="${sys:logs.folder}/blynk.log"
-                     filePattern="${sys:logs.folder}/archive/blynk.log.%d{yyyy-MM-dd}">
+                     filePattern="${sys:logs.folder}/archive/blynk.%d{yyyy-MM-dd}.log.zip">
             <PatternLayout>
                 <pattern>%d{HH:mm:ss.SSS} %-5level- %msg%n</pattern>
             </PatternLayout>

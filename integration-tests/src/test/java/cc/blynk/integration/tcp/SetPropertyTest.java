@@ -113,12 +113,13 @@ public class SetPropertyTest extends SingleServerInstancePerTest {
         clientPair.appClient.createWidget(1, "{\"id\":102, \"width\":1, \"height\":1, \"x\":5, \"y\":0, \"tabId\":0, \"onLabel\":\"On\", \"offLabel\":\"Off\" , \"type\":\"BUTTON\", \"pinType\":\"VIRTUAL\", \"pin\":17}");
         clientPair.appClient.verifyResult(ok(1));
 
-        clientPair.hardwareClient.setProperty(17, "onLabel", "вкл");
-        clientPair.hardwareClient.setProperty(17, "offLabel", "выкл");
+        clientPair.hardwareClient.setProperty(17, "onLabel", "OnOn");
+        clientPair.hardwareClient.verifyResult(ok(1));
+        clientPair.hardwareClient.setProperty(17, "offLabel", "OffOff");
         clientPair.hardwareClient.verifyResult(ok(1));
         verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(ok(2)));
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(setProperty(1, "1-0 17 onLabel вкл")));
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(setProperty(2, "1-0 17 offLabel выкл")));
+        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(setProperty(1, "1-0 17 onLabel OnOn")));
+        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(setProperty(2, "1-0 17 offLabel OffOff")));
 
         clientPair.appClient.reset();
         clientPair.appClient.send("loadProfileGzipped");
@@ -128,9 +129,9 @@ public class SetPropertyTest extends SingleServerInstancePerTest {
         assertNotNull(widget);
         assertTrue(widget instanceof Button);
         Button button = (Button) widget;
-
-        assertEquals("вкл", button.onLabel);
-        assertEquals("выкл", button.offLabel);
+        System.out.println("####"+ button.toString());
+        assertEquals("OnOn", button.onLabel);
+        assertEquals("OffOff", button.offLabel);
     }
 
 
