@@ -187,8 +187,8 @@
         <jackson-databind.version>2.22.3</jackson-databind.version>
         <disruptor.version>3.4.4</disruptor.version>
         <async-http-client.version>2.16.1</async-http-client.version>
-        <postgresql.version>42.3.3</postgresql.version>
-        <HikariCP.version>3.4.5</HikariCP.version>
+        <postgresql.version>42.7.13</postgresql.version>
+        <HikariCP.version>7.1.0</HikariCP.version>
         <qrgen.version>2.2.0</qrgen.version>
         <bcpg-jdk15on.version>1.70</bcpg-jdk15on.version>
         <acme4j-client.version>2.14</acme4j-client.version>
