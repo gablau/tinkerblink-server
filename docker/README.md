@@ -36,6 +36,7 @@ tuoi file in `config/override.d/` (in ordine di nome, l'ultimo valore vince).
 1. Crea `docker/override.d/50-local.properties`, per esempio:
    ```properties
    server.host=iot.example.com
+   reset.password.url=https://iot.example.com
    ntfy.url=https://ntfy.example.com
    ntfy.token=tk_xxxxxxxx
    #certificati montati in /opt/blynk/certs
