@@ -52,18 +52,21 @@ public class WebhookProcessor extends NotificationBase {
     private static final String CONTENT_TYPE = "Content-Type";
 
     private final AsyncHttpClient httpclient;
+    private final WebhookNameResolver nameResolver;
     private final GlobalStats globalStats;
     private final int responseSizeLimit;
     private final String email;
     private final int webhookFailureLimit;
 
     public WebhookProcessor(DefaultAsyncHttpClient httpclient,
+                            WebhookNameResolver nameResolver,
                             long quotaFrequencyLimit,
                             int responseSizeLimit,
                             int failureLimit,
                             GlobalStats stats, String email) {
         super(quotaFrequencyLimit);
         this.httpclient = httpclient;
+        this.nameResolver = nameResolver;
         this.globalStats = stats;
         this.responseSizeLimit = responseSizeLimit;
         this.email = email;
@@ -93,7 +96,8 @@ public class WebhookProcessor extends NotificationBase {
 
         BoundRequestBuilder builder;
         try {
-            builder = httpclient.prepare(webHook.method.name(), newUrl);
+            builder = httpclient.prepare(webHook.method.name(), newUrl)
+                    .setNameResolver(nameResolver);
         } catch (NumberFormatException nfe) {
             //this is known possible error due to malformed input
             //https://github.com/blynkkk/blynk-server/issues/1001

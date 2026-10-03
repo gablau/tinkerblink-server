@@ -13,6 +13,7 @@ import cc.blynk.server.core.dao.ota.OTAManager;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.widgets.ui.reporting.ReportScheduler;
 import cc.blynk.server.core.processors.EventorProcessor;
+import cc.blynk.server.core.processors.WebhookNameResolver;
 import cc.blynk.server.core.stats.GlobalStats;
 import cc.blynk.server.db.DBManager;
 import cc.blynk.server.db.ReportingDBManager;
@@ -84,6 +85,8 @@ public class Holder {
 
     public final ClientIp clientIp;
 
+    public final WebhookNameResolver webhookNameResolver;
+
     public Holder(ServerProperties serverProperties, MailProperties mailProperties, boolean restore) {
         disableNettyLeakDetector();
         this.props = serverProperties;
@@ -151,6 +154,7 @@ public class Holder {
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
         this.loginAttemptLimiter = new LoginAttemptLimiter(serverProperties);
         this.clientIp = new ClientIp(serverProperties.getProperty("trusted.proxies"));
+        this.webhookNameResolver = new WebhookNameResolver(serverProperties.getProperty("webhooks.allowed.hosts"));
     }
 
     //for tests only
@@ -208,6 +212,7 @@ public class Holder {
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
         this.loginAttemptLimiter = new LoginAttemptLimiter(serverProperties);
         this.clientIp = new ClientIp(serverProperties.getProperty("trusted.proxies"));
+        this.webhookNameResolver = new WebhookNameResolver(serverProperties.getProperty("webhooks.allowed.hosts"));
 
     }
 

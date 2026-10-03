@@ -34,7 +34,7 @@ public class MobileHardwareResendFromBTLogic extends BaseProcessorHandler {
     private final SessionDao sessionDao;
 
     public MobileHardwareResendFromBTLogic(Holder holder, String email) {
-        super(holder.eventorProcessor, new WebhookProcessor(holder.asyncHttpClient,
+        super(holder.eventorProcessor, new WebhookProcessor(holder.asyncHttpClient, holder.webhookNameResolver,
                 holder.limits.webhookPeriodLimitation,
                 holder.limits.webhookResponseSizeLimitBytes,
                 holder.limits.webhookFailureLimit,

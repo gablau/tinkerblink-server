@@ -46,7 +46,7 @@ public class MobileHardwareLogic extends BaseProcessorHandler {
     private final SessionDao sessionDao;
 
     public MobileHardwareLogic(Holder holder, String email) {
-        super(holder.eventorProcessor, new WebhookProcessor(holder.asyncHttpClient,
+        super(holder.eventorProcessor, new WebhookProcessor(holder.asyncHttpClient, holder.webhookNameResolver,
                 holder.limits.webhookPeriodLimitation,
                 holder.limits.webhookResponseSizeLimitBytes,
                 holder.limits.webhookFailureLimit,
