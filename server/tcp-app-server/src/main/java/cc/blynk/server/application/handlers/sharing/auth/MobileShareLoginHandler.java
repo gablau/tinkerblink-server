@@ -1,6 +1,7 @@
 package cc.blynk.server.application.handlers.sharing.auth;
 
 import cc.blynk.server.Holder;
+import cc.blynk.server.core.ClientIp;
 import cc.blynk.server.application.handlers.main.auth.MobileGetServerHandler;
 import cc.blynk.server.application.handlers.main.auth.MobileLoginHandler;
 import cc.blynk.server.application.handlers.main.auth.MobileRegisterHandler;
@@ -66,11 +67,20 @@ public class MobileShareLoginHandler extends SimpleChannelInboundHandler<ShareLo
         ///.trim() is not used for back compatibility
         String userName = email.toLowerCase();
 
+        String ip = ClientIp.of(ctx.channel());
+        var limiter = holder.loginAttemptLimiter;
+        if (limiter.isBlocked(ip)) {
+            log.warn("Share login of '{}' refused: {} is blocked after too many failed logins.", userName, ip);
+            ctx.writeAndFlush(notAllowed(messageId), ctx.voidPromise());
+            return;
+        }
+
         SharedTokenValue tokenValue = holder.tokenManager.getUserBySharedToken(token);
 
         if (tokenValue == null || !tokenValue.user.email.equals(userName)) {
             log.debug("Share token is invalid. User : {}, token {}, {}",
-                    userName, token, ctx.channel().remoteAddress());
+                    userName, token, ip);
+            limiter.failed(ip, "share login");
             ctx.writeAndFlush(notAllowed(messageId), ctx.voidPromise());
             return;
         }
@@ -81,11 +91,13 @@ public class MobileShareLoginHandler extends SimpleChannelInboundHandler<ShareLo
         DashBoard dash = user.profile.getDashById(dashId);
         if (!dash.isShared) {
             log.debug("Dashboard is not shared. User : {}, token {}, {}",
-                    userName, token, ctx.channel().remoteAddress());
+                    userName, token, ip);
+            limiter.failed(ip, "share login");
             ctx.writeAndFlush(notAllowed(messageId), ctx.voidPromise());
             return;
         }
 
+        limiter.succeeded(ip);
         cleanPipeline(ctx.pipeline());
         MobileShareStateHolder mobileShareStateHolder = new MobileShareStateHolder(user, version, token, dashId);
         ctx.pipeline().addLast("AAppSHareHandler", new MobileShareHandler(holder, mobileShareStateHolder));

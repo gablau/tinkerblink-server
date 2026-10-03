@@ -124,6 +124,8 @@ public class MobileAndHttpsServer extends BaseServer {
             public void channelRead(ChannelHandlerContext ctx, Object msg) {
                 var req = (FullHttpRequest) msg;
                 var uri = req.uri();
+                //behind nginx: remember the real client address (login limits, admin filter, logs)
+                holder.clientIp.rememberForwardedAddress(ctx.channel(), req.headers());
 
                 log.trace("In http and websocket unificator handler.");
                 if (uri.equals("/")) {

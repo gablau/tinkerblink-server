@@ -1,6 +1,8 @@
 package cc.blynk.server;
 
 import cc.blynk.server.core.BlockingIOProcessor;
+import cc.blynk.server.core.ClientIp;
+import cc.blynk.server.core.LoginAttemptLimiter;
 import cc.blynk.server.core.dao.FileManager;
 import cc.blynk.server.core.dao.ReportingDiskDao;
 import cc.blynk.server.core.dao.SessionDao;
@@ -78,6 +80,10 @@ public class Holder {
 
     public final TokensPool tokensPool;
 
+    public final LoginAttemptLimiter loginAttemptLimiter;
+
+    public final ClientIp clientIp;
+
     public Holder(ServerProperties serverProperties, MailProperties mailProperties, boolean restore) {
         disableNettyLeakDetector();
         this.props = serverProperties;
@@ -143,6 +149,8 @@ public class Holder {
 
         this.sslContextHolder = new SslContextHolder(props);
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
+        this.loginAttemptLimiter = new LoginAttemptLimiter(serverProperties);
+        this.clientIp = new ClientIp(serverProperties.getProperty("trusted.proxies"));
     }
 
     //for tests only
@@ -198,6 +206,8 @@ public class Holder {
 
         this.sslContextHolder = new SslContextHolder(props);
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
+        this.loginAttemptLimiter = new LoginAttemptLimiter(serverProperties);
+        this.clientIp = new ClientIp(serverProperties.getProperty("trusted.proxies"));
 
     }
 

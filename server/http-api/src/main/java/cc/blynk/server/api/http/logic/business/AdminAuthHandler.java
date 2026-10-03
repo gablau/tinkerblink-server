@@ -3,16 +3,20 @@ package cc.blynk.server.api.http.logic.business;
 import cc.blynk.core.http.BaseHttpHandler;
 import cc.blynk.core.http.Response;
 import cc.blynk.core.http.annotation.Consumes;
+import cc.blynk.core.http.annotation.Context;
 import cc.blynk.core.http.annotation.FormParam;
 import cc.blynk.core.http.annotation.POST;
 import cc.blynk.core.http.annotation.Path;
 import cc.blynk.server.Holder;
+import cc.blynk.server.core.ClientIp;
+import cc.blynk.server.core.LoginAttemptLimiter;
 import cc.blynk.server.core.dao.SessionDao;
 import cc.blynk.server.core.dao.UserDao;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.http.MediaType;
 import io.netty.channel.ChannelHandler;
+import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.http.cookie.Cookie;
 import io.netty.handler.codec.http.cookie.DefaultCookie;
 import io.netty.handler.codec.http.cookie.ServerCookieEncoder;
@@ -33,32 +37,40 @@ public class AdminAuthHandler extends BaseHttpHandler {
     private static final int COOKIE_EXPIRE_TIME = 30 * 60 * 60 * 24;
 
     private final UserDao userDao;
+    private final LoginAttemptLimiter loginAttemptLimiter;
 
     public AdminAuthHandler(Holder holder, String adminRootPath) {
         super(holder, adminRootPath);
         this.userDao = holder.userDao;
+        this.loginAttemptLimiter = holder.loginAttemptLimiter;
     }
 
     @POST
     @Consumes(value = MediaType.APPLICATION_FORM_URLENCODED)
     @Path("/login")
-    public Response login(@FormParam("email") String email,
+    public Response login(@Context ChannelHandlerContext ctx,
+                          @FormParam("email") String email,
                           @FormParam("password") String password) {
 
         if (email == null || password == null) {
             return redirect(rootPath);
         }
 
+        String ip = ClientIp.of(ctx.channel());
+        if (loginAttemptLimiter.isBlocked(ip)) {
+            log.warn("Admin login of '{}' refused: {} is blocked after too many failed logins.", email, ip);
+            return redirect(rootPath);
+        }
+
         User user = userDao.getByName(email, AppNameUtil.BLYNK);
 
-        if (user == null || !user.isSuperAdmin) {
+        if (user == null || !user.isSuperAdmin || !password.equals(user.pass)) {
+            log.warn("Admin login failed for '{}'. {}", email, ip);
+            loginAttemptLimiter.failed(ip, "admin login");
             return redirect(rootPath);
         }
 
-        if (!password.equals(user.pass)) {
-            return redirect(rootPath);
-        }
-
+        loginAttemptLimiter.succeeded(ip);
         Response response = redirect(rootPath);
 
         log.debug("Admin login is successful. Redirecting to {}", rootPath);

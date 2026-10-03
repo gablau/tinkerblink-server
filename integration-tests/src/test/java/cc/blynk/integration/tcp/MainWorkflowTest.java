@@ -196,6 +196,26 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
     }
 
     @Test
+    public void loginBlockedAfterTooManyFailures() throws Exception {
+        holder.props.setProperty("login.attempts.max", "3");
+        try {
+            TestAppClient appClient = new TestAppClient(properties);
+            appClient.start();
+            for (int i = 1; i <= 3; i++) {
+                appClient.login(getUserName(), "wrong");
+                appClient.verifyResult(new ResponseMessage(i, USER_NOT_AUTHENTICATED));
+            }
+
+            //blocked even with the right password
+            appClient.login(getUserName(), "1");
+            appClient.verifyResult(notAllowed(4));
+        } finally {
+            holder.props.setProperty("login.attempts.max", "100000");
+            holder.loginAttemptLimiter.clear();
+        }
+    }
+
+    @Test
     public void createBasicProfile() throws Exception {
         TestAppClient appClient = new TestAppClient(properties);
 

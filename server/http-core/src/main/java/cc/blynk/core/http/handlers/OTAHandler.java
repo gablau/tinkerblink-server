@@ -18,6 +18,7 @@ package cc.blynk.core.http.handlers;
 import cc.blynk.core.http.AuthHeadersBaseHttpHandler;
 import cc.blynk.core.http.Response;
 import cc.blynk.server.Holder;
+import cc.blynk.server.core.LoginAttemptLimiter;
 import cc.blynk.server.core.dao.SessionDao;
 import cc.blynk.server.core.dao.TokenManager;
 import cc.blynk.server.core.dao.TokenValue;
@@ -47,6 +48,7 @@ public class OTAHandler extends UploadHandler {
     private final TokenManager tokenManager;
     private final SessionDao sessionDao;
     private final UserDao userDao;
+    private final LoginAttemptLimiter loginAttemptLimiter;
     private QueryStringDecoder queryStringDecoder;
     private final OTAManager otaManager;
 
@@ -55,6 +57,7 @@ public class OTAHandler extends UploadHandler {
         this.tokenManager = holder.tokenManager;
         this.sessionDao = holder.sessionDao;
         this.userDao = holder.userDao;
+        this.loginAttemptLimiter = holder.loginAttemptLimiter;
         this.otaManager = holder.otaManager;
     }
 
@@ -62,7 +65,8 @@ public class OTAHandler extends UploadHandler {
     public boolean accept(ChannelHandlerContext ctx, HttpRequest req) {
         if (req.method() == HttpMethod.POST && req.uri().startsWith(handlerUri)) {
             try {
-                User superAdmin = AuthHeadersBaseHttpHandler.validateAuth(userDao, req);
+                User superAdmin = AuthHeadersBaseHttpHandler.validateAuth(
+                        userDao, loginAttemptLimiter, ctx.channel(), req);
                 if (superAdmin != null) {
                     ctx.channel().attr(AuthHeadersBaseHttpHandler.USER).set(superAdmin);
                     queryStringDecoder = new QueryStringDecoder(req.uri());

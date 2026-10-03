@@ -5,13 +5,13 @@ import cc.blynk.server.application.handlers.main.MobileHandler;
 import cc.blynk.server.application.handlers.main.MobileResetPasswordHandler;
 import cc.blynk.server.application.handlers.sharing.auth.MobileShareLoginHandler;
 import cc.blynk.server.common.handlers.UserNotLoggedHandler;
+import cc.blynk.server.core.ClientIp;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.auth.Session;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.protocol.model.messages.appllication.LoginMessage;
 import cc.blynk.server.internal.ReregisterChannelUtil;
 import cc.blynk.utils.AppNameUtil;
-import cc.blynk.utils.IPUtils;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -97,26 +97,38 @@ public class MobileLoginHandler extends SimpleChannelInboundHandler<LoginMessage
 
     private void blynkLogin(ChannelHandlerContext ctx, int msgId, String email, String pass,
                             Version version, String appName) {
+        var ip = ClientIp.of(ctx.channel());
+        var limiter = holder.loginAttemptLimiter;
+        if (limiter.isBlocked(ip)) {
+            log.warn("Login of '{}' refused: {} is blocked after too many failed logins.", email, ip);
+            ctx.writeAndFlush(notAllowed(msgId), ctx.voidPromise());
+            return;
+        }
+
         var user = holder.userDao.getByName(email, appName);
 
         if (user == null) {
-            log.warn("User '{}' not registered. {}", email, ctx.channel().remoteAddress());
+            log.warn("User '{}' not registered. {}", email, ip);
+            limiter.failed(ip, "app login");
             ctx.writeAndFlush(notRegistered(msgId), ctx.voidPromise());
             return;
         }
 
         if (user.pass == null) {
-            log.warn("Facebook user '{}' tries to login with pass. {}", email, ctx.channel().remoteAddress());
+            log.warn("Facebook user '{}' tries to login with pass. {}", email, ip);
+            limiter.failed(ip, "app login");
             ctx.writeAndFlush(facebookUserLoginWithPass(msgId), ctx.voidPromise());
             return;
         }
 
         if (!user.pass.equals(pass)) {
-            log.warn("User '{}' credentials are wrong. {}", email, ctx.channel().remoteAddress());
+            log.warn("User '{}' credentials are wrong. {}", email, ip);
+            limiter.failed(ip, "app login");
             ctx.writeAndFlush(notAuthenticated(msgId), ctx.voidPromise());
             return;
         }
 
+        limiter.succeeded(ip);
         login(ctx, msgId, user, version);
     }
 
@@ -146,7 +158,7 @@ public class MobileLoginHandler extends SimpleChannelInboundHandler<LoginMessage
 
     private void completeLogin(Channel channel, Session session, User user, int msgId, Version version) {
         if (allowStoreIp) {
-            user.lastLoggedIP = IPUtils.getIp(channel.remoteAddress());
+            user.lastLoggedIP = ClientIp.of(channel);
         }
         user.lastLoggedAt = System.currentTimeMillis();
 
