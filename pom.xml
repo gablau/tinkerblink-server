@@ -183,9 +183,9 @@
         <!-- dependencies -->
         <netty.version>4.1.138.Final</netty.version>
         <netty.boring.ssl.version>2.0.84.Final</netty.boring.ssl.version>
-        <log4j2.version>2.18.0</log4j2.version>
+        <log4j2.version>2.26.1</log4j2.version>
         <jackson-databind.version>2.13.3</jackson-databind.version>
-        <disruptor.version>3.4.2</disruptor.version>
+        <disruptor.version>3.4.4</disruptor.version>
         <async-http-client.version>2.12.3</async-http-client.version>
         <postgresql.version>42.3.3</postgresql.version>
         <HikariCP.version>3.4.5</HikariCP.version>
