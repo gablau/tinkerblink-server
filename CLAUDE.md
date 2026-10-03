@@ -39,7 +39,8 @@ Lingua di lavoro: italiano. Codice, commenti nel codice e messaggi di commit in 
 pom.xml                    parent Maven (versioni delle dipendenze), 0.41.18-SNAPSHOT
 server/
   utils/                   proprietà (*.properties), hash, token, validatori, strutture dati
-  notifications/           email, push (GCM/FCM, da sostituire con ntfy), sms, twitter
+  notifications/           email, push (ntfy: NtfyWrapper, configurato con ntfy.* in
+                           server.properties, un topic per progetto), sms, twitter
   acme/                    certificati Let's Encrypt interni (in produzione li gestisce nginx)
   core/                    modello (User, Profile, DashBoard, widget), DAO, protocollo, Holder,
                            DB opzionale (Postgres), reporting, worker
