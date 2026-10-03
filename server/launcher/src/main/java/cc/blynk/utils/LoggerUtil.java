@@ -23,7 +23,7 @@ public final class LoggerUtil {
     public static void configureLogging(BaseProperties serverProperties) {
         //required to make all loggers async with LMAX disruptor
         System.setProperty("log4j2.contextSelector", "org.apache.logging.log4j.core.async.AsyncLoggerContextSelector");
-        System.setProperty("AsyncLogger.RingBufferSize",
+        System.setProperty("log4j2.asyncLoggerRingBufferSize",
                 serverProperties.getProperty("async.logger.ring.buffer.size", "2048"));
 
         //configurable folder for logs via property.
