@@ -117,6 +117,7 @@ public class CommandStat {
     public int webhooks;
 
     public int appTotal;
+    //MQTT was removed: kept, always 0, because the reporting DB table has this column
     public int mqttTotal;
 
     void assign(short field, int val) {

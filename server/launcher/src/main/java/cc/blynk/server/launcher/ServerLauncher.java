@@ -4,7 +4,6 @@ import cc.blynk.server.Holder;
 import cc.blynk.server.servers.BaseServer;
 import cc.blynk.server.servers.application.MobileAndHttpsServer;
 import cc.blynk.server.servers.hardware.HardwareAndHttpAPIServer;
-import cc.blynk.server.servers.hardware.MQTTHardwareServer;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.JarUtil;
 import cc.blynk.utils.LoggerUtil;
@@ -24,11 +23,10 @@ import java.util.Map;
 /**
  * Entry point for server launch.
  *
- * By default starts 4 servers on different ports:
+ * By default starts 2 servers on different ports:
  *
  * 1 server socket for HTTP API, Blynk hardware protocol, web sockets (8080 default)
  * 1 server socket for HTTPS API, Blynk app protocol, hardware secured blynkapp, web sockets (9443 default)
- * 1 server socket for MQTT (8440 default)
  *
  * In addition launcher start all related to business logic threads like saving user profiles thread, timers
  * processing thread, properties reload thread and shutdown hook tread.
@@ -97,8 +95,7 @@ public final class ServerLauncher {
 
         BaseServer[] servers = new BaseServer[] {
                 new HardwareAndHttpAPIServer(holder),
-                new MobileAndHttpsServer(holder),
-                new MQTTHardwareServer(holder)
+                new MobileAndHttpsServer(holder)
         };
 
         if (startServers(servers)) {
