@@ -109,21 +109,4 @@ public class SslContextHolder {
         }
         return sslContextBuilder.build();
     }
-
-    public static SslContext build(File serverCert, File serverKey, String serverPass,
-                                   SslProvider sslProvider, File clientCert) throws SSLException {
-        log.info("Creating SSL context for cert '{}', key '{}', key pass '{}'",
-                serverCert.getAbsolutePath(), serverKey.getAbsoluteFile(), serverPass);
-        if (serverPass == null || serverPass.isEmpty()) {
-            return SslContextBuilder.forServer(serverCert, serverKey)
-                    .sslProvider(sslProvider)
-                    .trustManager(clientCert)
-                    .build();
-        } else {
-            return SslContextBuilder.forServer(serverCert, serverKey, serverPass)
-                    .sslProvider(sslProvider)
-                    .trustManager(clientCert)
-                    .build();
-        }
-    }
 }

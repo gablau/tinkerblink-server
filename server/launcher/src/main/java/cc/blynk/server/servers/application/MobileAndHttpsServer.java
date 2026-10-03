@@ -7,7 +7,6 @@ import cc.blynk.core.http.handlers.OTAHandler;
 import cc.blynk.core.http.handlers.StaticFile;
 import cc.blynk.core.http.handlers.StaticFileEdsWith;
 import cc.blynk.core.http.handlers.StaticFileHandler;
-import cc.blynk.core.http.handlers.UploadHandler;
 import cc.blynk.core.http.handlers.url.UrlReWriterHandler;
 import cc.blynk.server.Holder;
 import cc.blynk.server.admin.http.handlers.IpFilterHandler;
@@ -157,8 +156,7 @@ public class MobileAndHttpsServer extends BaseServer {
 
                 var pipeline = ctx.pipeline();
 
-                pipeline.addLast(new UploadHandler(holder.props.jarPath, "/upload", "/static/ota"))
-                        .addLast(new OTAHandler(holder, rootPath + "/ota/start", "/static/ota"))
+                pipeline.addLast(new OTAHandler(holder, rootPath + "/ota/start", "/static/ota"))
                         //before adminAuthHandler: it must also see /logout to invalidate the session
                         .addLast(authCookieHandler)
                         .addLast(adminAuthHandler)
