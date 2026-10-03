@@ -55,6 +55,9 @@ server/
 client/                    client da riga di comando, usato dai test d'integrazione
 integration-tests/         test d'integrazione: avviano server veri su porte di test
 docs/PIANO.md              piano dell'aggiornamento, decisioni, stato delle fasi
+docs/SICUREZZA.md          analisi di sicurezza: punti S1–S14 con correzioni proposte
+Dockerfile, docker-compose*.yml, docker/   immagine e compose (con o senza PostgreSQL),
+                           istruzioni in docker/README.md
 buildtools/                JDK 21 (Temurin 21.0.12), Maven 3.9.16, Postgres 14.5 di test;
                            restano JDK 11 e Maven 3.8.6 del 2022, non più usati
                            (esclusa da git)
@@ -84,6 +87,19 @@ mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-
 - Checkstyle gira a ogni build (`checkstyle.xml`) e la fa fallire: righe fino a 120 caratteri,
   file che finiscono con un a capo LF.
 - Avvio: `java -jar server-<versione>.jar -dataFolder <cartella>`.
+
+## Docker
+
+```bash
+docker compose up -d --build                                              # senza database
+docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build  # con PostgreSQL (.env con le password)
+```
+
+- Immagine multi-stage: build Maven 3.9 + JDK 21, runtime JRE 21, utente non root, dati in `/data`,
+  log in `/logs`. Configurazione: `docker/config/server.properties` + `config/override.d/*.properties`;
+  con `BLYNK_DB_HOST` l'entrypoint genera `db.properties` e attiva il database.
+- Per provarlo senza toccare i volumi veri: `-p <progetto di prova>`, porte con `BLYNK_HTTP_PORT` /
+  `BLYNK_HTTPS_PORT`, e un override che monta una copia dei `.user` su `/data`; alla fine `down -v`.
 
 ## Test
 
