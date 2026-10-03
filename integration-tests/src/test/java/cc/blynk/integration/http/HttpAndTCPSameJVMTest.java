@@ -29,6 +29,7 @@ import cc.blynk.server.servers.hardware.HardwareAndHttpAPIServer;
 import cc.blynk.utils.DateTimeUtils;
 import cc.blynk.utils.properties.ServerProperties;
 import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
 import com.google.zxing.LuminanceSource;
 import com.google.zxing.Result;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
@@ -55,6 +56,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
@@ -353,7 +355,9 @@ public class HttpAndTCPSameJVMTest extends SingleServerInstancePerTest {
             LuminanceSource source = new BufferedImageLuminanceSource(image);
             BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
             QRCodeReader reader = new QRCodeReader();
-            Result result = reader.decode(bitmap);
+            //a generated image, not a photo: without PURE_BARCODE the finder pattern detection
+            //misses about 1 in 1000 random tokens at this size
+            Result result = reader.decode(bitmap, Map.of(DecodeHintType.PURE_BARCODE, Boolean.TRUE));
             String resultString = result.getText();
             assertTrue(resultString.startsWith("blynk://token/clone/"));
             assertTrue(resultString.endsWith("?server=127.0.0.1&port=10443"));
