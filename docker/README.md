@@ -62,6 +62,10 @@ Se davanti al container c'è nginx (per la 443 e `/dashws`), aggiungi
 `proxy_set_header X-Real-IP $remote_addr;`: così il limite ai login sbagliati e i log vedono
 l'indirizzo vero del client. Non inoltrare `/admin`.
 
+Gli ESP8266 che si collegano in TLS alla 9443 usano suite vecchie (`AES128-SHA`), disponibili solo
+con l'OpenSSL incluso per Linux x86_64: l'immagine va costruita ed eseguita su x86_64, non su ARM
+(vedi `docs/SICUREZZA.md`, S6).
+
 Senza certificati il server usa un certificato autofirmato: l'app originale lo accetta, la nuova
 app e i browser no (usa nginx con Let's Encrypt davanti alla 9443, o monta i certificati).
 
