@@ -55,7 +55,6 @@ public abstract class SingleServerInstancePerTestWithDB extends CounterBase {
         this.clientPair = initClientPair();
         reset(holder.mailWrapper);
         reset(holder.ntfyWrapper);
-        reset(holder.smsWrapper);
     }
 
     public ClientPair initAppAndHardPair() throws Exception {

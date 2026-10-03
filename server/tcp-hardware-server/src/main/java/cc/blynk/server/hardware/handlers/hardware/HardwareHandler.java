@@ -13,7 +13,6 @@ import cc.blynk.server.hardware.handlers.hardware.logic.HardwareSyncLogic;
 import cc.blynk.server.hardware.handlers.hardware.logic.MailLogic;
 import cc.blynk.server.hardware.handlers.hardware.logic.PushLogic;
 import cc.blynk.server.hardware.handlers.hardware.logic.SetWidgetPropertyLogic;
-import cc.blynk.server.hardware.handlers.hardware.logic.SmsLogic;
 import cc.blynk.server.hardware.internal.BridgeForwardMessage;
 import io.netty.channel.ChannelHandlerContext;
 
@@ -49,7 +48,6 @@ public class HardwareHandler extends BaseSimpleChannelInboundHandler<StringMessa
 
     //this is rare handlers, most of users don't use them, so lazy init it.
     private BridgeLogic bridge;
-    private SmsLogic sms;
 
     public HardwareHandler(Holder holder, HardwareStateHolder stateHolder) {
         super(StringMessage.class);
@@ -82,15 +80,10 @@ public class HardwareHandler extends BaseSimpleChannelInboundHandler<StringMessa
             case PUSH_NOTIFICATION:
                 push.messageReceived(ctx, state, msg);
                 break;
-            //Twitter was removed, the firmware still gets an answer
+            //Twitter and SMS were removed, the firmware still gets an answer
             case TWEET:
-                ctx.writeAndFlush(notAllowed(msg.id), ctx.voidPromise());
-                break;
             case SMS:
-                if (sms == null) {
-                    this.sms = new SmsLogic(holder.smsWrapper, holder.limits.notificationPeriodLimitSec);
-                }
-                sms.messageReceived(ctx, state, msg);
+                ctx.writeAndFlush(notAllowed(msg.id), ctx.voidPromise());
                 break;
             case HARDWARE_SYNC:
                 HardwareSyncLogic.messageReceived(ctx, state, msg);

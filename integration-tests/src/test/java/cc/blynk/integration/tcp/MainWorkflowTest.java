@@ -57,8 +57,6 @@ import static cc.blynk.server.core.protocol.enums.Command.GET_ENERGY;
 import static cc.blynk.server.core.protocol.enums.Command.HARDWARE_CONNECTED;
 import static cc.blynk.server.core.protocol.enums.Response.DEVICE_NOT_IN_NETWORK;
 import static cc.blynk.server.core.protocol.enums.Response.INVALID_TOKEN;
-import static cc.blynk.server.core.protocol.enums.Response.NOTIFICATION_INVALID_BODY;
-import static cc.blynk.server.core.protocol.enums.Response.NOTIFICATION_NOT_AUTHORIZED;
 import static cc.blynk.server.core.protocol.enums.Response.NO_ACTIVE_DASHBOARD;
 import static cc.blynk.server.core.protocol.enums.Response.QUOTA_LIMIT;
 import static cc.blynk.server.core.protocol.enums.Response.USER_ALREADY_REGISTERED;
@@ -932,25 +930,14 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         clientPair.hardwareClient.verifyResult(notAllowed(1));
     }
 
+    //SMS was removed: the widget can still be created (saved profiles), the firmware gets NOT_ALLOWED
     @Test
-    public void testSmsWorks() throws Exception {
-        clientPair.hardwareClient.send("sms");
-        verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(1, NOTIFICATION_INVALID_BODY)));
-
-        //no sms widget
-        clientPair.hardwareClient.send("sms yo");
-        verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(2, NOTIFICATION_NOT_AUTHORIZED)));
-
-        //adding sms widget
+    public void testSmsIsNotAllowed() throws Exception {
         clientPair.appClient.createWidget(1, "{\"id\":432, \"width\":1, \"height\":1, \"to\":\"3809683423423\", \"x\":0, \"y\":0, \"type\":\"SMS\"}");
         clientPair.appClient.verifyResult(ok(1));
 
         clientPair.hardwareClient.send("sms yo");
-        verify(holder.smsWrapper, timeout(500)).send(eq("3809683423423"), eq("yo"));
-        clientPair.hardwareClient.verifyResult(ok(3));
-
-        clientPair.hardwareClient.send("sms yo");
-        verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(4, QUOTA_LIMIT)));
+        clientPair.hardwareClient.verifyResult(notAllowed(1));
     }
 
     @Test

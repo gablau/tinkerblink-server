@@ -17,14 +17,12 @@ import cc.blynk.server.db.ReportingDBManager;
 import cc.blynk.server.internal.token.TokensPool;
 import cc.blynk.server.notifications.mail.MailWrapper;
 import cc.blynk.server.notifications.push.NtfyWrapper;
-import cc.blynk.server.notifications.sms.SMSWrapper;
 import cc.blynk.server.transport.TransportTypeHolder;
 import cc.blynk.server.workers.ReadingWidgetsWorker;
 import cc.blynk.server.workers.timer.TimerWorker;
 import cc.blynk.utils.FileUtils;
 import cc.blynk.utils.properties.MailProperties;
 import cc.blynk.utils.properties.ServerProperties;
-import cc.blynk.utils.properties.SmsProperties;
 import io.netty.channel.epoll.Epoll;
 import io.netty.util.internal.SystemPropertyUtil;
 import org.asynchttpclient.DefaultAsyncHttpClient;
@@ -62,7 +60,6 @@ public class Holder {
     public final TransportTypeHolder transportTypeHolder;
     public final MailWrapper mailWrapper;
     public final NtfyWrapper ntfyWrapper;
-    public final SMSWrapper smsWrapper;
     public final TimerWorker timerWorker;
     public final ReadingWidgetsWorker readingWidgetsWorker;
     public final ReportScheduler reportScheduler;
@@ -81,9 +78,7 @@ public class Holder {
 
     public final TokensPool tokensPool;
 
-    public Holder(ServerProperties serverProperties, MailProperties mailProperties,
-                  SmsProperties smsProperties,
-                  boolean restore) {
+    public Holder(ServerProperties serverProperties, MailProperties mailProperties, boolean restore) {
         disableNettyLeakDetector();
         this.props = serverProperties;
 
@@ -130,7 +125,6 @@ public class Holder {
                 serverProperties.getNtfyUser(), serverProperties.getNtfyPassword(),
                 serverProperties.getNtfyTopic(), serverProperties.getNtfyTitle(),
                 serverProperties.productName, asyncHttpClient);
-        this.smsWrapper = new SMSWrapper(smsProperties, asyncHttpClient);
 
         this.otaManager = new OTAManager(props);
 
@@ -155,7 +149,7 @@ public class Holder {
     //for tests only
     public Holder(ServerProperties serverProperties,
                   MailWrapper mailWrapper,
-                  NtfyWrapper ntfyWrapper, SMSWrapper smsWrapper,
+                  NtfyWrapper ntfyWrapper,
                   BlockingIOProcessor blockingIOProcessor,
                   String dbFileName) {
         disableNettyLeakDetector();
@@ -179,7 +173,6 @@ public class Holder {
 
         this.mailWrapper = mailWrapper;
         this.ntfyWrapper = ntfyWrapper;
-        this.smsWrapper = smsWrapper;
 
         this.otaManager = new OTAManager(props);
 

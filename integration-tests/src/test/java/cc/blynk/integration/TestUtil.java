@@ -23,7 +23,6 @@ import cc.blynk.server.core.protocol.model.messages.appllication.GetServerMessag
 import cc.blynk.server.core.protocol.model.messages.common.HardwareMessage;
 import cc.blynk.server.notifications.mail.MailWrapper;
 import cc.blynk.server.notifications.push.NtfyWrapper;
-import cc.blynk.server.notifications.sms.SMSWrapper;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.properties.ServerProperties;
@@ -346,7 +345,6 @@ public final class TestUtil {
         return new Holder(serverProperties,
                 mock(MailWrapper.class),
                 mock(NtfyWrapper.class),
-                mock(SMSWrapper.class),
                 mock(BlockingIOProcessor.class),
                 dbFileName);
     }
@@ -356,7 +354,6 @@ public final class TestUtil {
         return new Holder(serverProperties,
                 mock(MailWrapper.class),
                 mock(NtfyWrapper.class),
-                mock(SMSWrapper.class),
                 new BlockingIOProcessor(
                         serverProperties.getIntProperty("blocking.processor.thread.pool.limit", 1),
                         serverProperties.getIntProperty("notifications.queue.limit", 100)

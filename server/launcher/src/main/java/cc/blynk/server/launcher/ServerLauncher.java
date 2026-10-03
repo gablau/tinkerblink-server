@@ -11,7 +11,6 @@ import cc.blynk.utils.SHA256Util;
 import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.properties.MailProperties;
 import cc.blynk.utils.properties.ServerProperties;
-import cc.blynk.utils.properties.SmsProperties;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 import java.io.File;
@@ -58,13 +57,11 @@ public final class ServerLauncher {
         setGlobalProperties(serverProperties);
 
         MailProperties mailProperties = new MailProperties(cmdProperties);
-        SmsProperties smsProperties = new SmsProperties(cmdProperties);
 
         Security.addProvider(new BouncyCastleProvider());
 
         boolean restore = Boolean.parseBoolean(cmdProperties.get(ArgumentsParser.RESTORE_OPTION));
-        start(serverProperties, mailProperties, smsProperties,
-                restore);
+        start(serverProperties, mailProperties, restore);
     }
 
     private static void setGlobalProperties(ServerProperties serverProperties) {
@@ -84,11 +81,8 @@ public final class ServerLauncher {
     }
 
     private static void start(ServerProperties serverProperties, MailProperties mailProperties,
-                              SmsProperties smsProperties,
                               boolean restore) {
-        Holder holder = new Holder(serverProperties,
-                mailProperties, smsProperties,
-                restore);
+        Holder holder = new Holder(serverProperties, mailProperties, restore);
 
         BaseServer[] servers = new BaseServer[] {
                 new HardwareAndHttpAPIServer(holder),
