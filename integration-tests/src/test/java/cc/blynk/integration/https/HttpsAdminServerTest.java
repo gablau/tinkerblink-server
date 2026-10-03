@@ -37,7 +37,12 @@ import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import javax.net.ssl.SSLContext;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -457,6 +462,31 @@ public class HttpsAdminServerTest extends BaseTest {
 
         try (CloseableHttpResponse response = httpclient.execute(request)) {
             assertEquals(404, response.getStatusLine().getStatusCode());
+        }
+    }
+
+    //raw requests: the http client would normalize the dots before sending them
+    @Test
+    public void getStaticFileRawTraversalRefused() throws Exception {
+        assertEquals(200, rawGetStatus("/static/favicon.ico"));
+        for (String path : new String[] {"/static/../../pom.xml", "/static/..%2f..%2fpom.xml",
+                "/static/%2e%2e/%2e%2e/pom.xml", "/static\\..\\..\\pom.xml", "/static/..\\..\\pom.xml",
+                "/static//../../pom.xml", "/static/x:y"}) {
+            assertEquals(path, 404, rawGetStatus(path));
+        }
+    }
+
+    private static int rawGetStatus(String path) throws IOException {
+        try (Socket socket = new Socket("localhost", properties.getHttpPort())) {
+            socket.setSoTimeout(5000);
+            OutputStream out = socket.getOutputStream();
+            out.write(("GET " + path + " HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+                    .getBytes(StandardCharsets.ISO_8859_1));
+            out.flush();
+            BufferedReader in = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream(), StandardCharsets.ISO_8859_1));
+            String statusLine = in.readLine();
+            return Integer.parseInt(statusLine.split(" ")[1]);
         }
     }
 

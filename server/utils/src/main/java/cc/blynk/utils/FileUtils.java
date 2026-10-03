@@ -8,6 +8,7 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -250,10 +251,31 @@ public final class FileUtils {
 
     public static Path getPathForLocalRun(String uri) {
         for (String possiblePath : POSSIBLE_LOCAL_PATHS) {
-            Path path = Paths.get(possiblePath, uri);
-            if (Files.exists(path)) {
+            Path path = resolveInside(possiblePath, uri);
+            if (path != null && Files.exists(path)) {
                 return path;
             }
+        }
+        return null;
+    }
+
+    /**
+     * Path of the request uri inside the base folder, or null when the uri is not a valid path
+     * or, once normalized, points outside the base folder (or to the folder itself).
+     */
+    public static Path resolveInside(String base, String uri) {
+        try {
+            Path basePath = Paths.get(base).toAbsolutePath().normalize();
+            String relative = uri;
+            while (relative.startsWith("/")) {
+                relative = relative.substring(1);
+            }
+            Path resolved = basePath.resolve(relative).normalize();
+            if (resolved.startsWith(basePath) && !resolved.equals(basePath)) {
+                return resolved;
+            }
+        } catch (InvalidPathException e) {
+            //for instance ':' or a NUL character on Windows
         }
         return null;
     }

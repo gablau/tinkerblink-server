@@ -32,7 +32,6 @@ import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -188,6 +187,7 @@ public class StaticFileHandler extends ChannelInboundHandlerAdapter {
         Path path;
         String uri = request.uri();
 
+        //first check on the raw uri; the path is then also checked to stay inside the static folder
         if (isNotSecure(uri)) {
             sendError(ctx, NOT_FOUND);
             return;
@@ -198,9 +198,9 @@ public class StaticFileHandler extends ChannelInboundHandlerAdapter {
             log.trace("Is unpacked.");
             if (staticFile instanceof StaticFileEdsWith) {
                 StaticFileEdsWith staticFileEdsWith = (StaticFileEdsWith) staticFile;
-                path = Paths.get(staticFileEdsWith.folderPathForStatic, uri);
+                path = FileUtils.resolveInside(staticFileEdsWith.folderPathForStatic, uri);
             } else {
-                path = Paths.get(jarPath, uri);
+                path = FileUtils.resolveInside(jarPath, uri);
             }
         } else {
             //for local mode / running from ide
