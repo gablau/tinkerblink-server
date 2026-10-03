@@ -1,7 +1,7 @@
 export CWD=$(pwd)
 export JAVA_HOME="$CWD/buildtools/jdk-21.0.12.1+1/"
 export PATH="$CWD/buildtools/jdk-21.0.12.1+1/bin:$PATH"
-export PATH="$CWD/buildtools/apache-maven-3.8.6/bin:$PATH"
+export PATH="$CWD/buildtools/apache-maven-3.9.16/bin:$PATH"
 which java
 java --version
 which javac

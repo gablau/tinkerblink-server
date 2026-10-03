@@ -56,7 +56,8 @@ server/
 client/                    client da riga di comando, usato dai test d'integrazione
 integration-tests/         test d'integrazione: avviano server veri su porte di test
 docs/PIANO.md              piano dell'aggiornamento, decisioni, stato delle fasi
-buildtools/                JDK 11, JDK 21 (Temurin), Maven 3.8.6, Postgres 14.5 di test
+buildtools/                JDK 21 (Temurin 21.0.12), Maven 3.9.16, Postgres 14.5 di test;
+                           restano JDK 11 e Maven 3.8.6 del 2022, non più usati
                            (esclusa da git)
 ```
 
@@ -89,16 +90,20 @@ mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-
 
 ```bash
 dbstart.cmd                       # Postgres di test sulla 55432 (serve ai test con il DB)
-mvn test                          # ~5 min: 811 test, 0 falliti, 35 saltati (JDK 21, 2026-10-03)
+mvn test                          # ~5,5 min: 811 test, 0 falliti, 35 saltati (JDK 21, 2026-10-03)
 mvn test -pl server/core -am -Dtest=NomeTest -DfailIfNoTests=false     # un solo test
 dbstop.cmd
 ```
 
-- Cicli rapidi durante il lavoro (la suite completa resta obbligatoria prima di ogni commit):
-  - `mvn -o test -pl '!integration-tests'`: tutto tranne i test d'integrazione, circa 1 minuto;
-  - `mvn -o test -pl <modulo> -am` per il solo modulo toccato e quelli da cui dipende;
-  - senza `clean` Maven ricompila solo ciò che è cambiato; `-o` evita i controlli remoti;
-  - `-T 1C` compila i moduli in parallelo.
+- Cicli rapidi durante il lavoro (la suite completa resta obbligatoria prima di ogni commit).
+  Tempi misurati il 2026-10-03 con Maven 3.9.16 e JDK 21:
+  - `mvn -o test -pl '!integration-tests'`: tutto tranne i test d'integrazione, ~50 s
+    (~2 min la prima volta dopo una build completa);
+  - `mvn -o test -pl <modulo> -am`: solo il modulo toccato e quelli da cui dipende, ~30–40 s
+    per `server/core`;
+  - `mvn -o -T 1C package -DskipTests`: build in parallelo, ~36 s invece di ~46 s;
+  - `-o` evita i controlli sui repository remoti. Togliere `clean` non fa guadagnare tempo
+    (il fat jar viene comunque rigenerato), ma resta utile per non rifare tutto.
 - **Non lanciare `integration-tests` da solo con `-pl integration-tests`**: i moduli del
   server vengono presi come jar da `~/.m2` invece che da `target/classes`, la cartella
   `static/ota` cambia e `OTATest` fallisce con 404. Va eseguito dentro il reactor completo.
