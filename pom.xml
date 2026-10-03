@@ -178,12 +178,12 @@
         <angus-mail.version>2.0.5</angus-mail.version>
 
         <!-- test dependencies -->
-        <httpclient.version>4.5.2</httpclient.version>
-        <commons-lang3.version>3.7</commons-lang3.version>
+        <httpclient.version>4.5.14</httpclient.version>
+        <commons-lang3.version>3.21.0</commons-lang3.version>
         <junit.version>4.13.2</junit.version>
         <mockito-core.version>5.24.0</mockito-core.version>
-        <commons-io.version>2.5</commons-io.version>
-        <jmh-core.version>1.19</jmh-core.version>
+        <commons-io.version>2.22.0</commons-io.version>
+        <jmh-core.version>1.37</jmh-core.version>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
