@@ -186,7 +186,7 @@
         <log4j2.version>2.26.1</log4j2.version>
         <jackson-databind.version>2.22.3</jackson-databind.version>
         <disruptor.version>3.4.4</disruptor.version>
-        <async-http-client.version>2.12.3</async-http-client.version>
+        <async-http-client.version>2.16.1</async-http-client.version>
         <postgresql.version>42.3.3</postgresql.version>
         <HikariCP.version>3.4.5</HikariCP.version>
         <qrgen.version>2.2.0</qrgen.version>
