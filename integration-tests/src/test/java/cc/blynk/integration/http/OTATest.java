@@ -294,14 +294,14 @@ public class OTATest extends BaseTest {
         Device device = clientPair.appClient.parseDevice(1);
         assertNotNull(device);
         assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
 
         clientPair.hardwareClient.send("internal " + b("ver 0.3.1 h-beat 10 buff-in 256 dev Arduino cpu ATmega328P con W5100 build 111"));
 
         assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
     }
 
     @Test
@@ -346,8 +346,8 @@ public class OTATest extends BaseTest {
         assertEquals(10, device.hardwareInfo.heartbeatInterval);
         assertEquals("111", device.hardwareInfo.build);
         assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
 
         clientPair.hardwareClient.send("internal " + b("ver 0.3.1 fm 0.3.3 h-beat 10 buff-in 256 dev Arduino cpu ATmega328P con W5100 build 112"));
         clientPair.hardwareClient.verifyResult(ok(2));
@@ -361,8 +361,8 @@ public class OTATest extends BaseTest {
         assertEquals(10, device.hardwareInfo.heartbeatInterval);
         assertEquals("112", device.hardwareInfo.build);
         assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
     }
 
     @Test
@@ -448,8 +448,8 @@ public class OTATest extends BaseTest {
         assertNotNull(device);
         assertNotNull(device.deviceOtaInfo);
         assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
-        assertEquals(System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
         assertNotEquals(device.deviceOtaInfo.otaInitiatedAt, device.deviceOtaInfo.otaUpdateAt);
         assertEquals("123", device.hardwareInfo.build);
 

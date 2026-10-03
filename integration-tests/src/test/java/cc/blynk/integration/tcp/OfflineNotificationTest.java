@@ -250,6 +250,6 @@ public class OfflineNotificationTest extends SingleServerInstancePerTest {
         assertNotNull(devices);
         assertEquals(2, devices.length);
         assertEquals(1, devices[1].id);
-        assertEquals(System.currentTimeMillis(), devices[1].disconnectTime, 5000);
+        assertEquals((double) System.currentTimeMillis(), devices[1].disconnectTime, 5000);
     }
 }

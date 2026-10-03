@@ -315,7 +315,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(now, report.nextReportAt, 3000);
+        assertEquals((double) now, report.nextReportAt, 3000);
 
         Report report2 = new Report(2, "DailyReport2",
                 new ReportSource[] {reportSource},
@@ -325,7 +325,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(4);
         assertNotNull(report);
-        assertEquals(now, report.nextReportAt, 3000);
+        assertEquals((double) now, report.nextReportAt, 3000);
 
         //expecting now is ignored as duration is INFINITE
         Report report3 = new Report(3, "DailyReport3",
@@ -336,7 +336,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(5);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         //now date is greater than end date, such reports are not accepted.
         Report report4 = new Report(4, "DailyReport4",
@@ -413,7 +413,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         Report report2 = new Report(2, "DailyReport2",
                 new ReportSource[] {reportSource},
@@ -423,7 +423,7 @@ public class ReportingTest extends BaseTest {
 
         report2 = clientPair.appClient.parseReportFromResponse(4);
         assertNotNull(report2);
-        assertEquals(System.currentTimeMillis(), report2.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report2.nextReportAt, 3000);
 
         int tries = 0;
         while (holder.reportScheduler.getCompletedTaskCount() < 2 && tries < 20) {
@@ -491,7 +491,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         Report report2 = new Report(2, "DailyReport2",
                 new ReportSource[] {reportSource},
@@ -501,7 +501,7 @@ public class ReportingTest extends BaseTest {
 
         report2 = clientPair.appClient.parseReportFromResponse(4);
         assertNotNull(report2);
-        assertEquals(System.currentTimeMillis(), report2.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report2.nextReportAt, 3000);
 
         int tries = 0;
         while (holder.reportScheduler.getCompletedTaskCount() < 2 && tries < 20) {
@@ -565,7 +565,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(2);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 5000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -650,7 +650,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(2);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3500);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3500);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -721,7 +721,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -802,7 +802,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -891,7 +891,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -987,7 +987,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -1081,7 +1081,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -1173,7 +1173,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -1273,7 +1273,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -1366,7 +1366,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -1459,7 +1459,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 5000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 5000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -1537,7 +1537,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(2);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
@@ -1617,7 +1617,7 @@ public class ReportingTest extends BaseTest {
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
         assertEquals(0, report.nextReportAt);
-        assertEquals(System.currentTimeMillis(), report.lastReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.lastReportAt, 2000);
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
@@ -1701,7 +1701,7 @@ public class ReportingTest extends BaseTest {
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
         assertEquals(0, report.nextReportAt);
-        assertEquals(System.currentTimeMillis(), report.lastReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.lastReportAt, 2000);
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
@@ -1780,7 +1780,7 @@ public class ReportingTest extends BaseTest {
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
         assertEquals(0, report.nextReportAt);
-        assertEquals(System.currentTimeMillis(), report.lastReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.lastReportAt, 2000);
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
@@ -1868,7 +1868,7 @@ public class ReportingTest extends BaseTest {
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
         assertEquals(0, report.nextReportAt);
-        assertEquals(System.currentTimeMillis(), report.lastReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.lastReportAt, 2000);
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
@@ -1948,7 +1948,7 @@ public class ReportingTest extends BaseTest {
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
         assertEquals(0, report.nextReportAt);
-        assertEquals(System.currentTimeMillis(), report.lastReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.lastReportAt, 2000);
         assertEquals(OK, report.lastRunResult);
 
         clientPair.appClient.exportReport(1, 1);
@@ -2005,7 +2005,7 @@ public class ReportingTest extends BaseTest {
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
         assertEquals(0, report.nextReportAt);
-        assertEquals(System.currentTimeMillis(), report.lastReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.lastReportAt, 2000);
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
@@ -2026,7 +2026,7 @@ public class ReportingTest extends BaseTest {
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);
         String[] split = resultCsvString.split("[,\n]");
-        assertEquals(now, Long.parseLong(split[0]), 2000);
+        assertEquals((double) now, Long.parseLong(split[0]), 2000);
         assertEquals(1.11D, Double.parseDouble(split[1]), 0.0001);
     }
 
@@ -2057,7 +2057,7 @@ public class ReportingTest extends BaseTest {
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
         assertEquals(0, report.nextReportAt);
-        assertEquals(System.currentTimeMillis(), report.lastReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.lastReportAt, 2000);
         assertEquals(ReportResult.NO_DATA, report.lastRunResult);
     }
 
@@ -2095,7 +2095,7 @@ public class ReportingTest extends BaseTest {
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
         assertEquals(0, report.nextReportAt);
-        assertEquals(System.currentTimeMillis(), report.lastReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.lastReportAt, 2000);
         assertEquals(ReportResult.NO_DATA, report.lastRunResult);
 
         verify(holder.mailWrapper, never()).sendReportEmail(eq("test@gmail.com"),
@@ -2153,7 +2153,7 @@ public class ReportingTest extends BaseTest {
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
         assertEquals(0, report.nextReportAt);
-        assertEquals(System.currentTimeMillis(), report.lastReportAt, 2000);
+        assertEquals((double) System.currentTimeMillis(), report.lastReportAt, 2000);
         assertEquals(ReportResult.NO_DATA, report.lastRunResult);
 
         verify(holder.mailWrapper, never()).sendReportEmail(eq("test@gmail.com"),
@@ -2303,7 +2303,7 @@ public class ReportingTest extends BaseTest {
 
         report = clientPair.appClient.parseReportFromResponse(2);
         assertNotNull(report);
-        assertEquals(System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";

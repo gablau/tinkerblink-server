@@ -1201,7 +1201,7 @@ public class HistoryGraphTest extends SingleServerInstancePerTest {
         assertEquals(1, bb.getInt());
         assertEquals(1, bb.getInt());
         assertEquals(111D, bb.getDouble(), 0.1);
-        assertEquals(System.currentTimeMillis(), bb.getLong(), 2000);
+        assertEquals((double) System.currentTimeMillis(), bb.getLong(), 2000);
 
         for (int i = 1; i <= 60; i++) {
             clientPair.hardwareClient.send("hardware vw 88 " + i);
@@ -1221,7 +1221,7 @@ public class HistoryGraphTest extends SingleServerInstancePerTest {
         assertEquals(60, bb.getInt());
         for (int i = 1; i <= 60; i++) {
             assertEquals(i, bb.getDouble(), 0.1);
-            assertEquals(System.currentTimeMillis(), bb.getLong(), 10000);
+            assertEquals((double) System.currentTimeMillis(), bb.getLong(), 10000);
         }
     }
 
@@ -1296,7 +1296,7 @@ public class HistoryGraphTest extends SingleServerInstancePerTest {
         assertEquals(1, bb.getInt());
         assertEquals(1, bb.getInt());
         assertEquals(111D, bb.getDouble(), 0.1);
-        assertEquals(System.currentTimeMillis(), bb.getLong(), 2000);
+        assertEquals((double) System.currentTimeMillis(), bb.getLong(), 2000);
 
         clientPair.appClient.deleteWidget(1, 432);
         clientPair.appClient.verifyResult(ok(2));
@@ -1318,7 +1318,7 @@ public class HistoryGraphTest extends SingleServerInstancePerTest {
         assertEquals(1, bb.getInt());
         assertEquals(1, bb.getInt());
         assertEquals(111D, bb.getDouble(), 0.1);
-        assertEquals(System.currentTimeMillis(), bb.getLong(), 2000);
+        assertEquals((double) System.currentTimeMillis(), bb.getLong(), 2000);
     }
 
     @Test
@@ -1362,7 +1362,7 @@ public class HistoryGraphTest extends SingleServerInstancePerTest {
         assertEquals(1, bb.getInt());
         assertEquals(1, bb.getInt());
         assertEquals(111D, bb.getDouble(), 0.1);
-        assertEquals(System.currentTimeMillis(), bb.getLong(), 2000);
+        assertEquals((double) System.currentTimeMillis(), bb.getLong(), 2000);
 
         for (int i = 1; i <= 60; i++) {
             clientPair.hardwareClient.send("hardware vw 88 " + i);
@@ -1382,7 +1382,7 @@ public class HistoryGraphTest extends SingleServerInstancePerTest {
         assertEquals(60, bb.getInt());
         for (int i = 1; i <= 60; i++) {
             assertEquals(i, bb.getDouble(), 0.1);
-            assertEquals(System.currentTimeMillis(), bb.getLong(), 10000);
+            assertEquals((double) System.currentTimeMillis(), bb.getLong(), 10000);
         }
     }
 

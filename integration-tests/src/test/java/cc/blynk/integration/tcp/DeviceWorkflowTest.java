@@ -395,7 +395,7 @@ public class DeviceWorkflowTest extends SingleServerInstancePerTest {
         assertEquals(1, devices.length);
 
         assertEqualDevice(device0, devices[0]);
-        assertEquals(System.currentTimeMillis(), devices[0].disconnectTime, 5000);
+        assertEquals((double) System.currentTimeMillis(), devices[0].disconnectTime, 5000);
     }
 
     @Test
@@ -405,7 +405,7 @@ public class DeviceWorkflowTest extends SingleServerInstancePerTest {
         Device[] devices = clientPair.appClient.parseDevices();
         assertNotNull(devices);
         assertEquals(1, devices.length);
-        assertEquals(now, devices[0].connectTime, 10000);
+        assertEquals((double) now, devices[0].connectTime, 10000);
     }
 
     @Test
