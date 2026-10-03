@@ -1,18 +1,24 @@
 package cc.blynk.server;
 
 import cc.blynk.utils.properties.ServerProperties;
+import io.netty.channel.Channel;
 import io.netty.handler.ssl.OpenSsl;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
+import io.netty.handler.ssl.SslHandler;
 import io.netty.handler.ssl.SslProvider;
+import io.netty.handler.ssl.SupportedCipherSuiteFilter;
 import io.netty.handler.ssl.util.SelfSignedCertificate;
 import io.netty.util.internal.PlatformDependent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLSession;
 import java.io.File;
 import java.security.cert.CertificateException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The Blynk Project.
@@ -30,9 +36,14 @@ public class SslContextHolder {
     public volatile SslContext sslCtx;
 
     private final boolean onlyLatestTLS;
+    private final boolean legacyCiphers;
+    private final boolean logHandshakes;
 
     SslContextHolder(ServerProperties props) {
         this.onlyLatestTLS = props.getBoolProperty("latest.tls");
+        //true unless explicitly disabled: the ESP8266 boards connected over TLS need them
+        this.legacyCiphers = !"false".equalsIgnoreCase(props.getProperty("tls.legacy.ciphers", "true").trim());
+        this.logHandshakes = props.getBoolProperty("tls.log.handshakes");
 
         String certPath = props.getProperty("server.ssl.cert");
         String keyPath = props.getProperty("server.ssl.key");
@@ -87,10 +98,9 @@ public class SslContextHolder {
         return isOpenSslAvailable() ? SslProvider.OPENSSL : SslProvider.JDK;
     }
 
-    public static SslContext build(SslProvider sslProvider) throws CertificateException, SSLException {
+    public SslContext build(SslProvider sslProvider) throws CertificateException, SSLException {
         SelfSignedCertificate ssc = new SelfSignedCertificate();
-        return SslContextBuilder.forServer(ssc.certificate(), ssc.privateKey())
-                .sslProvider(sslProvider)
+        return configure(SslContextBuilder.forServer(ssc.certificate(), ssc.privateKey()), sslProvider)
                 .build();
     }
 
@@ -98,15 +108,72 @@ public class SslContextHolder {
                             String serverPass, SslProvider sslProvider) throws SSLException {
         SslContextBuilder sslContextBuilder;
         if (serverPass == null || serverPass.isEmpty()) {
-            sslContextBuilder = SslContextBuilder.forServer(serverCert, serverKey)
-                    .sslProvider(sslProvider);
+            sslContextBuilder = SslContextBuilder.forServer(serverCert, serverKey);
         } else {
-            sslContextBuilder = SslContextBuilder.forServer(serverCert, serverKey, serverPass)
-                    .sslProvider(sslProvider);
+            sslContextBuilder = SslContextBuilder.forServer(serverCert, serverKey, serverPass);
         }
+        return configure(sslContextBuilder, sslProvider).build();
+    }
+
+    private SslContextBuilder configure(SslContextBuilder builder, SslProvider sslProvider) {
+        builder.sslProvider(sslProvider)
+                .ciphers(cipherSuites(legacyCiphers), SupportedCipherSuiteFilter.INSTANCE);
         if (this.onlyLatestTLS) {
-            sslContextBuilder.protocols("TLSv1.3", "TLSv1.2");
+            builder.protocols("TLSv1.3", "TLSv1.2");
         }
-        return sslContextBuilder.build();
+        return builder;
+    }
+
+    /**
+     * Cipher suites, in order of preference of the server. The same list Netty used by default
+     * when it was fixed here, so a Netty upgrade cannot drop the suites the devices need.
+     * Suites the provider does not support are skipped (the JDK provider has no TLS_RSA_* suites,
+     * the OpenSSL/BoringSSL one, used on Linux x86_64, has them).
+     */
+    static List<String> cipherSuites(boolean legacy) {
+        List<String> result = new ArrayList<>(MODERN_CIPHER_SUITES);
+        if (legacy) {
+            result.addAll(LEGACY_CIPHER_SUITES);
+        }
+        return result;
+    }
+
+    //forward secrecy and authenticated encryption: apps and browsers use these
+    static final List<String> MODERN_CIPHER_SUITES = List.of(
+            "TLS_AES_128_GCM_SHA256",
+            "TLS_AES_256_GCM_SHA384",
+            "TLS_CHACHA20_POLY1305_SHA256",
+            "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+            "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+            "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+            "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+    );
+
+    //CBC or no forward secrecy: kept for the ESP8266 boards (axTLS knows only TLS_RSA_*_CBC_SHA)
+    static final List<String> LEGACY_CIPHER_SUITES = List.of(
+            "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+            "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+            "TLS_RSA_WITH_AES_128_GCM_SHA256",
+            "TLS_RSA_WITH_AES_128_CBC_SHA",
+            "TLS_RSA_WITH_AES_256_CBC_SHA"
+    );
+
+    /**
+     * With tls.log.handshakes=true writes the TLS version and suite chosen by every client
+     * (or why the handshake failed): needed before removing the legacy suites.
+     */
+    public void logHandshake(SslHandler sslHandler, Channel channel) {
+        if (!logHandshakes) {
+            return;
+        }
+        sslHandler.handshakeFuture().addListener(future -> {
+            if (future.isSuccess()) {
+                SSLSession session = sslHandler.engine().getSession();
+                log.info("TLS handshake from {}: {} {}",
+                        channel.remoteAddress(), session.getProtocol(), session.getCipherSuite());
+            } else {
+                log.info("TLS handshake from {} failed: {}", channel.remoteAddress(), future.cause().toString());
+            }
+        });
     }
 }

@@ -52,6 +52,7 @@ import io.netty.handler.codec.http.HttpObjectAggregator;
 import io.netty.handler.codec.http.HttpServerCodec;
 import io.netty.handler.codec.http.HttpServerKeepAliveHandler;
 import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
+import io.netty.handler.ssl.SslHandler;
 import io.netty.handler.stream.ChunkedWriteHandler;
 import io.netty.handler.timeout.IdleStateHandler;
 
@@ -237,8 +238,10 @@ public class MobileAndHttpsServer extends BaseServer {
         channelInitializer = new ChannelInitializer<>() {
             @Override
             protected void initChannel(SocketChannel ch) {
+                SslHandler sslHandler = holder.sslContextHolder.sslCtx.newHandler(ch.alloc());
+                holder.sslContextHolder.logHandshake(sslHandler, ch);
                 ch.pipeline()
-                .addLast(holder.sslContextHolder.sslCtx.newHandler(ch.alloc()))
+                .addLast(sslHandler)
                 .addLast(new BaseHttpAndBlynkUnificationHandler() {
                     @Override
                     public ChannelPipeline buildHttpPipeline(ChannelPipeline pipeline) {
