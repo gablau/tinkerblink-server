@@ -26,8 +26,7 @@ import cc.blynk.server.core.model.widgets.ui.tiles.templates.PageTileTemplate;
 import cc.blynk.server.db.model.FlashedToken;
 import cc.blynk.server.notifications.mail.QrHolder;
 import cc.blynk.utils.AppNameUtil;
-import net.glxn.qrgen.core.image.ImageType;
-import net.glxn.qrgen.javase.QRCode;
+import cc.blynk.utils.QRCodeUtil;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -157,7 +156,7 @@ public class PublishingPreviewFlow extends SingleServerInstancePerTestWithDB {
 
         FlashedToken flashedToken = getFlashedTokenByDevice();
         assertNotNull(flashedToken);
-        QrHolder qrHolder = new QrHolder(1, -1, null, flashedToken.token, QRCode.from(flashedToken.token).to(ImageType.JPG).stream().toByteArray());
+        QrHolder qrHolder = new QrHolder(1, -1, null, flashedToken.token, QRCodeUtil.jpg(flashedToken.token));
 
         verify(holder.mailWrapper, timeout(500)).sendWithAttachment(eq(getUserName()), eq("AppPreview" + " - App details"), eq(holder.textHolder.dynamicMailBody.replace("{project_name}", "My Dashboard")), eq(qrHolder));
     }
@@ -187,7 +186,7 @@ public class PublishingPreviewFlow extends SingleServerInstancePerTestWithDB {
 
         FlashedToken flashedToken = getFlashedTokenByDevice();
         assertNotNull(flashedToken);
-        QrHolder qrHolder = new QrHolder(1, -1, null, flashedToken.token, QRCode.from(flashedToken.token).to(ImageType.JPG).stream().toByteArray());
+        QrHolder qrHolder = new QrHolder(1, -1, null, flashedToken.token, QRCodeUtil.jpg(flashedToken.token));
 
         verify(holder.mailWrapper, timeout(500)).sendWithAttachment(eq(getUserName()), eq("AppPreview" + " - App details"), eq(holder.textHolder.dynamicMailBody.replace("{project_name}", "My Dashboard")), eq(qrHolder));
     }
@@ -217,7 +216,7 @@ public class PublishingPreviewFlow extends SingleServerInstancePerTestWithDB {
 
         FlashedToken flashedToken = getFlashedTokenByDevice();
         assertNotNull(flashedToken);
-        QrHolder qrHolder = new QrHolder(1, -1, null, flashedToken.token, QRCode.from(flashedToken.token).to(ImageType.JPG).stream().toByteArray());
+        QrHolder qrHolder = new QrHolder(1, -1, null, flashedToken.token, QRCodeUtil.jpg(flashedToken.token));
 
         verify(holder.mailWrapper, timeout(500)).sendWithAttachment(eq(getUserName()), eq("AppPreview" + " - App details"), eq(holder.textHolder.dynamicMailBody.replace("{project_name}", "My Dashboard")), eq(qrHolder));
     }
@@ -1063,7 +1062,7 @@ public class PublishingPreviewFlow extends SingleServerInstancePerTestWithDB {
         int i = 0;
         for (Device device : devices) {
             String newToken = flashedTokens.get(i).token;
-            qrHolders[i] = new QrHolder(dashId, device.id, device.name, newToken, QRCode.from(newToken).to(ImageType.JPG).stream().toByteArray());
+            qrHolders[i] = new QrHolder(dashId, device.id, device.name, newToken, QRCodeUtil.jpg(newToken));
             i++;
         }
 

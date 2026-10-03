@@ -2,8 +2,7 @@ package cc.blynk.server.notifications.mail;
 
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.properties.MailProperties;
-import net.glxn.qrgen.core.image.ImageType;
-import net.glxn.qrgen.javase.QRCode;
+import cc.blynk.utils.QRCodeUtil;
 import org.junit.Ignore;
 import org.junit.Test;
 
@@ -45,8 +44,8 @@ public class MailWrapperTest {
                         "<br>\n" +
                         "<a href=\"https://www.blynk.cc\">blynk.cc</a>";
         QrHolder[] qrHolders = new QrHolder[] {
-                new QrHolder(1, 0, "My device", "12345678901", QRCode.from("21321321").to(ImageType.JPG).stream().toByteArray()),
-                new QrHolder(1, 1, "My device2", "12345678902", QRCode.from("21321321").to(ImageType.JPG).stream().toByteArray())
+                new QrHolder(1, 0, "My device", "12345678901", QRCodeUtil.jpg("21321321")),
+                new QrHolder(1, 1, "My device2", "12345678902", QRCodeUtil.jpg("21321321"))
         };
 
         MailProperties properties = new MailProperties(Collections.emptyMap());
@@ -70,8 +69,8 @@ public class MailWrapperTest {
             }
         }
 
-        QrHolder qrHolder = new QrHolder(1, 0, "device name", "123", QRCode.from("123").to(ImageType.JPG).stream().toByteArray());
-        QrHolder qrHolder2 = new QrHolder(1, 1, "device name", "123",  QRCode.from("124").to(ImageType.JPG).stream().toByteArray());
+        QrHolder qrHolder = new QrHolder(1, 0, "device name", "123", QRCodeUtil.jpg("123"));
+        QrHolder qrHolder2 = new QrHolder(1, 1, "device name", "123",  QRCodeUtil.jpg("124"));
 
         String to = "doom369@gmail.com";
         MailWrapper mailWrapper = new MailWrapper(properties, AppNameUtil.BLYNK);

@@ -10,4 +10,12 @@
     <groupId>cc.blynk.utils</groupId>
     <artifactId>utils</artifactId>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>${zxing.version}</version>
+        </dependency>
+    </dependencies>
+
 </project>

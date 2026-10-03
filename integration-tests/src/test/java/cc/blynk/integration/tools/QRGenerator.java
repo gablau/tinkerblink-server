@@ -4,8 +4,7 @@ import cc.blynk.server.core.BlockingIOProcessor;
 import cc.blynk.server.db.DBManager;
 import cc.blynk.server.db.model.Redeem;
 import cc.blynk.utils.TokenGeneratorUtil;
-import net.glxn.qrgen.core.image.ImageType;
-import net.glxn.qrgen.javase.QRCode;
+import cc.blynk.utils.QRCodeUtil;
 
 import java.io.OutputStream;
 import java.nio.file.Files;
@@ -45,7 +44,7 @@ public class QRGenerator {
 
     private static void generateQR(String text, Path outputFile) throws Exception {
         try (OutputStream out = Files.newOutputStream(outputFile)) {
-            QRCode.from(text).to(ImageType.JPG).writeTo(out);
+            out.write(QRCodeUtil.jpg(text));
         }
     }
 

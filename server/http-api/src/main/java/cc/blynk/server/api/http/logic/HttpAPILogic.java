@@ -46,9 +46,8 @@ import cc.blynk.utils.NumberUtil;
 import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.TokenGeneratorUtil;
 import cc.blynk.utils.http.MediaType;
+import cc.blynk.utils.QRCodeUtil;
 import io.netty.channel.ChannelHandler;
-import net.glxn.qrgen.core.image.ImageType;
-import net.glxn.qrgen.javase.QRCode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -271,7 +270,7 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
 
         //todo generate QR on client side.
         String cloneQrString = "blynk://token/clone/" + qrToken + "?server=" + host + "&port=" + httpsPort;
-        byte[] qrDataBinary = QRCode.from(cloneQrString).to(ImageType.PNG).stream().toByteArray();
+        byte[] qrDataBinary = QRCodeUtil.png(cloneQrString);
         return ok(qrDataBinary, "image/png");
     }
 

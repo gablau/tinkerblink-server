@@ -16,10 +16,9 @@ import cc.blynk.server.notifications.mail.QrHolder;
 import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.TokenGeneratorUtil;
 import cc.blynk.utils.properties.Placeholders;
+import cc.blynk.utils.QRCodeUtil;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
-import net.glxn.qrgen.core.image.ImageType;
-import net.glxn.qrgen.javase.QRCode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -88,7 +87,7 @@ public final class MobileMailQRsLogic {
                 try {
                     String newToken = TokenGeneratorUtil.generateNewToken();
                     QrHolder qrHolder = new QrHolder(dash.id, -1, null, newToken,
-                                QRCode.from(newToken).to(ImageType.JPG).stream().toByteArray());
+                                QRCodeUtil.jpg(newToken));
                     FlashedToken flashedToken = new FlashedToken(to, newToken, publishAppId, dash.id, -1);
 
                     if (!dbManager.insertFlashedTokens(flashedToken)) {
@@ -138,7 +137,7 @@ public final class MobileMailQRsLogic {
         for (Device device : dash.devices) {
             String newToken = TokenGeneratorUtil.generateNewToken();
             qrHolders[i] = new QrHolder(dash.id, device.id, device.name, newToken,
-                    QRCode.from(newToken).to(ImageType.JPG).stream().toByteArray());
+                    QRCodeUtil.jpg(newToken));
             flashedTokens[i++] = new FlashedToken(user.email, newToken, appId, dash.id, device.id);
         }
 

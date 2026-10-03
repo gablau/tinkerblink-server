@@ -15,11 +15,10 @@ import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.TokenGeneratorUtil;
 import cc.blynk.utils.properties.Placeholders;
 import cc.blynk.utils.validators.BlynkEmailValidator;
+import cc.blynk.utils.QRCodeUtil;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
-import net.glxn.qrgen.core.image.ImageType;
-import net.glxn.qrgen.javase.QRCode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -162,7 +161,7 @@ public class MobileResetPasswordHandler extends SimpleChannelInboundHandler<Rese
         String resetUrl = "http://" + host + "/restore?token=" + token + "&email=" + trimmedEmail;
         String body = resetEmailBody.replace(Placeholders.RESET_URL, resetUrl);
         String qrString = appName.toLowerCase() + "://restore?token=" + token + "&email=" + encode(trimmedEmail);
-        byte[] qrBytes = QRCode.from(qrString).to(ImageType.JPG).withSize(250, 250).stream().toByteArray();
+        byte[] qrBytes = QRCodeUtil.jpg(qrString, 250);
         QrHolder qrHolder = new ResetQrHolder("resetPassQr.jpg", qrBytes);
 
         blockingIOProcessor.execute(() -> {

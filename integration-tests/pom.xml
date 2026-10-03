@@ -22,13 +22,6 @@
         </plugins>
     </build>
 
-    <repositories>
-        <repository>
-            <id>jitpack.io</id>
-            <url>https://jitpack.io</url>
-        </repository>
-    </repositories>
-
     <dependencies>
 
         <dependency>
@@ -86,9 +79,9 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.github.kenglxn.QRGen.javase</groupId>
+            <groupId>com.google.zxing</groupId>
             <artifactId>javase</artifactId>
-            <version>${qrgen.version}</version>
+            <version>${zxing.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
