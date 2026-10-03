@@ -192,8 +192,7 @@
         <qrgen.version>2.2.0</qrgen.version>
         <bouncycastle.version>1.86</bouncycastle.version>
         <acme4j-client.version>2.16</acme4j-client.version>
-        <javax.mail.version>1.6.2</javax.mail.version>
-        <javax.activation.version>1.2.0</javax.activation.version>
+        <angus-mail.version>2.0.5</angus-mail.version>
 
         <!-- test dependencies -->
         <httpclient.version>4.5.2</httpclient.version>
