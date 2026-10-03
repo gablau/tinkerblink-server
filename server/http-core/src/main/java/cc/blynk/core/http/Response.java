@@ -17,7 +17,6 @@ import java.util.Map;
 import static cc.blynk.core.http.utils.ListUtils.subList;
 import static cc.blynk.utils.http.MediaType.APPLICATION_JSON;
 import static cc.blynk.utils.http.MediaType.TEXT_PLAIN;
-import static io.netty.handler.codec.http.HttpHeaderNames.ACCESS_CONTROL_ALLOW_ORIGIN;
 import static io.netty.handler.codec.http.HttpHeaderNames.CONNECTION;
 import static io.netty.handler.codec.http.HttpHeaderNames.CONTENT_LENGTH;
 import static io.netty.handler.codec.http.HttpHeaderNames.CONTENT_TYPE;
@@ -59,14 +58,12 @@ public final class Response extends DefaultFullHttpResponse {
     private Response(HttpVersion version, HttpResponseStatus status) {
         super(version, status);
         headers().set(CONNECTION, HttpHeaderValues.KEEP_ALIVE)
-                 .set(ACCESS_CONTROL_ALLOW_ORIGIN, "*")
                  .set(CONTENT_LENGTH, 0);
     }
 
     private void fillHeaders(String contentType) {
         headers().set(CONNECTION, HttpHeaderValues.KEEP_ALIVE)
                  .set(CONTENT_TYPE, contentType)
-                 .set(ACCESS_CONTROL_ALLOW_ORIGIN, "*")
                  .set(CONTENT_LENGTH, content().readableBytes());
     }
 
@@ -97,8 +94,7 @@ public final class Response extends DefaultFullHttpResponse {
     public static Response redirect(String url) {
         Response response = new Response(HTTP_1_1, MOVED_PERMANENTLY);
         response.headers()
-                .set(LOCATION, url)
-                .set(ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+                .set(LOCATION, url);
         return response;
     }
 

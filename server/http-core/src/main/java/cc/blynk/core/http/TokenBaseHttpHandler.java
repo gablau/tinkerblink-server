@@ -29,8 +29,9 @@ public abstract class TokenBaseHttpHandler extends BaseHttpHandler {
     public void finishHttp(ChannelHandlerContext ctx, URIDecoder uriDecoder,
                            HandlerWrapper handler, Object[] params) {
         String tokenPathParam = uriDecoder.pathData.get("token");
+        String origin = uriDecoder.origin;
         if (tokenPathParam == null) {
-            ctx.writeAndFlush(Response.badRequest("No token provided."));
+            ctx.writeAndFlush(withHeaders(origin, Response.badRequest("No token provided.")));
             return;
         }
 
@@ -38,22 +39,29 @@ public abstract class TokenBaseHttpHandler extends BaseHttpHandler {
         TokenValue tokenValue = tokenManager.getTokenValueByToken(tokenPathParam);
         if (tokenValue == null) {
             log.debug("Requested token {} not found.", tokenPathParam);
-            ctx.writeAndFlush(Response.badRequest("Invalid token."), ctx.voidPromise());
+            ctx.writeAndFlush(withHeaders(origin, Response.badRequest("Invalid token.")), ctx.voidPromise());
             return;
         }
 
         Session session = sessionDao.getOrCreateSessionByUser(new UserKey(tokenValue.user), ctx.channel().eventLoop());
         if (session.isSameEventLoop(ctx)) {
-            completeLogin(ctx.channel(), handler.invoke(params));
+            completeLogin(ctx.channel(), origin, handler.invoke(params));
         } else {
             log.trace("Re registering http channel. {}", ctx.channel());
             ReregisterChannelUtil.reRegisterChannel(ctx, session, channelFuture -> completeLogin(
-                    channelFuture.channel(), handler.invoke(params)));
+                    channelFuture.channel(), origin, handler.invoke(params)));
         }
     }
 
-    private void completeLogin(Channel channel, FullHttpResponse response) {
-        channel.writeAndFlush(response);
+    private FullHttpResponse withHeaders(String origin, FullHttpResponse response) {
+        if (response != null) {
+            addResponseHeaders(origin, response);
+        }
+        return response;
+    }
+
+    private void completeLogin(Channel channel, String origin, FullHttpResponse response) {
+        channel.writeAndFlush(withHeaders(origin, response));
         log.trace("Re registering http channel finished.");
     }
 }

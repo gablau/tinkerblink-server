@@ -1,5 +1,6 @@
 package cc.blynk.server.api.http.logic;
 
+import cc.blynk.core.http.HttpCors;
 import cc.blynk.core.http.Response;
 import cc.blynk.core.http.TokenBaseHttpHandler;
 import cc.blynk.core.http.annotation.Consumes;
@@ -48,6 +49,7 @@ import cc.blynk.utils.TokenGeneratorUtil;
 import cc.blynk.utils.http.MediaType;
 import cc.blynk.utils.QRCodeUtil;
 import io.netty.channel.ChannelHandler;
+import io.netty.handler.codec.http.HttpResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -87,6 +89,7 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
     private final FileManager fileManager;
     private final String host;
     private final String httpsPort;
+    private final HttpCors cors;
 
     public HttpAPILogic(Holder holder) {
         super(holder.tokenManager, holder.sessionDao, holder.stats, "");
@@ -99,6 +102,12 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
         this.fileManager = holder.fileManager;
         this.host = holder.props.host;
         this.httpsPort = holder.props.getHttpsPortAsString();
+        this.cors = new HttpCors(holder.props.getProperty("http.cors.origins"));
+    }
+
+    @Override
+    protected void addResponseHeaders(String origin, HttpResponse response) {
+        cors.apply(origin, response);
     }
 
     private static String makeBody(DashBoard dash, int deviceId, short pin, PinType pinType, String pinValue) {

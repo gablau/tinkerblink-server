@@ -41,7 +41,6 @@ import java.util.TimeZone;
 import java.util.regex.Pattern;
 
 import static cc.blynk.server.core.protocol.handlers.DefaultExceptionHandler.handleGeneralException;
-import static io.netty.handler.codec.http.HttpHeaderNames.ACCESS_CONTROL_ALLOW_ORIGIN;
 import static io.netty.handler.codec.http.HttpHeaderNames.CACHE_CONTROL;
 import static io.netty.handler.codec.http.HttpHeaderNames.CONNECTION;
 import static io.netty.handler.codec.http.HttpHeaderNames.CONTENT_LENGTH;
@@ -244,8 +243,7 @@ public class StaticFileHandler extends ChannelInboundHandlerAdapter {
         HttpResponse response = new DefaultHttpResponse(HTTP_1_1, OK);
         response.headers()
                 .set(CONTENT_LENGTH, fileLength)
-                .set(CONTENT_TYPE, ContentTypeUtil.getContentType(file.getName()))
-                .set(ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+                .set(CONTENT_TYPE, ContentTypeUtil.getContentType(file.getName()));
 
         //todo setup caching for files.
         setDateAndCacheHeaders(response, file);

@@ -10,7 +10,9 @@ import cc.blynk.server.core.stats.GlobalStats;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.http.FullHttpResponse;
+import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.HttpResponse;
 import io.netty.util.ReferenceCountUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -66,7 +68,9 @@ public abstract class BaseHttpHandler extends ChannelInboundHandlerAdapter {
                 invokeHandler(ctx, req, handlerHolder.handler, handlerHolder.extractedParams);
             } catch (Exception e) {
                 log.debug("Error processing http request.", e);
-                ctx.writeAndFlush(serverError(e.getMessage()), ctx.voidPromise());
+                FullHttpResponse error = serverError(e.getMessage());
+                addResponseHeaders(req.headers().get(HttpHeaderNames.ORIGIN), error);
+                ctx.writeAndFlush(error, ctx.voidPromise());
             } finally {
                 ReferenceCountUtil.release(req);
             }
@@ -89,8 +93,16 @@ public abstract class BaseHttpHandler extends ChannelInboundHandlerAdapter {
                            HandlerWrapper handler, Object[] params) {
         FullHttpResponse response = handler.invoke(params);
         if (response != Response.NO_RESPONSE) {
+            addResponseHeaders(uriDecoder.origin, response);
             ctx.writeAndFlush(response);
         }
+    }
+
+    /**
+     * Headers added to the responses of this handler, for instance CORS for the HTTP API only.
+     * @param origin Origin header of the request, null if not sent
+     */
+    protected void addResponseHeaders(String origin, HttpResponse response) {
     }
 
     private HandlerHolder lookupHandler(HttpRequest req) {

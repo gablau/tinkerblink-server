@@ -25,6 +25,8 @@ public class URIDecoder extends QueryStringDecoder implements Closeable {
 
     public final String[] paths;
     public final Map<String, String> pathData;
+    //Origin header of the request, null if not sent
+    public final String origin;
     public String contentType;
     public Map<String, String> headers;
 
@@ -45,6 +47,7 @@ public class URIDecoder extends QueryStringDecoder implements Closeable {
             }
         }
         this.pathData = extractedParams;
+        this.origin = httpRequest.headers().get(HttpHeaderNames.ORIGIN);
     }
 
     public List<InterfaceHttpData> getBodyHttpDatas() {

@@ -465,6 +465,28 @@ public class HttpsAdminServerTest extends BaseTest {
         }
     }
 
+    @Test
+    public void corsOnlyOnTheHttpApi() throws Exception {
+        String origin = "https://somewhere.example";
+        for (String url : new String[] {httpServerUrl + clientPair.token + "/isHardwareConnected",
+                httpServerUrl + "badtoken/get/v1"}) {
+            HttpGet api = new HttpGet(url);
+            api.setHeader("Origin", origin);
+            try (CloseableHttpResponse response = httpclient.execute(api)) {
+                assertEquals(url, "*", response.getFirstHeader("Access-Control-Allow-Origin").getValue());
+            }
+        }
+
+        for (String url : new String[] {httpServerUrl + "static/favicon.ico",
+                httpsAdminServerUrl.replace("admin", "static/admin.html"), httpsAdminServerUrl + "/users"}) {
+            HttpGet other = new HttpGet(url);
+            other.setHeader("Origin", origin);
+            try (CloseableHttpResponse response = httpclient.execute(other)) {
+                assertNull(url, response.getFirstHeader("Access-Control-Allow-Origin"));
+            }
+        }
+    }
+
     //raw requests: the http client would normalize the dots before sending them
     @Test
     public void getStaticFileRawTraversalRefused() throws Exception {
