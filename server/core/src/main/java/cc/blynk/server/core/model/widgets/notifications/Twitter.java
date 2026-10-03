@@ -9,9 +9,8 @@ import com.fasterxml.jackson.annotation.JsonView;
  * Created by Dmitriy Dumanskiy.
  * Created on 21.03.15.
  */
+//Twitter was removed: the widget is kept so saved profiles still load, nothing is sent
 public class Twitter extends NoPinWidget {
-
-    private static final int MAX_TWITTER_BODY_SIZE = 140;
 
     @JsonView(View.Private.class)
     public String token;
@@ -21,10 +20,6 @@ public class Twitter extends NoPinWidget {
 
     @JsonView(View.Private.class)
     public String username;
-
-    public static boolean isWrongBody(String body) {
-       return body == null || body.isEmpty() || body.length() > MAX_TWITTER_BODY_SIZE;
-    }
 
     @Override
     public int getPrice() {

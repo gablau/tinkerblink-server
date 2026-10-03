@@ -5,9 +5,4 @@
       <packageUrl regex="true">^pkg:maven/cc\.blynk\.server\.notifications/sms@.*$</packageUrl>
       <cve>CVE-2005-2311</cve>
    </suppress>
-   <suppress>
-   <notes><![CDATA[file name: twitter-0.41.18-SNAPSHOT.jar]]></notes>
-   <packageUrl regex="true">^pkg:maven/cc\.blynk\.server\.notifications/twitter@.*$</packageUrl>
-   <cve>CVE-2020-35774</cve>
-</suppress>
 </suppressions>

@@ -43,7 +43,9 @@ import static cc.blynk.server.core.protocol.enums.Command.SET_WIDGET_PROPERTY;
 import static cc.blynk.server.core.protocol.model.messages.MessageFactory.produce;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
@@ -311,8 +313,9 @@ public class EventorTest extends SingleServerInstancePerTest {
                 .send(eq(1), any(), eq(Priority.normal), eq("Temperatureis:37."));
     }
 
+    //Twitter was removed: a saved TWIT rule is still accepted, but nothing is sent
     @Test
-    public void testSimpleRule9Twit() throws Exception {
+    public void testSimpleRule9TwitIsIgnored() throws Exception {
         Eventor eventor = oneRuleEventor("if v1 = 37 then twit Yo!!!!!");
 
         clientPair.appClient.createWidget(1, eventor);
@@ -321,7 +324,8 @@ public class EventorTest extends SingleServerInstancePerTest {
         clientPair.hardwareClient.send("hardware vw 1 37");
         clientPair.appClient.verifyResult(hardware(1, "1-0 vw 1 37"));
 
-        verify(holder.twitterWrapper, timeout(500)).send(eq("token"), eq("secret"), eq("Yo!!!!!"), any());
+        verify(holder.ntfyWrapper, after(500).never()).send(anyInt(), any(), any(), any());
+        verify(holder.mailWrapper, never()).sendText(any(), any(), any());
     }
 
     @Test

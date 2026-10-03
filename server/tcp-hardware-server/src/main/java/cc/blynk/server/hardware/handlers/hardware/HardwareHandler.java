@@ -14,7 +14,6 @@ import cc.blynk.server.hardware.handlers.hardware.logic.MailLogic;
 import cc.blynk.server.hardware.handlers.hardware.logic.PushLogic;
 import cc.blynk.server.hardware.handlers.hardware.logic.SetWidgetPropertyLogic;
 import cc.blynk.server.hardware.handlers.hardware.logic.SmsLogic;
-import cc.blynk.server.hardware.handlers.hardware.logic.TwitLogic;
 import cc.blynk.server.hardware.internal.BridgeForwardMessage;
 import io.netty.channel.ChannelHandlerContext;
 
@@ -32,6 +31,7 @@ import static cc.blynk.server.core.protocol.enums.Command.SMS;
 import static cc.blynk.server.core.protocol.enums.Command.TWEET;
 import static cc.blynk.server.internal.CommonByteBufUtil.alreadyRegistered;
 import static cc.blynk.server.internal.CommonByteBufUtil.illegalCommand;
+import static cc.blynk.server.internal.CommonByteBufUtil.notAllowed;
 
 
 /**
@@ -49,7 +49,6 @@ public class HardwareHandler extends BaseSimpleChannelInboundHandler<StringMessa
 
     //this is rare handlers, most of users don't use them, so lazy init it.
     private BridgeLogic bridge;
-    private TwitLogic tweet;
     private SmsLogic sms;
 
     public HardwareHandler(Holder holder, HardwareStateHolder stateHolder) {
@@ -83,11 +82,9 @@ public class HardwareHandler extends BaseSimpleChannelInboundHandler<StringMessa
             case PUSH_NOTIFICATION:
                 push.messageReceived(ctx, state, msg);
                 break;
+            //Twitter was removed, the firmware still gets an answer
             case TWEET:
-                if (tweet == null) {
-                    this.tweet = new TwitLogic(holder.twitterWrapper, holder.limits.notificationPeriodLimitSec);
-                }
-                tweet.messageReceived(ctx, state, msg);
+                ctx.writeAndFlush(notAllowed(msg.id), ctx.voidPromise());
                 break;
             case SMS:
                 if (sms == null) {

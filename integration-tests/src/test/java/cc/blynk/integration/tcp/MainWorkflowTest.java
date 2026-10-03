@@ -925,27 +925,11 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.verifyResult(ok(4));
     }
 
+    //Twitter was removed: the firmware gets NOT_ALLOWED instead of no answer
     @Test
-    public void testTweetNotWorks() throws Exception {
-        clientPair.hardwareClient.send("tweet");
-        verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(1, NOTIFICATION_INVALID_BODY)));
-
-        clientPair.hardwareClient.send("tweet ");
-        verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(2, NOTIFICATION_INVALID_BODY)));
-
-        StringBuilder a = new StringBuilder();
-        for (int i = 0; i < 141; i++) {
-            a.append("a");
-        }
-
-        clientPair.hardwareClient.send("tweet " + a);
-        verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(3, NOTIFICATION_INVALID_BODY)));
-
-        clientPair.appClient.deactivate(1);
-        clientPair.appClient.verifyResult(ok(1));
-
+    public void testTweetIsNotAllowed() throws Exception {
         clientPair.hardwareClient.send("tweet yo");
-        verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(4, NOTIFICATION_NOT_AUTHORIZED)));
+        clientPair.hardwareClient.verifyResult(notAllowed(1));
     }
 
     @Test
@@ -967,15 +951,6 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
 
         clientPair.hardwareClient.send("sms yo");
         verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(4, QUOTA_LIMIT)));
-    }
-
-    @Test
-    public void testTweetWorks() throws Exception {
-        clientPair.hardwareClient.send("tweet yo");
-        verify(holder.twitterWrapper, timeout(500)).send(eq("token"), eq("secret"), eq("yo"), any());
-
-        clientPair.hardwareClient.send("tweet yo");
-        verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(2, QUOTA_LIMIT)));
     }
 
     @Test

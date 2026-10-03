@@ -13,7 +13,6 @@ import cc.blynk.server.TextHolder;
 import cc.blynk.utils.http.MediaType;
 import cc.blynk.utils.properties.MailProperties;
 import cc.blynk.utils.properties.ServerProperties;
-import cc.blynk.utils.properties.TwitterProperties;
 import io.netty.channel.ChannelHandler;
 
 import java.io.IOException;
@@ -31,7 +30,6 @@ import static cc.blynk.utils.FileLoaderUtil.TOKEN_MAIL_BODY;
 import static cc.blynk.utils.properties.DBProperties.DB_PROPERTIES_FILENAME;
 import static cc.blynk.utils.properties.MailProperties.MAIL_PROPERTIES_FILENAME;
 import static cc.blynk.utils.properties.ServerProperties.SERVER_PROPERTIES_FILENAME;
-import static cc.blynk.utils.properties.TwitterProperties.TWITTER_PROPERTIES_FILENAME;
 
 /**
  * The Blynk Project.
@@ -63,7 +61,6 @@ public class ConfigsLogic extends CookiesBaseHttpHandler {
         configs.add(new Config(SERVER_PROPERTIES_FILENAME));
         configs.add(new Config(MAIL_PROPERTIES_FILENAME));
         configs.add(new Config(DB_PROPERTIES_FILENAME));
-        configs.add(new Config(TWITTER_PROPERTIES_FILENAME));
         configs.add(new Config(TOKEN_MAIL_BODY));
 
         return appendTotalCountHeader(
@@ -81,8 +78,6 @@ public class ConfigsLogic extends CookiesBaseHttpHandler {
                 return ok(new Config(name, serverProperties).toString());
             case MAIL_PROPERTIES_FILENAME :
                 return ok(new Config(name, new MailProperties(Collections.emptyMap())).toString());
-            case TWITTER_PROPERTIES_FILENAME :
-                return ok(new Config(name, new TwitterProperties(Collections.emptyMap())).toString());
             default :
                 return badRequest();
         }

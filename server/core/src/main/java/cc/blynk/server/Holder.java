@@ -18,7 +18,6 @@ import cc.blynk.server.internal.token.TokensPool;
 import cc.blynk.server.notifications.mail.MailWrapper;
 import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.server.notifications.sms.SMSWrapper;
-import cc.blynk.server.notifications.twitter.TwitterWrapper;
 import cc.blynk.server.transport.TransportTypeHolder;
 import cc.blynk.server.workers.ReadingWidgetsWorker;
 import cc.blynk.server.workers.timer.TimerWorker;
@@ -26,7 +25,6 @@ import cc.blynk.utils.FileUtils;
 import cc.blynk.utils.properties.MailProperties;
 import cc.blynk.utils.properties.ServerProperties;
 import cc.blynk.utils.properties.SmsProperties;
-import cc.blynk.utils.properties.TwitterProperties;
 import io.netty.channel.epoll.Epoll;
 import io.netty.util.internal.SystemPropertyUtil;
 import org.asynchttpclient.DefaultAsyncHttpClient;
@@ -62,7 +60,6 @@ public class Holder {
 
     public final BlockingIOProcessor blockingIOProcessor;
     public final TransportTypeHolder transportTypeHolder;
-    public final TwitterWrapper twitterWrapper;
     public final MailWrapper mailWrapper;
     public final NtfyWrapper ntfyWrapper;
     public final SMSWrapper smsWrapper;
@@ -86,7 +83,6 @@ public class Holder {
 
     public Holder(ServerProperties serverProperties, MailProperties mailProperties,
                   SmsProperties smsProperties,
-                  TwitterProperties twitterProperties,
                   boolean restore) {
         disableNettyLeakDetector();
         this.props = serverProperties;
@@ -129,7 +125,6 @@ public class Holder {
                 .build()
         );
 
-        this.twitterWrapper = new TwitterWrapper(twitterProperties, asyncHttpClient);
         this.mailWrapper = new MailWrapper(mailProperties, serverProperties.productName);
         this.ntfyWrapper = new NtfyWrapper(serverProperties.getNtfyUrl(), serverProperties.getNtfyToken(),
                 serverProperties.getNtfyUser(), serverProperties.getNtfyPassword(),
@@ -140,7 +135,7 @@ public class Holder {
         this.otaManager = new OTAManager(props);
 
         this.eventorProcessor = new EventorProcessor(
-                ntfyWrapper, mailWrapper, twitterWrapper, blockingIOProcessor, stats);
+                ntfyWrapper, mailWrapper, blockingIOProcessor, stats);
         this.timerWorker = new TimerWorker(userDao, sessionDao, ntfyWrapper);
         this.readingWidgetsWorker = new ReadingWidgetsWorker(sessionDao, userDao, props.getAllowWithoutActiveApp());
         this.limits = new Limits(props);
@@ -158,7 +153,7 @@ public class Holder {
     }
 
     //for tests only
-    public Holder(ServerProperties serverProperties, TwitterWrapper twitterWrapper,
+    public Holder(ServerProperties serverProperties,
                   MailWrapper mailWrapper,
                   NtfyWrapper ntfyWrapper, SMSWrapper smsWrapper,
                   BlockingIOProcessor blockingIOProcessor,
@@ -182,7 +177,6 @@ public class Holder {
 
         this.transportTypeHolder = new TransportTypeHolder(serverProperties);
 
-        this.twitterWrapper = twitterWrapper;
         this.mailWrapper = mailWrapper;
         this.ntfyWrapper = ntfyWrapper;
         this.smsWrapper = smsWrapper;
@@ -190,7 +184,7 @@ public class Holder {
         this.otaManager = new OTAManager(props);
 
         this.eventorProcessor = new EventorProcessor(
-                ntfyWrapper, mailWrapper, twitterWrapper, blockingIOProcessor, stats);
+                ntfyWrapper, mailWrapper, blockingIOProcessor, stats);
         this.asyncHttpClient = new DefaultAsyncHttpClient(new DefaultAsyncHttpClientConfig.Builder()
                 .setUserAgent(null)
                 .setKeepAlive(true)

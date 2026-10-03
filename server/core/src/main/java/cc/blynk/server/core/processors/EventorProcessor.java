@@ -9,7 +9,6 @@ import cc.blynk.server.core.model.enums.PinType;
 import cc.blynk.server.core.model.widgets.Widget;
 import cc.blynk.server.core.model.widgets.notifications.Mail;
 import cc.blynk.server.core.model.widgets.notifications.Notification;
-import cc.blynk.server.core.model.widgets.notifications.Twitter;
 import cc.blynk.server.core.model.widgets.others.eventor.Eventor;
 import cc.blynk.server.core.model.widgets.others.eventor.Rule;
 import cc.blynk.server.core.model.widgets.others.eventor.model.action.BaseAction;
@@ -18,18 +17,13 @@ import cc.blynk.server.core.model.widgets.others.eventor.model.action.SetPropert
 import cc.blynk.server.core.model.widgets.others.eventor.model.action.notification.MailAction;
 import cc.blynk.server.core.model.widgets.others.eventor.model.action.notification.NotificationAction;
 import cc.blynk.server.core.model.widgets.others.eventor.model.action.notification.NotifyAction;
-import cc.blynk.server.core.model.widgets.others.eventor.model.action.notification.TwitAction;
 import cc.blynk.server.core.stats.GlobalStats;
 import cc.blynk.server.notifications.mail.MailWrapper;
 import cc.blynk.server.notifications.push.NtfyWrapper;
-import cc.blynk.server.notifications.twitter.TwitterWrapper;
 import cc.blynk.utils.NumberUtil;
 import cc.blynk.utils.validators.BlynkEmailValidator;
-import io.netty.handler.codec.http.HttpResponseStatus;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.asynchttpclient.AsyncCompletionHandler;
-import org.asynchttpclient.Response;
 
 import static cc.blynk.server.core.protocol.enums.Command.EVENTOR;
 import static cc.blynk.server.core.protocol.enums.Command.HARDWARE;
@@ -48,16 +42,14 @@ public class EventorProcessor {
     private static final Logger log = LogManager.getLogger(EventorProcessor.class);
 
     private final NtfyWrapper ntfyWrapper;
-    private final TwitterWrapper twitterWrapper;
     private final MailWrapper mailWrapper;
     private final BlockingIOProcessor blockingIOProcessor;
     private final GlobalStats globalStats;
 
-    public EventorProcessor(NtfyWrapper ntfyWrapper, MailWrapper mailWrapper, TwitterWrapper twitterWrapper,
+    public EventorProcessor(NtfyWrapper ntfyWrapper, MailWrapper mailWrapper,
                             BlockingIOProcessor blockingIOProcessor, GlobalStats stats) {
         this.ntfyWrapper = ntfyWrapper;
         this.mailWrapper = mailWrapper;
-        this.twitterWrapper = twitterWrapper;
         this.blockingIOProcessor = blockingIOProcessor;
         this.globalStats = stats;
     }
@@ -78,12 +70,11 @@ public class EventorProcessor {
         widget.push(ntfyWrapper, body, dash);
     }
 
+    //TWIT actions may still be in saved profiles: Twitter was removed, so they are ignored
     private void execute(User user, DashBoard dash, String triggerValue, NotificationAction notificationAction) {
         String body = PIN_PATTERN.matcher(notificationAction.message).replaceAll(triggerValue);
         if (notificationAction instanceof NotifyAction) {
             push(ntfyWrapper, dash, body);
-        } else if (notificationAction instanceof TwitAction) {
-            twit(dash, body);
         } else if (notificationAction instanceof MailAction) {
             MailAction mailAction = (MailAction) notificationAction;
             email(user, dash, mailAction.subject, body);
@@ -146,41 +137,6 @@ public class EventorProcessor {
             }
         });
         user.emailMessages++;
-    }
-
-    private void twit(DashBoard dash, String body) {
-        if (Twitter.isWrongBody(body)) {
-            log.debug("Wrong twit body.");
-            return;
-        }
-
-        Twitter twitterWidget = dash.getTwitterWidget();
-
-        if (twitterWidget == null
-                || twitterWidget.token == null
-                || twitterWidget.token.isEmpty()
-                || twitterWidget.secret == null
-                || twitterWidget.secret.isEmpty()) {
-            log.debug("User has no access token provided for eventor twit.");
-            return;
-        }
-
-        twitterWrapper.send(twitterWidget.token, twitterWidget.secret, body,
-                new AsyncCompletionHandler<>() {
-                    @Override
-                    public Response onCompleted(Response response) {
-                        if (response.getStatusCode() != HttpResponseStatus.OK.code()) {
-                            log.debug("Error sending twit from eventor. Reason : {}.", response.getResponseBody());
-                        }
-                        return response;
-                    }
-
-                    @Override
-                    public void onThrowable(Throwable t) {
-                        log.debug("Error sending twit from eventor.", t);
-                    }
-                }
-        );
     }
 
     private void execute(Session session, Profile profile, DashBoard dash,

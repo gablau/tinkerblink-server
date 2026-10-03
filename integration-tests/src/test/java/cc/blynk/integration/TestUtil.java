@@ -24,7 +24,6 @@ import cc.blynk.server.core.protocol.model.messages.common.HardwareMessage;
 import cc.blynk.server.notifications.mail.MailWrapper;
 import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.server.notifications.sms.SMSWrapper;
-import cc.blynk.server.notifications.twitter.TwitterWrapper;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.properties.ServerProperties;
@@ -345,7 +344,6 @@ public final class TestUtil {
     public static Holder createHolderWithIOMock(ServerProperties serverProperties,
                                                 String dbFileName) {
         return new Holder(serverProperties,
-                mock(TwitterWrapper.class),
                 mock(MailWrapper.class),
                 mock(NtfyWrapper.class),
                 mock(SMSWrapper.class),
@@ -356,7 +354,6 @@ public final class TestUtil {
     public static Holder createDefaultHolder(ServerProperties serverProperties,
                                              String dbFileName) {
         return new Holder(serverProperties,
-                mock(TwitterWrapper.class),
                 mock(MailWrapper.class),
                 mock(NtfyWrapper.class),
                 mock(SMSWrapper.class),

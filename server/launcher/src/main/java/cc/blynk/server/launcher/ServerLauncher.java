@@ -12,7 +12,6 @@ import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.properties.MailProperties;
 import cc.blynk.utils.properties.ServerProperties;
 import cc.blynk.utils.properties.SmsProperties;
-import cc.blynk.utils.properties.TwitterProperties;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 import java.io.File;
@@ -60,13 +59,12 @@ public final class ServerLauncher {
 
         MailProperties mailProperties = new MailProperties(cmdProperties);
         SmsProperties smsProperties = new SmsProperties(cmdProperties);
-        TwitterProperties twitterProperties = new TwitterProperties(cmdProperties);
 
         Security.addProvider(new BouncyCastleProvider());
 
         boolean restore = Boolean.parseBoolean(cmdProperties.get(ArgumentsParser.RESTORE_OPTION));
         start(serverProperties, mailProperties, smsProperties,
-                twitterProperties, restore);
+                restore);
     }
 
     private static void setGlobalProperties(ServerProperties serverProperties) {
@@ -87,10 +85,9 @@ public final class ServerLauncher {
 
     private static void start(ServerProperties serverProperties, MailProperties mailProperties,
                               SmsProperties smsProperties,
-                              TwitterProperties twitterProperties,
                               boolean restore) {
         Holder holder = new Holder(serverProperties,
-                mailProperties, smsProperties, twitterProperties,
+                mailProperties, smsProperties,
                 restore);
 
         BaseServer[] servers = new BaseServer[] {
