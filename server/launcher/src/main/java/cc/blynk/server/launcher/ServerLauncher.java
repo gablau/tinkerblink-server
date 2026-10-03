@@ -61,7 +61,17 @@ public final class ServerLauncher {
         Security.addProvider(new BouncyCastleProvider());
 
         boolean restore = Boolean.parseBoolean(cmdProperties.get(ArgumentsParser.RESTORE_OPTION));
-        start(serverProperties, mailProperties, restore);
+        //threads started before a failure would keep the JVM alive with no open port:
+        //exit instead, so systemd or Docker see the failure and can restart the server
+        try {
+            if (!start(serverProperties, mailProperties, restore)) {
+                System.exit(1);
+            }
+        } catch (Exception e) {
+            System.out.println("Error starting Blynk server: " + e.getMessage());
+            e.printStackTrace();
+            System.exit(1);
+        }
     }
 
     private static void setGlobalProperties(ServerProperties serverProperties) {
@@ -80,8 +90,8 @@ public final class ServerLauncher {
         }
     }
 
-    private static void start(ServerProperties serverProperties, MailProperties mailProperties,
-                              boolean restore) {
+    private static boolean start(ServerProperties serverProperties, MailProperties mailProperties,
+                                 boolean restore) {
         Holder holder = new Holder(serverProperties, mailProperties, restore);
 
         BaseServer[] servers = new BaseServer[] {
@@ -99,7 +109,9 @@ public final class ServerLauncher {
             System.out.println("All server output is stored in folder '" + path + "' file.");
 
             createSuperUser(holder);
+            return true;
         }
+        return false;
     }
 
     private static void createSuperUser(Holder holder) {
@@ -134,7 +146,7 @@ public final class ServerLauncher {
             System.out.println("Server ports are busy. Most probably server already launched. See "
                     + new File(System.getProperty("logs.folder")).getAbsolutePath() + " for more info.");
         } catch (Exception e) {
-            System.out.println("Error starting Blynk server. Stopping.");
+            System.out.println("Error starting Blynk server: " + e.getMessage() + ". Stopping.");
         }
 
         return false;
