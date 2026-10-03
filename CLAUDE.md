@@ -94,6 +94,17 @@ mvn test -pl server/core -am -Dtest=NomeTest -DfailIfNoTests=false     # un solo
 dbstop.cmd
 ```
 
+- Cicli rapidi durante il lavoro (la suite completa resta obbligatoria prima di ogni commit):
+  - `mvn -o test -pl '!integration-tests'`: tutto tranne i test d'integrazione, circa 1 minuto;
+  - `mvn -o test -pl <modulo> -am` per il solo modulo toccato e quelli da cui dipende;
+  - senza `clean` Maven ricompila solo ciò che è cambiato; `-o` evita i controlli remoti;
+  - `-T 1C` compila i moduli in parallelo.
+- **Non lanciare `integration-tests` da solo con `-pl integration-tests`**: i moduli del
+  server vengono presi come jar da `~/.m2` invece che da `target/classes`, la cartella
+  `static/ota` cambia e `OTATest` fallisce con 404. Va eseguito dentro il reactor completo.
+- Le asserzioni su timestamp in millisecondi vanno scritte in `double`
+  (`assertEquals((double) atteso, attuale, delta)`): con `long` e delta intero JUnit sceglie la
+  versione `float`, che a 1,8·10¹² ha una risoluzione di 131 s e fa fallire i test a caso.
 - Il Postgres di test (`buildtools/pgsql_data`, utente e password `test`) è distinto dal
   Postgres di sistema sulla 5432: quello non va toccato.
 - **Round-trip dei file reali**: `RealUserFileRoundTripTest` carica e risalva ogni `.user`
@@ -108,8 +119,9 @@ dbstop.cmd
 
 ## Insidie di questo ambiente (Windows + Git Bash)
 
-- Non modificare i sorgenti con script Python via heredoc: in passato hanno scritto byte NUL e
-  rovinato i caratteri non ASCII. Usare gli strumenti di modifica dei file.
+- Non modificare i sorgenti con script Python via heredoc: in passato hanno scritto byte NUL,
+  rovinato i caratteri non ASCII e convertito file LF in CRLF. Usare gli strumenti di modifica
+  dei file o `sed -i`, poi controllare con `git diff --stat` (i file del repo sono LF).
 - `pg_ctl start` lanciato dalla shell non restituisce il controllo finché il server è acceso:
   avviarlo in background o con `dbstart.cmd`.
 - I log di Maven contengono caratteri non UTF-8: con `grep` serve `-a`.
