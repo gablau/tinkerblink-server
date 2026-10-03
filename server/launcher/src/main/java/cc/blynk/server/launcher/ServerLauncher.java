@@ -98,8 +98,6 @@ public final class ServerLauncher {
             String path = new File(System.getProperty("logs.folder")).getAbsolutePath().replace("/./", "/");
             System.out.println("All server output is stored in folder '" + path + "' file.");
 
-            holder.sslContextHolder.generateInitialCertificates(holder.props);
-
             createSuperUser(holder);
         }
     }

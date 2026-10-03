@@ -3,7 +3,6 @@ package cc.blynk.server.launcher;
 import cc.blynk.server.Holder;
 import cc.blynk.server.core.reporting.average.AverageAggregatorProcessor;
 import cc.blynk.server.servers.BaseServer;
-import cc.blynk.server.workers.CertificateRenewalWorker;
 import cc.blynk.server.workers.HistoryGraphUnusedPinDataCleanerWorker;
 import cc.blynk.server.workers.ProfileSaverWorker;
 import cc.blynk.server.workers.ReportingTruncateWorker;
@@ -15,7 +14,6 @@ import cc.blynk.utils.structure.LRUCache;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 import static java.util.concurrent.TimeUnit.DAYS;
 import static java.util.concurrent.TimeUnit.HOURS;
@@ -60,15 +58,6 @@ final class JobLauncher {
         scheduler.scheduleAtFixedRate(statsWorker, 1000,
                 holder.props.getIntProperty("stats.print.worker.period"), MILLISECONDS);
 
-        if (holder.sslContextHolder.runRenewalWorker()) {
-            if (holder.props.isRenewalDisabled()) {
-                System.out.println("Certificate renewal disabled.");
-            } else {
-                scheduler.scheduleAtFixedRate(
-                        new CertificateRenewalWorker(holder.sslContextHolder), 1, 1, TimeUnit.DAYS
-                );
-            }
-        }
         scheduler.scheduleAtFixedRate(LRUCache.LOGIN_TOKENS_CACHE::clear, 1, 1, HOURS);
         scheduler.scheduleAtFixedRate(holder.tokenManager::clearTemporaryTokens, 7, 1, DAYS);
 

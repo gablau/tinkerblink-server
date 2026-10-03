@@ -8,7 +8,6 @@ import cc.blynk.core.http.handlers.url.UrlReWriterHandler;
 import cc.blynk.server.Holder;
 import cc.blynk.server.api.http.handlers.BaseHttpAndBlynkUnificationHandler;
 import cc.blynk.server.api.http.handlers.BaseWebSocketUnificator;
-import cc.blynk.server.api.http.handlers.LetsEncryptHandler;
 import cc.blynk.server.api.http.logic.HttpAPILogic;
 import cc.blynk.server.api.http.logic.ResetPasswordHttpLogic;
 import cc.blynk.server.api.websockets.handlers.WSHandler;
@@ -53,7 +52,6 @@ public class HardwareAndHttpAPIServer extends BaseServer {
         super(holder.props.getProperty("listen.address"),
                 holder.props.getIntProperty("http.port"), holder.transportTypeHolder);
 
-        LetsEncryptHandler letsEncryptHandler = new LetsEncryptHandler(holder.sslContextHolder.contentHolder);
         HardwareLoginHandler hardwareLoginHandler = new HardwareLoginHandler(holder, port);
         HardwareChannelStateHandler hardwareChannelStateHandler = new HardwareChannelStateHandler(holder);
         AlreadyLoggedHandler alreadyLoggedHandler = new AlreadyLoggedHandler();
@@ -92,7 +90,6 @@ public class HardwareAndHttpAPIServer extends BaseServer {
 
             private void initHttpPipeline(ChannelHandlerContext ctx) {
                 ctx.pipeline()
-                        .addLast(letsEncryptHandler)
                         .addLast("HttpChunkedWrite", new ChunkedWriteHandler())
                         .addLast("HttpUrlMapper", new UrlReWriterHandler("/favicon.ico", "/static/favicon.ico"))
                         .addLast("HttpStaticFile", new StaticFileHandler(holder.props, new StaticFile("/static"),

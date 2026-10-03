@@ -141,8 +141,7 @@ public class Holder {
         );
         this.reportScheduler = new ReportScheduler(1, downloadUrl, mailWrapper, reportingDiskDao, userDao.users);
 
-        String contactEmail = serverProperties.getProperty("contact.email", mailProperties.getSMTPUsername());
-        this.sslContextHolder = new SslContextHolder(props, contactEmail);
+        this.sslContextHolder = new SslContextHolder(props);
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
     }
 
@@ -197,7 +196,7 @@ public class Holder {
         );
         this.reportScheduler = new ReportScheduler(1, downloadUrl, mailWrapper, reportingDiskDao, userDao.users);
 
-        this.sslContextHolder = new SslContextHolder(props, "test@blynk.cc");
+        this.sslContextHolder = new SslContextHolder(props);
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
 
     }

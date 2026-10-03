@@ -174,7 +174,6 @@
         <HikariCP.version>7.1.0</HikariCP.version>
         <zxing.version>3.5.4</zxing.version>
         <bouncycastle.version>1.86</bouncycastle.version>
-        <acme4j-client.version>2.16</acme4j-client.version>
         <angus-mail.version>2.0.5</angus-mail.version>
 
         <!-- test dependencies -->
@@ -190,10 +189,16 @@
 
     <dependencies>
 
-        <!-- For Let's Encrypt certificates generation -->
+        <!-- Security provider registered at startup (was added for Lets Encrypt; kept for encrypted keys) -->
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcprov-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
+        </dependency>
+        <!-- Netty needs it to generate the self-signed certificate used when no certificate is configured -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
             <version>${bouncycastle.version}</version>
         </dependency>
 
