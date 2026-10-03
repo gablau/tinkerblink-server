@@ -5,6 +5,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.OutputStream;
@@ -22,15 +23,34 @@ public final class SerializationUtil {
 
     private final static Logger log = LogManager.getLogger(SerializationUtil.class);
 
+    //the temp files hold only these classes: anything else is refused before it is created.
+    //ConcurrentHashMap writes its segments and their locks, kept for compatibility with old JDKs.
+    static final ObjectInputFilter FILTER = ObjectInputFilter.Config.createFilter(
+            "maxdepth=10;"
+            + "java.util.concurrent.ConcurrentHashMap*;"
+            + "java.util.concurrent.locks.*;"
+            + "java.lang.String;java.lang.Enum;java.lang.Number;java.lang.Integer;java.lang.Long;"
+            + "cc.blynk.server.internal.token.BaseToken;"
+            + "cc.blynk.server.internal.token.ResetPassToken;"
+            + "cc.blynk.server.core.reporting.average.AggregationKey;"
+            + "cc.blynk.server.core.reporting.average.AggregationValue;"
+            + "cc.blynk.server.core.reporting.raw.BaseReportingKey;"
+            + "cc.blynk.server.core.model.enums.PinType;"
+            + "!*");
+
     private SerializationUtil() {
     }
 
     public static Object deserialize(Path path) {
         if (Files.exists(path)) {
             try {
-                return deserializeObject(path);
+                Object result = deserializeObject(path);
+                if (result instanceof ConcurrentHashMap) {
+                    return result;
+                }
+                log.error("Error reading {}, it is ignored: not a map.", path);
             } catch (Exception e) {
-                log.error(e);
+                log.error("Error reading {}, it is ignored. {}", path, e.toString());
             }
         }
 
@@ -50,6 +70,7 @@ public final class SerializationUtil {
     private static Object deserializeObject(Path path) throws IOException, ClassNotFoundException {
         try (InputStream is = Files.newInputStream(path);
              ObjectInputStream objectinputstream = new ObjectInputStream(is)) {
+            objectinputstream.setObjectInputFilter(FILTER);
             return objectinputstream.readObject();
         }
     }
