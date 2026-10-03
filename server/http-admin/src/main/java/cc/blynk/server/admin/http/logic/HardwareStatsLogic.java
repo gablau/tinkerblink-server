@@ -33,7 +33,7 @@ public class HardwareStatsLogic extends CookiesBaseHttpHandler {
     @GET
     @Path("/blynkVersion")
     public Response getLibraryVersion(@QueryParam("_sortField") String sortField,
-                                      @QueryParam("_sortDir") String sortOrder) {
+                                       @QueryParam("_sortDir") String sortOrder) {
         return ok(sortStringAsInt(convertMapToPair(userDao.getLibraryVersion()), sortField, sortOrder));
     }
 
@@ -46,15 +46,15 @@ public class HardwareStatsLogic extends CookiesBaseHttpHandler {
 
     @GET
     @Path("/connectionType")
-    public Response getFacebookLogins(@QueryParam("_sortField") String sortField,
-                                      @QueryParam("_sortDir") String sortOrder) {
+    public Response getConnectionTypes(@QueryParam("_sortField") String sortField,
+                                       @QueryParam("_sortDir") String sortOrder) {
         return ok(sort(convertMapToPair(userDao.getConnectionType()), sortField, sortOrder));
     }
 
     @GET
     @Path("/boards")
     public Response getHardwareBoards(@QueryParam("_sortField") String sortField,
-                                      @QueryParam("_sortDir") String sortOrder) {
+                                       @QueryParam("_sortDir") String sortOrder) {
         return ok(sort(convertMapToPair(userDao.getHardwareBoards()), sortField, sortOrder));
     }
 

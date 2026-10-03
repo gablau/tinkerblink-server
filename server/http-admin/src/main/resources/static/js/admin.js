@@ -231,17 +231,6 @@ app.config(['NgAdminConfigurationProvider', function (nga) {
             nga.field('count').label('Count')
         ]);
 
-    var facebookLogins = nga.entity('facebookLogins').identifier(nga.field('name')).url('stats/facebookLogins').readOnly();
-    facebookLogins.listView()
-        .title('Login Types')
-        .perPage(50)
-        .batchActions([])
-        .sortField('count')
-        .fields([
-            nga.field('name').label('Login Type'),
-            nga.field('count').label('Count')
-        ]);
-
 
     var widgets = nga.entity('widgets').identifier(nga.field('name')).url('stats/widgets').readOnly();
     widgets.listView()
@@ -341,7 +330,6 @@ app.config(['NgAdminConfigurationProvider', function (nga) {
                 .addChild(nga.menu(requestsPerUser).title('Request per user').icon(''))
                 .addChild(nga.menu(messages).title('Messages').icon(''))
                 .addChild(nga.menu(boards).title('Board types').icon(''))
-                .addChild(nga.menu(facebookLogins).title('Login types').icon(''))
                 .addChild(nga.menu(widgets).title('Widgets').icon(''))
                 .addChild(nga.menu(projectsPerUser).title('Projects per user').icon(''))
                 .addChild(nga.menu(filledSpace).title('Cells per project').icon(''))
@@ -365,7 +353,6 @@ app.config(['NgAdminConfigurationProvider', function (nga) {
     admin.addEntity(realtime);
     admin.addEntity(messages);
     admin.addEntity(boards);
-    admin.addEntity(facebookLogins);
     admin.addEntity(widgets);
     admin.addEntity(projectsPerUser);
     admin.addEntity(filledSpace);

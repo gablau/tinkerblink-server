@@ -6,10 +6,8 @@ import cc.blynk.server.application.handlers.main.MobileResetPasswordHandler;
 import cc.blynk.server.application.handlers.sharing.auth.MobileShareLoginHandler;
 import cc.blynk.server.common.handlers.UserNotLoggedHandler;
 import cc.blynk.server.core.model.DashBoard;
-import cc.blynk.server.core.model.auth.FacebookTokenResponse;
 import cc.blynk.server.core.model.auth.Session;
 import cc.blynk.server.core.model.auth.User;
-import cc.blynk.server.core.model.serialization.JsonParser;
 import cc.blynk.server.core.protocol.model.messages.appllication.LoginMessage;
 import cc.blynk.server.internal.ReregisterChannelUtil;
 import cc.blynk.utils.AppNameUtil;
@@ -21,9 +19,6 @@ import io.netty.channel.DefaultChannelPipeline;
 import io.netty.channel.SimpleChannelInboundHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.asynchttpclient.AsyncCompletionHandler;
-import org.asynchttpclient.DefaultAsyncHttpClient;
-import org.asynchttpclient.Response;
 
 import static cc.blynk.server.core.protocol.enums.Command.BLYNK_INTERNAL;
 import static cc.blynk.server.core.protocol.enums.Command.OUTDATED_APP_NOTIFICATION;
@@ -50,16 +45,13 @@ import static cc.blynk.utils.StringUtils.BODY_SEPARATOR_STRING;
 @ChannelHandler.Sharable
 public class MobileLoginHandler extends SimpleChannelInboundHandler<LoginMessage> {
 
-    private static final String URL = "https://graph.facebook.com/me?fields=email&access_token=";
     private static final Logger log = LogManager.getLogger(MobileLoginHandler.class);
 
     private final Holder holder;
-    private final DefaultAsyncHttpClient asyncHttpClient;
     private final boolean allowStoreIp;
 
     public MobileLoginHandler(Holder holder) {
         this.holder = holder;
-        this.asyncHttpClient = holder.asyncHttpClient;
         this.allowStoreIp = holder.props.getAllowStoreIp();
     }
 
@@ -91,7 +83,8 @@ public class MobileLoginHandler extends SimpleChannelInboundHandler<LoginMessage
 
         if (messageParts.length == 5) {
             if (AppNameUtil.FACEBOOK.equals(messageParts[4])) {
-                facebookLogin(ctx, message.id, email, messageParts[1], version);
+                log.warn("Facebook login for '{}' refused: it is no longer supported.", email);
+                ctx.writeAndFlush(notAllowed(message.id), ctx.voidPromise());
             } else {
                 String appName = messageParts[4];
                 blynkLogin(ctx, message.id, email, messageParts[1], version, appName);
@@ -100,53 +93,6 @@ public class MobileLoginHandler extends SimpleChannelInboundHandler<LoginMessage
             //todo this is for back compatibility
             blynkLogin(ctx, message.id, email, messageParts[1], version, AppNameUtil.BLYNK);
         }
-    }
-
-    private void facebookLogin(ChannelHandlerContext ctx, int messageId, String email,
-                               String token, Version version) {
-        asyncHttpClient.prepareGet(URL + token)
-                .execute(new AsyncCompletionHandler<Response>() {
-                    @Override
-                    public Response onCompleted(Response response) {
-                        if (response.getStatusCode() != 200) {
-                            String errMessage = response.getResponseBody();
-                            if (errMessage != null && errMessage.contains("expired")) {
-                                log.warn("Facebook token expired for user {}.", email);
-                            } else {
-                                log.warn("Error getting facebook token for user {}. Reason : {}", email, errMessage);
-                            }
-                            ctx.writeAndFlush(notAllowed(messageId), ctx.voidPromise());
-                            return response;
-                        }
-
-                        try {
-                            String responseBody = response.getResponseBody();
-                            FacebookTokenResponse facebookTokenResponse =
-                                    JsonParser.parseFacebookTokenResponse(responseBody);
-                            if (email.equalsIgnoreCase(facebookTokenResponse.email)) {
-                                User user = holder.userDao.getByName(email, AppNameUtil.BLYNK);
-                                if (user == null) {
-                                    user = holder.userDao.addFacebookUser(email, AppNameUtil.BLYNK);
-                                }
-
-                                login(ctx, messageId, user, version);
-                            }
-                        } catch (Exception e) {
-                            log.error("Error during facebook response parsing for user {}. Reason : {}",
-                                    email, response.getResponseBody());
-                            ctx.writeAndFlush(notAllowed(messageId), ctx.voidPromise());
-                        }
-
-                        return response;
-                    }
-
-                    @Override
-                    public void onThrowable(Throwable t) {
-                        log.error("Error performing facebook request. Token {} for user {}. Reason : {}",
-                                token, email, t.getMessage());
-                        ctx.writeAndFlush(notAllowed(messageId), ctx.voidPromise());
-                    }
-                });
     }
 
     private void blynkLogin(ChannelHandlerContext ctx, int msgId, String email, String pass,

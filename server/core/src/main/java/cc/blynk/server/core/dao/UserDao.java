@@ -113,18 +113,6 @@ public class UserDao {
         return boards;
     }
 
-    public Map<String, Integer> getFacebookLogin() {
-        Map<String, Integer> facebookLogin = new HashMap<>();
-        for (User user : users.values()) {
-            facebookLogin.compute(
-                    user.isFacebookUser
-                            ? AppNameUtil.FACEBOOK
-                            : AppNameUtil.BLYNK, (k, v) -> v == null ? 1 : v++
-            );
-        }
-        return facebookLogin;
-    }
-
     public Map<String, Integer> getWidgetsUsage() {
         Map<String, Integer> widgets = new HashMap<>();
         for (User user : users.values()) {
@@ -348,13 +336,6 @@ public class UserDao {
         end = (port > 0 && port < end) ? port : end;
 
         return url.substring(doubleslash, end);
-    }
-
-    public User addFacebookUser(String email, String appName) {
-        log.debug("Adding new facebook user {}. App : {}", email, appName);
-        User newUser = new User(email, null, appName, region, host, true, false);
-        users.put(new UserKey(email, appName), newUser);
-        return newUser;
     }
 
     public User add(String email, String passHash, String appName) {

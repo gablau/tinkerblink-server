@@ -4,7 +4,6 @@ import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.DashboardSettings;
 import cc.blynk.server.core.model.Profile;
 import cc.blynk.server.core.model.auth.App;
-import cc.blynk.server.core.model.auth.FacebookTokenResponse;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.device.Tag;
@@ -61,7 +60,6 @@ public final class JsonParser {
     private static final ObjectReader appReader = MAPPER.readerFor(App.class);
     private static final ObjectReader deviceReader = MAPPER.readerFor(Device.class);
     private static final ObjectReader tagReader = MAPPER.readerFor(Tag.class);
-    private static final ObjectReader facebookTokenReader = MAPPER.readerFor(FacebookTokenResponse.class);
     private static final ObjectReader reportReader = MAPPER.readerFor(Report.class);
 
     private static final ObjectWriter userWriter = MAPPER.writerFor(User.class);
@@ -213,10 +211,6 @@ public final class JsonParser {
 
     public static Profile parseProfileFromString(String profileString) throws IOException {
         return profileReader.readValue(profileString);
-    }
-
-    public static FacebookTokenResponse parseFacebookTokenResponse(String response) throws IOException {
-        return facebookTokenReader.readValue(response);
     }
 
     public static DashboardSettings parseDashboardSettings(String json, int msgId) {
