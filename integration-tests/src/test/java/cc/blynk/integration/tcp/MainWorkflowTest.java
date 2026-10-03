@@ -182,6 +182,20 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
     }
 
     @Test
+    public void registrationRefusedWhenNotAllowed() throws Exception {
+        holder.props.setProperty("allow.registration", "false");
+        try {
+            TestAppClient appClient = new TestAppClient(properties);
+            appClient.start();
+            appClient.register("closed@test.com", "1", AppNameUtil.BLYNK);
+            appClient.verifyResult(notAllowed(1));
+            assertFalse(holder.userDao.isUserExists("closed@test.com", AppNameUtil.BLYNK));
+        } finally {
+            holder.props.setProperty("allow.registration", "true");
+        }
+    }
+
+    @Test
     public void createBasicProfile() throws Exception {
         TestAppClient appClient = new TestAppClient(properties);
 

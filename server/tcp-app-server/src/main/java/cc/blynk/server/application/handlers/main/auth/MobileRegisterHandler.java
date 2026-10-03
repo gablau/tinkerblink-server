@@ -7,6 +7,7 @@ import cc.blynk.server.core.protocol.model.messages.appllication.RegisterMessage
 import cc.blynk.server.notifications.mail.MailWrapper;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.StringUtils;
+import cc.blynk.utils.properties.ServerProperties;
 import cc.blynk.utils.validators.BlynkEmailValidator;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -41,6 +42,7 @@ public class MobileRegisterHandler extends SimpleChannelInboundHandler<RegisterM
     private final BlockingIOProcessor blockingIOProcessor;
     private final LimitChecker registrationLimitChecker;
     private final String emailBody;
+    private final ServerProperties props;
 
     public MobileRegisterHandler(Holder holder) {
         this.userDao = holder.userDao;
@@ -48,10 +50,19 @@ public class MobileRegisterHandler extends SimpleChannelInboundHandler<RegisterM
         this.blockingIOProcessor = holder.blockingIOProcessor;
         this.registrationLimitChecker = new LimitChecker(holder.limits.hourlyRegistrationsLimit, 3_600_000L);
         this.emailBody = holder.textHolder.registerEmailTemplate;
+        this.props = holder.props;
     }
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, RegisterMessage message) {
+        //read on every request: the admin panel can change server.properties at runtime
+        if (!props.isRegistrationAllowed()) {
+            log.warn("Register Handler. Registration of new users is disabled (allow.registration). {}",
+                    ctx.channel().remoteAddress());
+            ctx.writeAndFlush(notAllowed(message.id), ctx.voidPromise());
+            return;
+        }
+
         if (registrationLimitChecker.isLimitReached()) {
             log.error("Register Handler. Registration limit reached. {}", message);
             ctx.writeAndFlush(notAllowed(message.id), ctx.voidPromise());
