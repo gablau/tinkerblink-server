@@ -122,6 +122,10 @@ dbstop.cmd
 - **Non lanciare `integration-tests` da solo con `-pl integration-tests`**: i moduli del
   server vengono presi come jar da `~/.m2` invece che da `target/classes`, la cartella
   `static/ota` cambia e `OTATest` fallisce con 404. Va eseguito dentro il reactor completo.
+- La configurazione dei test (`integration-tests/src/test/resources/server.properties`) apre la
+  registrazione e alza `login.attempts.max`: i test registrano utenti e provano password sbagliate
+  di continuo. I test che verificano registrazione chiusa e blocco dei login cambiano le proprietà
+  di `holder.props` al volo e le ripristinano in un `finally`.
 - Le asserzioni su timestamp in millisecondi vanno scritte in `double`
   (`assertEquals((double) atteso, attuale, delta)`): con `long` e delta intero JUnit sceglie la
   versione `float`, che a 1,8·10¹² ha una risoluzione di 131 s e fa fallire i test a caso.

@@ -47,6 +47,15 @@ tuoi file in `config/override.d/` (in ordine di nome, l'ultimo valore vince).
    `docker-compose.yml`.
 3. `docker compose up -d` per applicare.
 
+Il server parte con la registrazione chiusa (`allow.registration=false`): per creare il tuo account
+dall'app su un server nuovo metti `allow.registration=true` in un file di `override.d`, registrati,
+poi toglilo. Il pannello admin risponde solo da loopback e reti private.
+
+Se davanti al container c'è nginx (per la 443 e `/dashws`), aggiungi
+`trusted.proxies=172.16.0.0/12` (la rete Docker da cui arriva nginx) e fai mandare a nginx
+`proxy_set_header X-Real-IP $remote_addr;`: così il limite ai login sbagliati e i log vedono
+l'indirizzo vero del client. Non inoltrare `/admin`.
+
 Senza certificati il server usa un certificato autofirmato: l'app originale lo accetta, la nuova
 app e i browser no (usa nginx con Let's Encrypt davanti alla 9443, o monta i certificati).
 
