@@ -9,6 +9,8 @@ import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.util.AttributeKey;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
@@ -47,15 +49,17 @@ public abstract class AuthHeadersBaseHttpHandler extends BaseHttpHandler {
         if (auth != null) {
             try {
                 String encodedAuth = auth.substring("Basic ".length());
-                String decoded = new String(java.util.Base64.getDecoder().decode(encodedAuth));
-                String[] userAndPass = decoded.split(":");
+                String decoded = new String(java.util.Base64.getDecoder().decode(encodedAuth), StandardCharsets.UTF_8);
+                //the password may contain ':'
+                String[] userAndPass = decoded.split(":", 2);
                 String user = userAndPass[0].toLowerCase();
                 String pass = userAndPass[1];
 
                 User superUser = userDao.getSuperAdmin();
                 String passHash = SHA256Util.makeHash(pass, user);
 
-                log.info("Header auth attempt. User: {}, pass: {}", user, pass);
+                //never log the password
+                log.info("Header auth attempt. User: {}", user);
                 if (superUser != null && superUser.email.equals(user) && superUser.pass.equals(passHash)) {
                     return superUser;
                 } else {

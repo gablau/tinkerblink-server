@@ -90,8 +90,8 @@ public class ConfigsLogic extends CookiesBaseHttpHandler {
     public Response updateConfig(@PathParam("name") String name,
                                Config updatedConfig) {
 
-        log.info("Updating config {}. New body : ", name);
-        log.info("{}", updatedConfig.body);
+        //the body may contain secrets (ntfy credentials, keys): log only the name
+        log.info("Updating config {}.", name);
 
         switch (name) {
             case TOKEN_MAIL_BODY:
