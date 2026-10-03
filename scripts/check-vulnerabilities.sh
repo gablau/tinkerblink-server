@@ -1,0 +1,8 @@
+#!/bin/bash
+# Known vulnerabilities (OSV, https://osv.dev) of the libraries packed in the server jar.
+# Needs JDK 21 and Maven in the PATH (source setenv.sh) and Internet access.
+# Exit code: 0 none, 1 some found, 2 error.
+cd "$(dirname "$0")/.." || exit 2
+mvn -B -q dependency:list -pl server/launcher -am -DincludeScope=runtime \
+    -DoutputFile=target/runtime-dependencies.txt || exit 2
+java scripts/OsvCheck.java server/launcher/target/runtime-dependencies.txt

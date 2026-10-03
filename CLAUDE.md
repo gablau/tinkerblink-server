@@ -86,7 +86,12 @@ mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-
 ```
 
 - Il `pom.xml` compila con `release 21`: serve il JDK 21 sia per la build sia per far girare
-  il jar (il JDK 11 di `buildtools/` non basta più).
+  il jar (il JDK 11 di `buildtools/` non basta più). `maven-enforcer` ferma la build con un JDK
+  più vecchio o con Maven prima della 3.9.
+- Vulnerabilità note delle librerie del jar: `scripts/check-vulnerabilities.sh` (database OSV,
+  serve Internet; codice di uscita 1 se ne trova).
+- Log: log4j2 con logger asincroni (disruptor 4); le librerie che usano SLF4J 2 (HikariCP,
+  async-http-client) passano da `log4j-slf4j2-impl`.
 - Checkstyle gira a ogni build (`checkstyle.xml`) e la fa fallire: righe fino a 120 caratteri,
   file che finiscono con un a capo LF.
 - Avvio: `java -jar server-<versione>.jar -dataFolder <cartella>`.
