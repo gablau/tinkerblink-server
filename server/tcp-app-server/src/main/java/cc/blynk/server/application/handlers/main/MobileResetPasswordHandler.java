@@ -41,7 +41,7 @@ public class MobileResetPasswordHandler extends SimpleChannelInboundHandler<Rese
     private final MailWrapper mailWrapper;
     private final UserDao userDao;
     private final BlockingIOProcessor blockingIOProcessor;
-    private final String host;
+    private final String resetBaseUrl;
 
     public MobileResetPasswordHandler(Holder holder) {
         this.tokensPool = holder.tokensPool;
@@ -55,7 +55,7 @@ public class MobileResetPasswordHandler extends SimpleChannelInboundHandler<Rese
         this.mailWrapper = holder.mailWrapper;
         this.userDao = holder.userDao;
         this.blockingIOProcessor = holder.blockingIOProcessor;
-        this.host = holder.props.getRestoreHost();
+        this.resetBaseUrl = holder.props.getResetPasswordUrl();
     }
 
     @Override
@@ -158,7 +158,7 @@ public class MobileResetPasswordHandler extends SimpleChannelInboundHandler<Rese
         ResetPassToken userToken = new ResetPassToken(trimmedEmail, appName);
         tokensPool.addToken(token, userToken);
 
-        String resetUrl = "http://" + host + "/restore?token=" + token + "&email=" + trimmedEmail;
+        String resetUrl = resetBaseUrl + "/restore?token=" + token + "&email=" + encode(trimmedEmail);
         String body = resetEmailBody.replace(Placeholders.RESET_URL, resetUrl);
         String qrString = appName.toLowerCase() + "://restore?token=" + token + "&email=" + encode(trimmedEmail);
         byte[] qrBytes = QRCodeUtil.jpg(qrString, 250);

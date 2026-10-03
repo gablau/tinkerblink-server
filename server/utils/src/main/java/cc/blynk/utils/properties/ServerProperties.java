@@ -117,8 +117,13 @@ public class ServerProperties extends BaseProperties {
         }
     }
 
-    public String getRestoreHost() {
-        return getProperty("restore.host");
+    //base url of the links in the reset password mails (/restore, /landing), without the trailing slash
+    public String getResetPasswordUrl() {
+        String url = getProperty("reset.password.url");
+        if (url == null || url.isBlank()) {
+            return "https://" + host + ":" + getProperty("https.port");
+        }
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
     private String getHostProperty() {

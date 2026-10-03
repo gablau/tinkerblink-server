@@ -32,6 +32,9 @@ import io.netty.channel.ChannelHandlerContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 import static cc.blynk.core.http.Response.badRequest;
 import static cc.blynk.core.http.Response.noResponse;
 import static cc.blynk.core.http.Response.notFound;
@@ -62,7 +65,7 @@ public class ResetPasswordHttpLogic extends BaseHttpHandler {
     private final BlockingIOProcessor blockingIOProcessor;
     private final DBManager dbManager;
     private final FileManager fileManager;
-    private final String resetClickHost;
+    private final String resetBaseUrl;
 
     public ResetPasswordHttpLogic(Holder holder) {
         super(holder, "");
@@ -76,16 +79,12 @@ public class ResetPasswordHttpLogic extends BaseHttpHandler {
                 .replace(Placeholders.PRODUCT_NAME, productName);
         this.mailWrapper = holder.mailWrapper;
 
-        String host = holder.props.host;
-
-        //using https for private servers as they have valid certificates.
-        String protocol = host.endsWith(".blynk.cc") ? "https://" : "http://";
-        this.resetPassUrl = protocol + host + "/landing?token=";
+        this.resetBaseUrl = holder.props.getResetPasswordUrl();
+        this.resetPassUrl = resetBaseUrl + "/landing?token=";
         this.pageContent = holder.textHolder.resetPassLandingTemplate;
         this.blockingIOProcessor = holder.blockingIOProcessor;
         this.dbManager = holder.dbManager;
         this.fileManager = holder.fileManager;
-        this.resetClickHost = holder.props.getRestoreHost();
     }
 
     private static String generateToken() {
@@ -171,7 +170,8 @@ public class ResetPasswordHttpLogic extends BaseHttpHandler {
         }
 
         log.info("{} landed.", email);
-        String resetUrl = "http://" + resetClickHost + "/restore?token=" + token + "&email=" + email;
+        String resetUrl = resetBaseUrl + "/restore?token=" + token
+                + "&email=" + (email == null ? "" : URLEncoder.encode(email, StandardCharsets.UTF_8));
         String body = newResetPage.replace(Placeholders.RESET_URL, resetUrl);
         return ok(body, MediaType.TEXT_HTML);
     }

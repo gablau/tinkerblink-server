@@ -115,7 +115,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         appClient.verifyResult(notAllowed(2));
 
         String token = holder.tokensPool.getTokens().entrySet().iterator().next().getKey();
-        verify(holder.mailWrapper).sendWithAttachment(eq(userName), eq("Password restoration for your Blynk account."), contains("http://blynk-cloud.com/restore?token=" + token), any(QrHolder.class));
+        verify(holder.mailWrapper).sendWithAttachment(eq(userName), eq("Password restoration for your Blynk account."), contains(holder.props.getResetPasswordUrl() + "/restore?token=" + token), any(QrHolder.class));
 
         appClient.send("resetPass verify 123");
         appClient.verifyResult(notAllowed(3));
@@ -147,7 +147,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         appClient.verifyResult(notAllowed(2));
 
         String token = holder.tokensPool.getTokens().entrySet().iterator().next().getKey();
-        verify(holder.mailWrapper).sendWithAttachment(eq(userName), eq("Password restoration for your Blynk account."), contains("http://blynk-cloud.com/restore?token=" + token), any(QrHolder.class));
+        verify(holder.mailWrapper).sendWithAttachment(eq(userName), eq("Password restoration for your Blynk account."), contains(holder.props.getResetPasswordUrl() + "/restore?token=" + token), any(QrHolder.class));
 
         appClient.send("resetPass verify 123");
         appClient.verifyResult(notAllowed(3));
