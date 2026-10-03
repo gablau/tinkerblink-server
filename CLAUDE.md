@@ -40,7 +40,7 @@ pom.xml                    parent Maven (versioni delle dipendenze), 0.41.18-SNA
 server/
   utils/                   proprietà (*.properties), hash, token, validatori, strutture dati
   notifications/           email, push (ntfy: NtfyWrapper, configurato con ntfy.* in
-                           server.properties, un topic per progetto), sms, twitter
+                           server.properties, un topic per progetto)
   acme/                    certificati Let's Encrypt interni (in produzione li gestisce nginx)
   core/                    modello (User, Profile, DashBoard, widget), DAO, protocollo, Holder,
                            DB opzionale (Postgres), reporting, worker
@@ -49,7 +49,7 @@ server/
   http-api/                HTTP API dei device (/{token}/get, update, notify…), reset password,
                            WebSocket
   tcp-app-server/          comandi dell'app (handlers/main/logic/**) e dello sharing
-  tcp-hardware-server/     comandi dei device, anche MQTT
+  tcp-hardware-server/     comandi dei device (tweet e sms rispondono NOT_ALLOWED)
   tcp-web-server/          vuoto
   launcher/                ServerLauncher (main), i tre server Netty, worker periodici;
                            produce il fat jar server-<versione>.jar
@@ -131,3 +131,7 @@ dbstop.cmd
 - `pg_ctl start` lanciato dalla shell non restituisce il controllo finché il server è acceso:
   avviarlo in background o con `dbstart.cmd`.
 - I log di Maven contengono caratteri non UTF-8: con `grep` serve `-a`.
+- Windows riserva intervalli di porte che cambiano nel tempo (Hyper-V/WinNAT): un test che fallisce
+  con `BindException: Address already in use` su una porta libera va controllato con
+  `netsh interface ipv4 show excludedportrange protocol=tcp`. Il 2026-10-03 l'intervallo
+  19026–19125 ha costretto a spostare il secondo server di test da 19080 a 17080.
