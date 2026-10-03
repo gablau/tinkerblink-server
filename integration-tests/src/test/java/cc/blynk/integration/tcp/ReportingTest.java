@@ -636,8 +636,8 @@ public class ReportingTest extends BaseTest {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(1));
 
-        //a bit upfront
-        long now = pointNow + 1000;
+        //a bit upfront, taken after the data setup: with pointNow the report could land on the next day
+        long now = System.currentTimeMillis() + 1000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
