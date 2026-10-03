@@ -56,12 +56,22 @@ public class SessionDao {
 
 
     public static final String SESSION_COOKIE = "session";
-    private final ConcurrentHashMap<String, User> httpSession = new ConcurrentHashMap<>();
+    //admin panel sessions: they expire on the server too, whatever the cookie says
+    private final ConcurrentHashMap<String, AdminSession> httpSession = new ConcurrentHashMap<>();
 
-    public String generateNewSession(User user) {
+    public String generateNewSession(User user, long ttlMillis) {
+        long now = System.currentTimeMillis();
+        httpSession.values().removeIf(session -> session.expiresAt <= now);
         String sessionId = UUID.randomUUID().toString();
-        httpSession.put(sessionId, user);
+        httpSession.put(sessionId, new AdminSession(user, now + ttlMillis));
         return sessionId;
+    }
+
+    public void deleteSessionFromCookie(FullHttpRequest request) {
+        String sessionId = getSessionId(request);
+        if (sessionId != null) {
+            httpSession.remove(sessionId);
+        }
     }
 
     public boolean isValid(Cookie cookie) {
@@ -69,20 +79,31 @@ public class SessionDao {
     }
 
     public User getUserFromCookie(FullHttpRequest request) {
-        String cookieString = request.headers().get(HttpHeaderNames.COOKIE);
+        String sessionId = getSessionId(request);
+        if (sessionId == null) {
+            return null;
+        }
+        AdminSession session = httpSession.get(sessionId);
+        if (session == null) {
+            return null;
+        }
+        if (session.expiresAt <= System.currentTimeMillis()) {
+            httpSession.remove(sessionId);
+            return null;
+        }
+        return session.user;
+    }
 
+    private String getSessionId(FullHttpRequest request) {
+        String cookieString = request.headers().get(HttpHeaderNames.COOKIE);
         if (cookieString != null) {
             Set<Cookie> cookies = ServerCookieDecoder.STRICT.decode(cookieString);
-            if (!cookies.isEmpty()) {
-                for (Cookie cookie : cookies) {
-                    if (isValid(cookie)) {
-                        String token = cookie.value();
-                        return httpSession.get(token);
-                    }
+            for (Cookie cookie : cookies) {
+                if (isValid(cookie)) {
+                    return cookie.value();
                 }
             }
         }
-
         return null;
     }
 
@@ -107,6 +128,16 @@ public class SessionDao {
             for (Channel appChannel : session.appChannels) {
                 appChannel.close();
             }
+        }
+    }
+
+    private static final class AdminSession {
+        final User user;
+        final long expiresAt;
+
+        AdminSession(User user, long expiresAt) {
+            this.user = user;
+            this.expiresAt = expiresAt;
         }
     }
 }

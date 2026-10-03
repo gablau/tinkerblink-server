@@ -159,8 +159,9 @@ public class MobileAndHttpsServer extends BaseServer {
 
                 pipeline.addLast(new UploadHandler(holder.props.jarPath, "/upload", "/static/ota"))
                         .addLast(new OTAHandler(holder, rootPath + "/ota/start", "/static/ota"))
-                        .addLast(adminAuthHandler)
+                        //before adminAuthHandler: it must also see /logout to invalidate the session
                         .addLast(authCookieHandler)
+                        .addLast(adminAuthHandler)
                         .addLast(cookieBasedUrlReWriterHandler);
 
                 pipeline.remove(StaticFileHandler.class);

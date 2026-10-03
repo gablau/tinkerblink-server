@@ -1,5 +1,6 @@
 package cc.blynk.server.admin.http.handlers;
 
+import cc.blynk.server.core.ClientIp;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.ipfilter.AbstractRemoteAddressFilter;
@@ -8,7 +9,9 @@ import io.netty.handler.ipfilter.IpSubnetFilterRule;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.UnknownHostException;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -41,8 +44,19 @@ public class IpFilterHandler extends AbstractRemoteAddressFilter<InetSocketAddre
         }
     }
 
+    //checks the real client address: behind a trusted proxy (nginx) the socket address is the proxy's
     public boolean accept(ChannelHandlerContext ctx) {
-        return accept(ctx, (InetSocketAddress) ctx.channel().remoteAddress());
+        String ip = ClientIp.of(ctx.channel());
+        if (ip == null) {
+            log.error("Unknown client address. Access restricted.");
+            return false;
+        }
+        try {
+            return accept(ctx, new InetSocketAddress(InetAddress.getByName(ip), 0));
+        } catch (UnknownHostException e) {
+            log.error("Invalid client address {}. Access restricted.", ip);
+            return false;
+        }
     }
 
     @Override

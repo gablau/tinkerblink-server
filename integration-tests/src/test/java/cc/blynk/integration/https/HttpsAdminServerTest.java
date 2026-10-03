@@ -37,6 +37,7 @@ import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import javax.net.ssl.SSLContext;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,6 +48,7 @@ import static cc.blynk.server.core.protocol.model.messages.MessageFactory.produc
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -176,6 +178,41 @@ public class HttpsAdminServerTest extends BaseTest {
     }
 
     @Test
+    public void testSessionCookieIsSecure() throws Exception {
+        //cookie attribute names are case insensitive (Netty writes HTTPOnly)
+        String cookie = login(admin.email, admin.pass).toLowerCase();
+        assertTrue(cookie, cookie.contains("httponly"));
+        assertTrue(cookie, cookie.contains("secure"));
+        assertTrue(cookie, cookie.contains("samesite=strict"));
+        assertTrue(cookie, cookie.contains("max-age=43200"));
+    }
+
+    @Test
+    public void testLogoutInvalidatesTheSessionOnTheServer() throws Exception {
+        String cookie = login(admin.email, admin.pass);
+        String session = cookie.substring(0, cookie.indexOf(';'));
+
+        try (CloseableHttpResponse response = httpclient.execute(new HttpPost(httpsAdminServerUrl + "/logout"))) {
+            assertEquals(301, response.getStatusLine().getStatusCode());
+        }
+
+        //the old cookie no longer works, even if a client keeps it
+        HttpGet request = new HttpGet(httpsAdminServerUrl + "/users/" + admin.email + "-" + AppNameUtil.BLYNK);
+        request.setHeader("Cookie", session);
+        try (CloseableHttpResponse response = httpclient.execute(request)) {
+            assertEquals(404, response.getStatusLine().getStatusCode());
+        }
+    }
+
+    @Test
+    public void testAdminRefusedForForwardedPublicAddress() {
+        //the test client connects from loopback, a trusted proxy: the forwarded address is checked
+        HttpGet request = new HttpGet(httpsAdminServerUrl);
+        request.setHeader("X-Real-IP", "93.184.216.34");
+        assertThrows(IOException.class, () -> httpclient.execute(request).close());
+    }
+
+    @Test
     public void testGetUserFromAdminPageNoAccess() throws Exception {
         String testUser = "dmitriy@blynk.cc";
         String appName = "Blynk";
@@ -240,7 +277,7 @@ public class HttpsAdminServerTest extends BaseTest {
         }
     }
 
-    private void login(String name, String pass) throws Exception {
+    private String login(String name, String pass) throws Exception {
         HttpPost loginRequest = new HttpPost(httpsAdminServerUrl + "/login");
         List <NameValuePair> nvps = new ArrayList<>();
         nvps.add(new BasicNameValuePair("email", name));
@@ -255,6 +292,7 @@ public class HttpsAdminServerTest extends BaseTest {
             Header cookieHeader = response.getFirstHeader("set-cookie");
             assertNotNull(cookieHeader);
             assertTrue(cookieHeader.getValue().startsWith("session="));
+            return cookieHeader.getValue();
         }
     }
 

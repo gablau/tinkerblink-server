@@ -14,10 +14,12 @@ import cc.blynk.server.core.dao.SessionDao;
 import cc.blynk.server.core.dao.UserDao;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.utils.AppNameUtil;
+import cc.blynk.utils.properties.ServerProperties;
 import cc.blynk.utils.http.MediaType;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.http.cookie.Cookie;
+import io.netty.handler.codec.http.cookie.CookieHeaderNames;
 import io.netty.handler.codec.http.cookie.DefaultCookie;
 import io.netty.handler.codec.http.cookie.ServerCookieEncoder;
 
@@ -33,16 +35,15 @@ import static io.netty.handler.codec.http.HttpHeaderNames.SET_COOKIE;
 @ChannelHandler.Sharable
 public class AdminAuthHandler extends BaseHttpHandler {
 
-    //1 month
-    private static final int COOKIE_EXPIRE_TIME = 30 * 60 * 60 * 24;
-
     private final UserDao userDao;
     private final LoginAttemptLimiter loginAttemptLimiter;
+    private final ServerProperties props;
 
     public AdminAuthHandler(Holder holder, String adminRootPath) {
         super(holder, adminRootPath);
         this.userDao = holder.userDao;
         this.loginAttemptLimiter = holder.loginAttemptLimiter;
+        this.props = holder.props;
     }
 
     @POST
@@ -75,7 +76,9 @@ public class AdminAuthHandler extends BaseHttpHandler {
 
         log.debug("Admin login is successful. Redirecting to {}", rootPath);
 
-        Cookie cookie = makeDefaultSessionCookie(sessionDao.generateNewSession(user), COOKIE_EXPIRE_TIME);
+        int sessionSeconds = props.getIntProperty("admin.session.hours", 12) * 3600;
+        String sessionId = sessionDao.generateNewSession(user, sessionSeconds * 1000L);
+        Cookie cookie = makeDefaultSessionCookie(sessionId, sessionSeconds);
         response.headers().add(SET_COOKIE, ServerCookieEncoder.STRICT.encode(cookie));
 
         return response;
@@ -90,9 +93,13 @@ public class AdminAuthHandler extends BaseHttpHandler {
         return response;
     }
 
+    //the admin panel is served only over TLS; SameSite=Strict also stops cross-site requests (CSRF)
     private static Cookie makeDefaultSessionCookie(String sessionId, int maxAge) {
         DefaultCookie cookie = new DefaultCookie(SessionDao.SESSION_COOKIE, sessionId);
         cookie.setMaxAge(maxAge);
+        cookie.setSecure(true);
+        cookie.setHttpOnly(true);
+        cookie.setSameSite(CookieHeaderNames.SameSite.Strict);
         return cookie;
     }
 

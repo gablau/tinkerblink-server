@@ -27,6 +27,8 @@ public class AuthCookieHandler extends ChannelInboundHandlerAdapter {
             FullHttpRequest request = (FullHttpRequest) msg;
 
             if (request.uri().equals("/admin/logout")) {
+                //invalidate the session on the server, not only the cookie in the browser
+                sessionDao.deleteSessionFromCookie(request);
                 ctx.channel().attr(SessionDao.userAttributeKey).set(null);
             } else {
                 User user = sessionDao.getUserFromCookie(request);
