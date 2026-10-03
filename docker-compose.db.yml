@@ -1,0 +1,35 @@
+# Adds PostgreSQL to docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build
+# The databases are created at the first start from the schema files of the repository.
+# Set the passwords in a .env file next to this file (see docker/README.md).
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
+      BLYNK_DB_USER: "${BLYNK_DB_USER:-blynk}"
+      BLYNK_DB_PASSWORD: "${BLYNK_DB_PASSWORD:?set BLYNK_DB_PASSWORD in .env}"
+      TZ: "${TZ:-Europe/Rome}"
+    volumes:
+      - blynk-pgdata:/var/lib/postgresql/data
+      - ./server/core/src/main/resources/create_schema.sql:/blynk-schema/create_schema.sql:ro
+      - ./server/core/src/main/resources/reporting_schema.sql:/blynk-schema/reporting_schema.sql:ro
+      - ./docker/postgres/init-blynk.sh:/docker-entrypoint-initdb.d/init-blynk.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d blynk_reporting"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  blynk:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      BLYNK_DB_HOST: postgres
+      BLYNK_DB_USER: "${BLYNK_DB_USER:-blynk}"
+      BLYNK_DB_PASSWORD: "${BLYNK_DB_PASSWORD:?set BLYNK_DB_PASSWORD in .env}"
+
+volumes:
+  blynk-pgdata:

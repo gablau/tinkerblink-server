@@ -6,3 +6,6 @@ target
 *.log.*
 dependency-reduced-pom.xml
 buildtools
+.env
+docker/override.d
+docker/certs
