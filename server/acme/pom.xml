@@ -24,6 +24,13 @@
             <version>${acme4j-client.version}</version>
         </dependency>
 
+        <!-- same version as bcprov in the parent pom; acme4j brings an older one -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
+        </dependency>
+
     </dependencies>
 
 </project>
