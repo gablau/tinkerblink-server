@@ -19,6 +19,11 @@ I comandi vanno lanciati dalla radice del repository.
 
 Si cambiano le porte pubblicate con `BLYNK_HTTP_PORT` e `BLYNK_HTTPS_PORT` nel file `.env`.
 
+Il token dei device viaggia in chiaro sulla 8080: metti in `.env` `BLYNK_HTTP_BIND` con l'indirizzo
+LAN dell'host (per esempio `BLYNK_HTTP_BIND=192.168.1.20`), o `127.0.0.1` se la usa solo nginx, e
+non inoltrarla dal router. Senza Docker si fa lo stesso con `http.listen.address` in
+`server.properties` (separata da `listen.address`, che resta per la 9443).
+
 ## Primo avvio
 
 Senza un super admin nei dati, il server ne crea uno con password casuale e la stampa una sola volta:
@@ -98,6 +103,7 @@ oppure sostituisci il volume `blynk-data` con una cartella montata (`./data:/dat
 | Variabile | Default | Uso |
 |---|---|---|
 | `BLYNK_HTTP_PORT`, `BLYNK_HTTPS_PORT` | 8080, 9443 | porte pubblicate |
+| `BLYNK_HTTP_BIND` | `0.0.0.0` | indirizzo dell'host su cui pubblicare la 8080 |
 | `BLYNK_JAVA_OPTS` | `-Xmx256m` | opzioni della JVM |
 | `TZ` | `Europe/Rome` | fuso orario (log, report, timer) |
 | `POSTGRES_PASSWORD` | — (obbligatoria) | superutente PostgreSQL |

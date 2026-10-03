@@ -71,7 +71,7 @@ public class MobileAndHttpsServer extends BaseServer {
     private final ChannelInitializer<SocketChannel> channelInitializer;
 
     public MobileAndHttpsServer(Holder holder) {
-        super(holder.props.getProperty("listen.address"),
+        super(holder.props.getListenAddress(),
                 holder.props.getIntProperty("https.port"), holder.transportTypeHolder);
 
         var appChannelStateHandler = new MobileChannelStateHandler(holder.sessionDao);

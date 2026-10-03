@@ -49,7 +49,7 @@ public class HardwareAndHttpAPIServer extends BaseServer {
     private final ChannelInitializer<SocketChannel> channelInitializer;
 
     public HardwareAndHttpAPIServer(Holder holder) {
-        super(holder.props.getProperty("listen.address"),
+        super(holder.props.getHttpListenAddress(),
                 holder.props.getIntProperty("http.port"), holder.transportTypeHolder);
 
         HardwareLoginHandler hardwareLoginHandler = new HardwareLoginHandler(holder);

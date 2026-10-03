@@ -65,7 +65,11 @@ public abstract class BaseServer {
             throw e;
         }
 
-        log.info("{} server listening at {} port.", getServerName(), port);
+        log.info("{} server listening at {}.", getServerName(), localAddress());
+    }
+
+    public InetSocketAddress localAddress() {
+        return (InetSocketAddress) cf.channel().localAddress();
     }
 
     protected abstract ChannelInitializer<SocketChannel> getChannelInitializer();

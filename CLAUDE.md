@@ -64,7 +64,9 @@ buildtools/                JDK 21 (Temurin 21.0.12), Maven 3.9.16, Postgres 14.5
 ```
 
 Porte di default (`server/core/src/main/resources/server.properties`): **9443** app, HTTPS,
-WebSocket e pannello admin; **8080** HTTP API e hardware in chiaro (MQTT tolto).
+WebSocket e pannello admin; **8080** HTTP API e hardware in chiaro (MQTT tolto). Indirizzi di
+ascolto separati: `listen.address` per la 9443, `http.listen.address` per la 8080 (solo LAN o
+localhost: i token dei device passano in chiaro).
 
 Punti d'ingresso utili:
 - `server/core/.../server/Holder.java`: crea e collega tutti i servizi.

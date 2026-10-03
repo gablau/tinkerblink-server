@@ -107,6 +107,21 @@ public class ServerProperties extends BaseProperties {
         return getIntProperty("https.port");
     }
 
+    //address of the https/app port; empty means all interfaces
+    public String getListenAddress() {
+        String address = getProperty("listen.address");
+        return address == null ? "" : address.trim();
+    }
+
+    //address of the plain http/hardware port; empty means the same as listen.address
+    public String getHttpListenAddress() {
+        String address = getProperty("http.listen.address");
+        if (address == null || address.isBlank()) {
+            return getListenAddress();
+        }
+        return address.trim();
+    }
+
     private String getServerHost() {
         String host = getHostProperty();
         if (host == null || host.isEmpty()) {

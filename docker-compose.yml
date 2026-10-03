@@ -10,7 +10,8 @@ services:
     image: blynk-server:local
     restart: unless-stopped
     ports:
-      - "${BLYNK_HTTP_PORT:-8080}:8080"
+      # plain port: set BLYNK_HTTP_BIND to the LAN address of the host (or 127.0.0.1) to keep it off the Internet
+      - "${BLYNK_HTTP_BIND:-0.0.0.0}:${BLYNK_HTTP_PORT:-8080}:8080"
       - "${BLYNK_HTTPS_PORT:-9443}:9443"
     environment:
       JAVA_OPTS: "${BLYNK_JAVA_OPTS:--Xmx256m}"
