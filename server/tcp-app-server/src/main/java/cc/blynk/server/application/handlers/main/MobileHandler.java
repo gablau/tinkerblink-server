@@ -4,12 +4,10 @@ import cc.blynk.server.Holder;
 import cc.blynk.server.application.handlers.main.auth.MobileStateHolder;
 import cc.blynk.server.application.handlers.main.logic.MobileActivateDashboardLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileAddPushLogic;
-import cc.blynk.server.application.handlers.main.logic.MobileAssignTokenLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileDeActivateDashboardLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileGetCloneCodeLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileGetEnergyLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileGetProjectByClonedTokenLogic;
-import cc.blynk.server.application.handlers.main.logic.MobileGetProjectByTokenLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileGetProvisionTokenLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileHardwareLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileHardwareResendFromBTLogic;
@@ -39,11 +37,6 @@ import cc.blynk.server.application.handlers.main.logic.dashboard.widget.MobileUp
 import cc.blynk.server.application.handlers.main.logic.dashboard.widget.tile.MobileCreateTileTemplateLogic;
 import cc.blynk.server.application.handlers.main.logic.dashboard.widget.tile.MobileDeleteTileTemplateLogic;
 import cc.blynk.server.application.handlers.main.logic.dashboard.widget.tile.MobileUpdateTileTemplateLogic;
-import cc.blynk.server.application.handlers.main.logic.face.MobileCreateAppLogic;
-import cc.blynk.server.application.handlers.main.logic.face.MobileDeleteAppLogic;
-import cc.blynk.server.application.handlers.main.logic.face.MobileMailQRsLogic;
-import cc.blynk.server.application.handlers.main.logic.face.MobileUpdateAppLogic;
-import cc.blynk.server.application.handlers.main.logic.face.MobileUpdateFaceLogic;
 import cc.blynk.server.application.handlers.main.logic.graph.MobileDeleteDeviceDataLogic;
 import cc.blynk.server.application.handlers.main.logic.graph.MobileDeleteEnhancedGraphDataLogic;
 import cc.blynk.server.application.handlers.main.logic.graph.MobileExportGraphDataLogic;
@@ -137,8 +130,6 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
     private MobileHardwareResendFromBTLogic hardwareResendFromBTLogic;
     private MobileExportGraphDataLogic exportGraphData;
     private MobileMailLogic mailLogic;
-    private MobileDeleteAppLogic deleteAppLogic;
-    private MobileMailQRsLogic mailQRsLogic;
     private MobileGetProjectByClonedTokenLogic getProjectByCloneCodeLogic;
 
     private final DeleteUserLogic deleteUserLogic;
@@ -173,15 +164,12 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
                 MobileDeActivateDashboardLogic.messageReceived(holder, ctx, state, msg);
                 break;
             case LOAD_PROFILE_GZIPPED :
-                MobileLoadProfileGzippedLogic.messageReceived(holder, ctx, state, msg);
+                MobileLoadProfileGzippedLogic.messageReceived(ctx, state, msg);
                 break;
             case SHARING :
                 MobileShareLogic.messageReceived(holder, ctx, state, msg);
                 break;
 
-            case ASSIGN_TOKEN :
-                MobileAssignTokenLogic.messageReceived(holder, ctx, state.user, msg);
-                break;
             case ADD_PUSH_TOKEN :
                 mobileAddPushLogic.messageReceived(ctx, state, msg);
                 break;
@@ -302,30 +290,16 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
                 MobileSyncLogic.messageReceived(ctx, state, msg);
                 break;
 
+            //app publishing (exported apps) was removed: the "Publish" section of the original app
+            //gets NOT_ALLOWED, everything else works as before
             case CREATE_APP :
-                MobileCreateAppLogic.messageReceived(ctx, state, msg, holder.limits.widgetSizeLimitBytes);
-                break;
             case UPDATE_APP :
-                MobileUpdateAppLogic.messageReceived(ctx, state, msg, holder.limits.widgetSizeLimitBytes);
-                break;
             case DELETE_APP :
-                if (deleteAppLogic == null) {
-                    this.deleteAppLogic = new MobileDeleteAppLogic(holder);
-                }
-                deleteAppLogic.messageReceived(ctx, state, msg);
-                break;
-
-            case GET_PROJECT_BY_TOKEN :
-                MobileGetProjectByTokenLogic.messageReceived(holder, ctx, state.user, msg);
-                break;
-            case EMAIL_QR :
-                if (mailQRsLogic == null) {
-                    this.mailQRsLogic = new MobileMailQRsLogic(holder);
-                }
-                mailQRsLogic.messageReceived(ctx, state.user, msg);
-                break;
             case UPDATE_FACE :
-                MobileUpdateFaceLogic.messageReceived(holder, ctx, state.user, msg);
+            case EMAIL_QR :
+            case GET_PROJECT_BY_TOKEN :
+            case ASSIGN_TOKEN :
+                ctx.writeAndFlush(notAllowed(msg.id), ctx.voidPromise());
                 break;
             case GET_CLONE_CODE :
                 MobileGetCloneCodeLogic.messageReceived(holder, ctx, state.user, msg);

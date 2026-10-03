@@ -57,7 +57,6 @@ public final class JsonParser {
     private static final ObjectReader dashboardSettingsReader = MAPPER.readerFor(DashboardSettings.class);
     private static final ObjectReader widgetReader = MAPPER.readerFor(Widget.class);
     private static final ObjectReader tileTemplateReader = MAPPER.readerFor(TileTemplate.class);
-    private static final ObjectReader appReader = MAPPER.readerFor(App.class);
     private static final ObjectReader deviceReader = MAPPER.readerFor(Device.class);
     private static final ObjectReader tagReader = MAPPER.readerFor(Tag.class);
     private static final ObjectReader reportReader = MAPPER.readerFor(Report.class);
@@ -235,10 +234,6 @@ public final class JsonParser {
 
     public static Widget parseWidget(String json, int msgId) {
         return parse(widgetReader, json, "Error parsing widget.", msgId);
-    }
-
-    public static App parseApp(String json, int msgId) {
-        return parse(appReader, json, "Error parsing app.", msgId);
     }
 
     public static Device parseDevice(String json, int msgId) {

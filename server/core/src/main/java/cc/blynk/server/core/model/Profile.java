@@ -418,24 +418,6 @@ public class Profile {
         return null;
     }
 
-    public int getAppIndexById(String id) {
-        for (int i = 0; i < apps.length; i++) {
-            if (apps[i].id.equals(id)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    public App getAppById(String id) {
-        for (App app : apps) {
-            if (app.id.equals(id)) {
-                return app;
-            }
-        }
-        return null;
-    }
-
     @Override
     public String toString() {
         return JsonParser.toJson(this);

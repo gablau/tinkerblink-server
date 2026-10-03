@@ -4,7 +4,6 @@ import cc.blynk.client.handlers.decoders.AppClientMessageDecoder;
 import cc.blynk.integration.model.SimpleClientHandler;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.Profile;
-import cc.blynk.server.core.model.auth.App;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.device.Tag;
 import cc.blynk.server.core.model.serialization.JsonParser;
@@ -88,10 +87,6 @@ public class TestAppClient extends BaseTestAppClient {
 
     public Tag[] parseTags(int expectedMessageOrder) throws Exception {
         return JsonParser.MAPPER.readValue(getBody(expectedMessageOrder), Tag[].class);
-    }
-
-    public App parseApp(int expectedMessageOrder) throws Exception {
-        return JsonParser.parseApp(getBody(expectedMessageOrder), 0);
     }
 
     public DashBoard parseDash(int expectedMessageOrder) throws Exception {
@@ -305,10 +300,6 @@ public class TestAppClient extends BaseTestAppClient {
 
     public void getProvisionToken(int dashId, Device device) {
         send("getProvisionToken " + dashId + BODY_SEPARATOR + device.toString());
-    }
-
-    public void createApp(App app) {
-        send("createApp " + app.toString());
     }
 
     public void loadProfileGzipped() {

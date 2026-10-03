@@ -4,10 +4,8 @@ import cc.blynk.server.core.BlockingIOProcessor;
 import cc.blynk.server.core.dao.UserKey;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.db.dao.CloneProjectDBDao;
-import cc.blynk.server.db.dao.FlashedTokensDBDao;
 import cc.blynk.server.db.dao.ForwardingTokenDBDao;
 import cc.blynk.server.db.dao.UserDBDao;
-import cc.blynk.server.db.model.FlashedToken;
 import cc.blynk.utils.properties.BaseProperties;
 import cc.blynk.utils.properties.DBProperties;
 import com.zaxxer.hikari.HikariConfig;
@@ -35,7 +33,6 @@ public class DBManager implements Closeable {
     private final BlockingIOProcessor blockingIOProcessor;
 
     public UserDBDao userDBDao;
-    private FlashedTokensDBDao flashedTokensDBDao;
     CloneProjectDBDao cloneProjectDBDao;
     public ForwardingTokenDBDao forwardingTokenDBDao;
 
@@ -70,7 +67,6 @@ public class DBManager implements Closeable {
 
         this.ds = hikariDataSource;
         this.userDBDao = new UserDBDao(hikariDataSource);
-        this.flashedTokensDBDao = new FlashedTokensDBDao(hikariDataSource);
         this.cloneProjectDBDao = new CloneProjectDBDao(hikariDataSource);
         this.forwardingTokenDBDao = new ForwardingTokenDBDao(hikariDataSource);
 
@@ -115,25 +111,6 @@ public class DBManager implements Closeable {
         if (isDBEnabled() && users.size() > 0) {
             blockingIOProcessor.executeDB(() -> userDBDao.save(users));
         }
-    }
-
-    public FlashedToken selectFlashedToken(String token) {
-        if (isDBEnabled()) {
-            return flashedTokensDBDao.selectFlashedToken(token);
-        }
-        return null;
-    }
-
-    public boolean activateFlashedToken(String token) {
-        return flashedTokensDBDao.activateFlashedToken(token);
-    }
-
-    public boolean insertFlashedTokens(FlashedToken... flashedTokenList) throws Exception {
-        if (isDBEnabled() && flashedTokenList.length > 0) {
-            flashedTokensDBDao.insertFlashedTokens(flashedTokenList);
-            return true;
-        }
-        return false;
     }
 
     public boolean insertClonedProject(String token, String projectJson) throws Exception {
