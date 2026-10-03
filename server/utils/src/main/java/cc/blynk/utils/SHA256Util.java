@@ -34,6 +34,15 @@ public final class SHA256Util {
         return password;
     }
 
+    //constant time comparison of two password hashes: equals() stops at the first different char
+    public static boolean isSameHash(String expected, String actual) {
+        if (expected == null || actual == null) {
+            return false;
+        }
+        return MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8),
+                actual.getBytes(StandardCharsets.UTF_8));
+    }
+
     private static byte[] makeHash(String val) throws NoSuchAlgorithmException {
         return MessageDigest.getInstance(SHA_256).digest(val.getBytes(StandardCharsets.UTF_8));
     }

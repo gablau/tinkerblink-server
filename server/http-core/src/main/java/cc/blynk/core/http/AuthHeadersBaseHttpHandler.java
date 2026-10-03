@@ -71,7 +71,8 @@ public abstract class AuthHeadersBaseHttpHandler extends BaseHttpHandler {
 
                 //never log the password
                 log.info("Header auth attempt. User: {}", user);
-                if (superUser != null && superUser.email.equals(user) && superUser.pass.equals(passHash)) {
+                if (superUser != null && superUser.email.equals(user)
+                        && SHA256Util.isSameHash(superUser.pass, passHash)) {
                     limiter.succeeded(ip);
                     return superUser;
                 } else {

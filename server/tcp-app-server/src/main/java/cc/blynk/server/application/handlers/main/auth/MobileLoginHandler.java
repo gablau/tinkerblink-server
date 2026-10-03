@@ -12,6 +12,7 @@ import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.protocol.model.messages.appllication.LoginMessage;
 import cc.blynk.server.internal.ReregisterChannelUtil;
 import cc.blynk.utils.AppNameUtil;
+import cc.blynk.utils.SHA256Util;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -121,7 +122,7 @@ public class MobileLoginHandler extends SimpleChannelInboundHandler<LoginMessage
             return;
         }
 
-        if (!user.pass.equals(pass)) {
+        if (!SHA256Util.isSameHash(user.pass, pass)) {
             log.warn("User '{}' credentials are wrong. {}", email, ip);
             limiter.failed(ip, "app login");
             ctx.writeAndFlush(notAuthenticated(msgId), ctx.voidPromise());

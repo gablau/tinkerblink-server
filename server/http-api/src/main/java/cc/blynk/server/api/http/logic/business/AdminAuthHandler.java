@@ -14,6 +14,7 @@ import cc.blynk.server.core.dao.SessionDao;
 import cc.blynk.server.core.dao.UserDao;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.utils.AppNameUtil;
+import cc.blynk.utils.SHA256Util;
 import cc.blynk.utils.properties.ServerProperties;
 import cc.blynk.utils.http.MediaType;
 import io.netty.channel.ChannelHandler;
@@ -65,7 +66,7 @@ public class AdminAuthHandler extends BaseHttpHandler {
 
         User user = userDao.getByName(email, AppNameUtil.BLYNK);
 
-        if (user == null || !user.isSuperAdmin || !password.equals(user.pass)) {
+        if (user == null || !user.isSuperAdmin || !SHA256Util.isSameHash(user.pass, password)) {
             log.warn("Admin login failed for '{}'. {}", email, ip);
             loginAttemptLimiter.failed(ip, "admin login");
             return redirect(rootPath);

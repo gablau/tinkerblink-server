@@ -12,4 +12,14 @@ public class SHA256UtilTest {
         final String hashedPassword = SHA256Util.makeHash("123", "test@gmail.com");
         assertEquals("/pyQf3JCj5XoczfsYJ4LUb+y0DONGMl/AFzLiBTo8LA=", hashedPassword);
     }
+
+    @Test
+    public void testIsSameHash() {
+        String hash = SHA256Util.makeHash("123", "test@gmail.com");
+        assertTrue(SHA256Util.isSameHash(hash, SHA256Util.makeHash("123", "test@gmail.com")));
+        assertFalse(SHA256Util.isSameHash(hash, SHA256Util.makeHash("124", "test@gmail.com")));
+        assertFalse(SHA256Util.isSameHash(hash, hash.substring(1)));
+        assertFalse(SHA256Util.isSameHash(null, hash));
+        assertFalse(SHA256Util.isSameHash(hash, null));
+    }
 }
