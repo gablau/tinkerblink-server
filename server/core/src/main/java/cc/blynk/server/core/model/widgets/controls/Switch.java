@@ -38,11 +38,6 @@ public class Switch extends OnePinWidget {
     }
 
     @Override
-    public int getPrice() {
-        return 200;
-    }
-
-    @Override
     public boolean setProperty(WidgetProperty property, String propertyValue) {
         switch (property) {
             case ON_LABEL :

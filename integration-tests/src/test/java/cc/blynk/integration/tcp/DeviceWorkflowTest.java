@@ -38,6 +38,7 @@ import static cc.blynk.integration.TestUtil.hardware;
 import static cc.blynk.integration.TestUtil.hardwareConnected;
 import static cc.blynk.integration.TestUtil.ok;
 import static cc.blynk.integration.TestUtil.sleep;
+import static cc.blynk.integration.TestUtil.notAllowed;
 import static cc.blynk.server.core.protocol.enums.Command.HARDWARE;
 import static cc.blynk.server.core.protocol.enums.Response.DEVICE_NOT_IN_NETWORK;
 import static cc.blynk.server.core.protocol.model.messages.MessageFactory.produce;
@@ -708,7 +709,7 @@ public class DeviceWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.verifyResult(ok(5));
 
         clientPair.appClient.send("addEnergy " + "100000" + "\0" + "1370-3990-1414-55681");
-        clientPair.appClient.verifyResult(ok(6));
+        clientPair.appClient.verifyResult(notAllowed(6));
 
         deviceTiles = new DeviceTiles();
         deviceTiles.id = 21323;

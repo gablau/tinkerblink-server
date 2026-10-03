@@ -24,7 +24,6 @@ import org.apache.logging.log4j.Logger;
 import java.io.IOException;
 
 import static cc.blynk.server.core.protocol.enums.Command.GET_PROJECT_BY_CLONE_CODE;
-import static cc.blynk.server.internal.CommonByteBufUtil.energyLimit;
 import static cc.blynk.server.internal.CommonByteBufUtil.makeBinaryMessage;
 import static cc.blynk.server.internal.CommonByteBufUtil.notAllowed;
 import static cc.blynk.server.internal.CommonByteBufUtil.quotaLimit;
@@ -120,12 +119,6 @@ public class MobileGetProjectByClonedTokenLogic {
             newDash.createdAt = System.currentTimeMillis();
         }
 
-        int price = newDash.energySum();
-        if (user.notEnoughEnergy(price)) {
-            log.debug("Not enough energy.");
-            return energyLimit(msgId);
-        }
-        user.subtractEnergy(price);
         user.profile.dashBoards = ArrayUtil.add(user.profile.dashBoards, newDash, DashBoard.class);
 
         if (newDash.devices != null) {

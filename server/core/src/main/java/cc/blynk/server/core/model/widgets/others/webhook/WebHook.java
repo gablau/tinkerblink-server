@@ -60,9 +60,4 @@ public class WebHook extends OnePinWidget {
     public PinMode getModeType() {
         return null;
     }
-
-    @Override
-    public int getPrice() {
-        return 500;
-    }
 }

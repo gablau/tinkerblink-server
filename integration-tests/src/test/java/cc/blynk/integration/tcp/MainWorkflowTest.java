@@ -462,7 +462,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         appClient.verifyResult(ok(3));
 
         appClient.send("getEnergy");
-        appClient.verifyResult(produce(4, GET_ENERGY, "2000"));
+        appClient.verifyResult(produce(4, GET_ENERGY, "1000000"));
 
         appClient.createWidget(2, "{\"id\":2, \"width\":1, \"height\":1, \"x\":2, \"y\":2, \"label\":\"Some Text 2\", \"type\":\"LCD\", \"pinType\":\"DIGITAL\", \"pin\":2}");
         appClient.verifyResult(ok(5));
@@ -496,7 +496,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         assertEquals(16, profile.dashBoards[0].widgets.length);
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(2, GET_ENERGY, "7500"));
+        clientPair.appClient.verifyResult(produce(2, GET_ENERGY, "1000000"));
 
         clientPair.appClient.createWidget(1, "{\"id\":100, \"width\":1, \"height\":1, \"x\":0, \"y\":0, \"tabs\":[{\"label\":\"tab 1\"}, {\"label\":\"tab 2\"}, {\"label\":\"tab 3\"}], \"type\":\"TABS\"}");
         clientPair.appClient.verifyResult(ok(3));
@@ -508,7 +508,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.verifyResult(ok(5));
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(6, GET_ENERGY, "7100"));
+        clientPair.appClient.verifyResult(produce(6, GET_ENERGY, "1000000"));
 
         clientPair.appClient.reset();
         clientPair.appClient.send("loadProfileGzipped");
@@ -519,7 +519,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.verifyResult(ok(2));
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(3, GET_ENERGY, "7300"));
+        clientPair.appClient.verifyResult(produce(3, GET_ENERGY, "1000000"));
 
         clientPair.appClient.reset();
         clientPair.appClient.send("loadProfileGzipped");
@@ -535,7 +535,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         assertEquals(16, profile.dashBoards[0].widgets.length);
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(2, GET_ENERGY, "7500"));
+        clientPair.appClient.verifyResult(produce(2, GET_ENERGY, "1000000"));
 
         clientPair.appClient.createWidget(1, "{\"id\":100, \"width\":1, \"height\":1, \"x\":0, \"y\":0, \"tabs\":[{\"label\":\"tab 1\"}, {\"label\":\"tab 2\"}, {\"label\":\"tab 3\"}], \"type\":\"TABS\"}");
         clientPair.appClient.verifyResult(ok(3));
@@ -547,7 +547,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.verifyResult(ok(5));
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(6, GET_ENERGY, "7100"));
+        clientPair.appClient.verifyResult(produce(6, GET_ENERGY, "1000000"));
 
         clientPair.appClient.reset();
         clientPair.appClient.send("loadProfileGzipped");
@@ -558,7 +558,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.verifyResult(ok(2));
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(3, GET_ENERGY, "7300"));
+        clientPair.appClient.verifyResult(produce(3, GET_ENERGY, "1000000"));
 
         clientPair.appClient.reset();
         clientPair.appClient.send("loadProfileGzipped");
@@ -566,30 +566,6 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         assertEquals(18, profile.dashBoards[0].widgets.length);
         assertNull(profile.dashBoards[0].findWidgetByPin(0, (short) 17, PinType.DIGITAL));
         assertNotNull(profile.dashBoards[0].findWidgetByPin(0, (short) 18, PinType.DIGITAL));
-    }
-
-    @Test
-    public void testPurchaseEnergy() throws Exception {
-        clientPair.appClient.send("addEnergy " + "1000" + "\0" + "5262996016779471529.4493624392154338");
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(notAllowed(1)));
-
-        clientPair.appClient.send("addEnergy " + "1000" + "\0" + "A3B93EE9-BC65-499E-A660-F2A84F2AF1FC");
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(ok(2)));
-
-        clientPair.appClient.send("addEnergy " + "1000" + "\0" + "com.blynk.energy.280001461578468247");
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(notAllowed(3)));
-
-        clientPair.appClient.send("addEnergy " + "1000");
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(notAllowed(4)));
-
-        clientPair.appClient.send("addEnergy " + "1000" + "\0");
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(notAllowed(5)));
-
-        clientPair.appClient.send("addEnergy " + "1000" + "\0" + "150000195113772");
-        clientPair.appClient.verifyResult(ok(6));
-
-        clientPair.appClient.send("addEnergy " + "1000" + "\0" + "1370-3990-1414-55681");
-        clientPair.appClient.verifyResult(ok(7));
     }
 
     @Test

@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 
 import static cc.blynk.server.core.protocol.enums.Command.DEVICE_OFFLINE;
 import static cc.blynk.server.core.protocol.enums.Response.DEVICE_NOT_IN_NETWORK;
-import static cc.blynk.server.core.protocol.enums.Response.ENERGY_LIMIT;
 import static cc.blynk.server.core.protocol.enums.Response.FACEBOOK_USER_LOGIN_WITH_PASS;
 import static cc.blynk.server.core.protocol.enums.Response.ILLEGAL_COMMAND;
 import static cc.blynk.server.core.protocol.enums.Response.ILLEGAL_COMMAND_BODY;
@@ -38,10 +37,6 @@ import static cc.blynk.utils.StringUtils.DEVICE_SEPARATOR;
 public final class CommonByteBufUtil {
 
     private CommonByteBufUtil() {
-    }
-
-    public static ResponseMessage energyLimit(int msgId) {
-        return makeResponse(msgId, ENERGY_LIMIT);
     }
 
     public static ResponseMessage notificationInvalidBody(int msgId) {

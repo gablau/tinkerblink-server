@@ -21,9 +21,4 @@ public class TextInput extends OnePinWidget {
     public PinMode getModeType() {
         return PinMode.out;
     }
-
-    @Override
-    public int getPrice() {
-        return 400;
-    }
 }

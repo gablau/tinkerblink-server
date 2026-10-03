@@ -11,9 +11,4 @@ import cc.blynk.server.core.model.widgets.NoPinWidget;
 public class SMS extends NoPinWidget {
 
     public String to;
-
-    @Override
-    public int getPrice() {
-        return 100;
-    }
 }

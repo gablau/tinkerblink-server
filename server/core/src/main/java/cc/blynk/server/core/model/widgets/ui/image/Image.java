@@ -59,9 +59,4 @@ public class Image extends OnePinWidget {
     public PinMode getModeType() {
         return PinMode.in;
     }
-
-    @Override
-    public int getPrice() {
-        return 600;
-    }
 }

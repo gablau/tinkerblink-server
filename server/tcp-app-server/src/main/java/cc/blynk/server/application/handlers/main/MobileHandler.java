@@ -16,8 +16,6 @@ import cc.blynk.server.application.handlers.main.logic.MobileHardwareResendFromB
 import cc.blynk.server.application.handlers.main.logic.MobileLoadProfileGzippedLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileLogoutLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileMailLogic;
-import cc.blynk.server.application.handlers.main.logic.MobilePurchaseLogic;
-import cc.blynk.server.application.handlers.main.logic.MobileRedeemLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileRefreshTokenLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileSetWidgetPropertyLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileSyncLogic;
@@ -121,6 +119,7 @@ import static cc.blynk.server.core.protocol.enums.Command.UPDATE_REPORT;
 import static cc.blynk.server.core.protocol.enums.Command.UPDATE_TAG;
 import static cc.blynk.server.core.protocol.enums.Command.UPDATE_TILE_TEMPLATE;
 import static cc.blynk.server.core.protocol.enums.Command.UPDATE_WIDGET;
+import static cc.blynk.server.internal.CommonByteBufUtil.notAllowed;
 
 /**
  * The Blynk Project.
@@ -138,7 +137,6 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
     private MobileHardwareResendFromBTLogic hardwareResendFromBTLogic;
     private MobileExportGraphDataLogic exportGraphData;
     private MobileMailLogic mailLogic;
-    private MobilePurchaseLogic purchaseLogic;
     private MobileDeleteAppLogic deleteAppLogic;
     private MobileMailQRsLogic mailQRsLogic;
     private MobileGetProjectByClonedTokenLogic getProjectByCloneCodeLogic;
@@ -258,18 +256,13 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
                 MobileDeleteTileTemplateLogic.messageReceived(ctx, state, msg);
                 break;
 
-            case REDEEM :
-                MobileRedeemLogic.messageReceived(holder, ctx, state.user, msg);
-                break;
-
             case GET_ENERGY :
-                MobileGetEnergyLogic.messageReceived(ctx, state.user, msg);
+                MobileGetEnergyLogic.messageReceived(ctx, msg);
                 break;
+            //energy purchases and redeem codes were removed
+            case REDEEM :
             case ADD_ENERGY :
-                if (purchaseLogic == null) {
-                    this.purchaseLogic = new MobilePurchaseLogic(holder);
-                }
-                purchaseLogic.messageReceived(ctx, state, msg);
+                ctx.writeAndFlush(notAllowed(msg.id), ctx.voidPromise());
                 break;
 
             case UPDATE_PROJECT_SETTINGS :

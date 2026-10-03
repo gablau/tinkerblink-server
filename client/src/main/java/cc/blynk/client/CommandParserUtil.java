@@ -50,6 +50,7 @@ import static cc.blynk.server.core.protocol.enums.Command.LOGOUT;
 import static cc.blynk.server.core.protocol.enums.Command.MOBILE_GET_DEVICE;
 import static cc.blynk.server.core.protocol.enums.Command.PING;
 import static cc.blynk.server.core.protocol.enums.Command.PUSH_NOTIFICATION;
+import static cc.blynk.server.core.protocol.enums.Command.REDEEM;
 import static cc.blynk.server.core.protocol.enums.Command.REFRESH_SHARE_TOKEN;
 import static cc.blynk.server.core.protocol.enums.Command.REFRESH_TOKEN;
 import static cc.blynk.server.core.protocol.enums.Command.REGISTER;
@@ -192,6 +193,8 @@ public final class CommandParserUtil {
                 return ADD_ENERGY;
             case "getenergy" :
                 return GET_ENERGY;
+            case "redeem" :
+                return REDEEM;
 
             case "getserver" :
                 return GET_SERVER;

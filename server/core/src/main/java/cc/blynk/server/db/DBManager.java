@@ -6,12 +6,8 @@ import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.db.dao.CloneProjectDBDao;
 import cc.blynk.server.db.dao.FlashedTokensDBDao;
 import cc.blynk.server.db.dao.ForwardingTokenDBDao;
-import cc.blynk.server.db.dao.PurchaseDBDao;
-import cc.blynk.server.db.dao.RedeemDBDao;
 import cc.blynk.server.db.dao.UserDBDao;
 import cc.blynk.server.db.model.FlashedToken;
-import cc.blynk.server.db.model.Purchase;
-import cc.blynk.server.db.model.Redeem;
 import cc.blynk.utils.properties.BaseProperties;
 import cc.blynk.utils.properties.DBProperties;
 import com.zaxxer.hikari.HikariConfig;
@@ -23,7 +19,6 @@ import java.io.Closeable;
 import java.sql.Connection;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.List;
 
 import static cc.blynk.utils.properties.DBProperties.DB_PROPERTIES_FILENAME;
 
@@ -40,8 +35,6 @@ public class DBManager implements Closeable {
     private final BlockingIOProcessor blockingIOProcessor;
 
     public UserDBDao userDBDao;
-    private RedeemDBDao redeemDBDao;
-    private PurchaseDBDao purchaseDBDao;
     private FlashedTokensDBDao flashedTokensDBDao;
     CloneProjectDBDao cloneProjectDBDao;
     public ForwardingTokenDBDao forwardingTokenDBDao;
@@ -77,8 +70,6 @@ public class DBManager implements Closeable {
 
         this.ds = hikariDataSource;
         this.userDBDao = new UserDBDao(hikariDataSource);
-        this.redeemDBDao = new RedeemDBDao(hikariDataSource);
-        this.purchaseDBDao = new PurchaseDBDao(hikariDataSource);
         this.flashedTokensDBDao = new FlashedTokensDBDao(hikariDataSource);
         this.cloneProjectDBDao = new CloneProjectDBDao(hikariDataSource);
         this.forwardingTokenDBDao = new ForwardingTokenDBDao(hikariDataSource);
@@ -126,23 +117,6 @@ public class DBManager implements Closeable {
         }
     }
 
-    public Redeem selectRedeemByToken(String token) throws Exception {
-        if (isDBEnabled()) {
-            return redeemDBDao.selectRedeemByToken(token);
-        }
-        return null;
-    }
-
-    public boolean updateRedeem(String email, String token) throws Exception {
-        return redeemDBDao.updateRedeem(email, token);
-    }
-
-    public void insertRedeems(List<Redeem> redeemList) {
-        if (isDBEnabled() && redeemList.size() > 0) {
-            redeemDBDao.insertRedeems(redeemList);
-        }
-    }
-
     public FlashedToken selectFlashedToken(String token) {
         if (isDBEnabled()) {
             return flashedTokensDBDao.selectFlashedToken(token);
@@ -160,12 +134,6 @@ public class DBManager implements Closeable {
             return true;
         }
         return false;
-    }
-
-    public void insertPurchase(Purchase purchase) {
-        if (isDBEnabled()) {
-            purchaseDBDao.insertPurchase(purchase);
-        }
     }
 
     public boolean insertClonedProject(String token, String projectJson) throws Exception {

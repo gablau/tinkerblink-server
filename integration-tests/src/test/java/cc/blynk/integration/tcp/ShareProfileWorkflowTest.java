@@ -253,7 +253,7 @@ public class ShareProfileWorkflowTest extends SingleServerInstancePerTest {
     @Test
     public void testSharingChargingCorrect() throws Exception {
         clientPair.appClient.send("getEnergy");
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(1, GET_ENERGY, "7500")));
+        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(1, GET_ENERGY, "1000000")));
         clientPair.appClient.reset();
 
         clientPair.appClient.send("getShareToken 1");
@@ -262,7 +262,7 @@ public class ShareProfileWorkflowTest extends SingleServerInstancePerTest {
         assertEquals(32, token.length());
 
         clientPair.appClient.send("getEnergy");
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(2, GET_ENERGY, "6500")));
+        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(2, GET_ENERGY, "1000000")));
 
         clientPair.appClient.reset();
 
@@ -272,7 +272,7 @@ public class ShareProfileWorkflowTest extends SingleServerInstancePerTest {
         assertEquals(32, token.length());
 
         clientPair.appClient.send("getEnergy");
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(2, GET_ENERGY, "6500")));
+        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(2, GET_ENERGY, "1000000")));
         clientPair.appClient.reset();
 
         clientPair.appClient.send("getShareToken 1");
@@ -285,7 +285,7 @@ public class ShareProfileWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.send("getShareToken 1");
 
         clientPair.appClient.send("getEnergy");
-        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(5, GET_ENERGY, "6500")));
+        verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(5, GET_ENERGY, "1000000")));
     }
 
     @Test

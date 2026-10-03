@@ -44,8 +44,6 @@ public final class MobileDeleteDashLogic {
 
         DashBoard dash = user.profile.dashBoards[index];
 
-        user.addEnergy(dash.energySum());
-
         holder.timerWorker.deleteTimers(state.userKey, dash);
         holder.tokenManager.deleteDash(dash);
         holder.sessionDao.closeHardwareChannelByDashId(state.userKey, dashId);

@@ -14,6 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public class User {
 
+    //energy is no longer checked or spent; the value is kept in the .user files for compatibility
     private static final int INITIAL_ENERGY_AMOUNT = Integer.parseInt(System.getProperty("initial.energy", "2000"));
 
     public String name;
@@ -89,23 +90,6 @@ public class User {
     @JsonProperty("id")
     private String id() {
         return email + "-" + appName;
-    }
-
-    public boolean notEnoughEnergy(int price) {
-        return price > energy && AppNameUtil.BLYNK.equals(appName);
-    }
-
-    @SuppressWarnings("NonAtomicOperationOnVolatileField")
-    public void subtractEnergy(int price) {
-        //non-atomic. we are fine with that, always updated from 1 thread
-        this.energy -= price;
-    }
-
-    @SuppressWarnings("NonAtomicOperationOnVolatileField")
-    public void addEnergy(int price) {
-        //non-atomic. we are fine with that, always updated from 1 thread
-        this.energy += price;
-        this.lastModifiedTs = System.currentTimeMillis();
     }
 
     private static final int EMAIL_DAY_LIMIT = 100;

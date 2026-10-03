@@ -80,9 +80,4 @@ public class TwoAxisJoystick extends MultiPinWidget implements HardwareSyncWidge
         return PinMode.out;
     }
 
-
-    @Override
-    public int getPrice() {
-        return 400;
-    }
 }

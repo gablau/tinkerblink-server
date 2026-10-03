@@ -29,9 +29,4 @@ public class GPSTrigger extends OnePinWidget {
     @Override
     public void sendHardSync(ChannelHandlerContext ctx, int msgId, int deviceId) {
     }
-
-    @Override
-    public int getPrice() {
-        return 500;
-    }
 }

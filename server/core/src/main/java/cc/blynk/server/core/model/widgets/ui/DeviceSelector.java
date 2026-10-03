@@ -56,11 +56,6 @@ public class DeviceSelector extends NoPinWidget implements Target, DeviceCleaner
     }
 
     @Override
-    public int getPrice() {
-        return 1900;
-    }
-
-    @Override
     public boolean isAssignedToDevice(int deviceId) {
         return ArrayUtil.contains(this.deviceIds, deviceId);
     }

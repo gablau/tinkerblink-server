@@ -8,7 +8,6 @@ import cc.blynk.server.core.protocol.model.messages.StringMessage;
 import io.netty.channel.ChannelHandlerContext;
 
 import static cc.blynk.server.core.protocol.enums.Command.GET_SHARE_TOKEN;
-import static cc.blynk.server.internal.CommonByteBufUtil.energyLimit;
 import static cc.blynk.server.internal.CommonByteBufUtil.makeUTF8StringMessage;
 
 /**
@@ -19,7 +18,6 @@ import static cc.blynk.server.internal.CommonByteBufUtil.makeUTF8StringMessage;
  */
 public final class MobileGetShareTokenLogic {
 
-    private static final int PRIVATE_TOKEN_PRICE = 1000;
 
     private MobileGetShareTokenLogic() {
     }
@@ -40,12 +38,7 @@ public final class MobileGetShareTokenLogic {
 
         //if token not exists. generate new one
         if (token == null) {
-            if (user.notEnoughEnergy(PRIVATE_TOKEN_PRICE)) {
-                ctx.writeAndFlush(energyLimit(message.id), ctx.voidPromise());
-                return;
-            }
             token = holder.tokenManager.refreshSharedToken(user, dash);
-            user.subtractEnergy(PRIVATE_TOKEN_PRICE);
             user.lastModifiedTs = System.currentTimeMillis();
         }
 

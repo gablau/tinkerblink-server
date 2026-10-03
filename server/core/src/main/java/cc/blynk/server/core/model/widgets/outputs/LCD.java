@@ -142,9 +142,4 @@ public class LCD extends MultiPinWidget implements FrequencyWidget {
     public PinMode getModeType() {
         return PinMode.in;
     }
-
-    @Override
-    public int getPrice() {
-        return 400;
-    }
 }

@@ -53,8 +53,6 @@ public final class MobileDeleteTileTemplateLogic {
         log.debug("Deleting tile template dashId : {}, widgetId : {}, tileId : {}.", dash, widgetId, tileId);
 
         TileTemplate tileTemplate = deviceTiles.templates[existingTileIndex];
-        user.addEnergy(tileTemplate.getPrice());
-
         deviceTiles.templates = ArrayUtil.remove(deviceTiles.templates, existingTileIndex, TileTemplate.class);
         deviceTiles.deleteDeviceTilesByTemplateId(tileId);
         user.profile.cleanPinStorageForTileTemplate(dash, tileTemplate, true);

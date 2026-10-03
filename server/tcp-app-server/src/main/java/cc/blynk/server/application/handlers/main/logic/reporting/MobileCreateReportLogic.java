@@ -16,7 +16,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import static cc.blynk.server.core.protocol.enums.Command.CREATE_REPORT;
-import static cc.blynk.server.internal.CommonByteBufUtil.energyLimit;
 import static cc.blynk.server.internal.CommonByteBufUtil.makeUTF8StringMessage;
 import static cc.blynk.utils.StringUtils.split2;
 
@@ -65,13 +64,6 @@ public final class MobileCreateReportLogic {
         Report report = JsonParser.parseReport(reportJson, message.id);
         reportingWidget.validateId(report.id);
 
-        int price = Report.getPrice();
-        if (user.notEnoughEnergy(price)) {
-            log.debug("Not enough energy.");
-            ctx.writeAndFlush(energyLimit(message.id), ctx.voidPromise());
-            return;
-        }
-
         if (!report.isValid()) {
             log.debug("Report is not valid {} for {}.", report, user.email);
             throw new IllegalCommandException("Report is not valid.");
@@ -98,7 +90,6 @@ public final class MobileCreateReportLogic {
             }
         }
 
-        user.subtractEnergy(price);
         reportingWidget.reports = ArrayUtil.add(reportingWidget.reports, report, Report.class);
         dash.updatedAt = System.currentTimeMillis();
 

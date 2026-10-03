@@ -56,6 +56,7 @@ import static cc.blynk.integration.TestUtil.illegalCommand;
 import static cc.blynk.integration.TestUtil.illegalCommandBody;
 import static cc.blynk.integration.TestUtil.ok;
 import static cc.blynk.integration.TestUtil.sleep;
+import static cc.blynk.integration.TestUtil.notAllowed;
 import static cc.blynk.server.core.model.widgets.ui.reporting.ReportOutput.CSV_FILE_PER_DEVICE;
 import static cc.blynk.server.core.model.widgets.ui.reporting.ReportOutput.CSV_FILE_PER_DEVICE_PER_PIN;
 import static cc.blynk.server.core.model.widgets.ui.reporting.ReportOutput.MERGED_CSV;
@@ -245,13 +246,13 @@ public class ReportingTest extends BaseTest {
         };
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(1, GET_ENERGY, "7500"));
+        clientPair.appClient.verifyResult(produce(1, GET_ENERGY, "1000000"));
 
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(3, GET_ENERGY, "7500"));
+        clientPair.appClient.verifyResult(produce(3, GET_ENERGY, "1000000"));
 
         Report report = new Report(1, "My One Time Report",
                 new ReportSource[] {reportSource},
@@ -263,7 +264,7 @@ public class ReportingTest extends BaseTest {
         assertNotNull(report);
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(5, GET_ENERGY, "4600"));
+        clientPair.appClient.verifyResult(produce(5, GET_ENERGY, "1000000"));
 
         report = new Report(1, "Updated",
                 new ReportSource[] {reportSource},
@@ -279,7 +280,7 @@ public class ReportingTest extends BaseTest {
         clientPair.appClient.verifyResult(ok(7));
 
         clientPair.appClient.send("getEnergy");
-        clientPair.appClient.verifyResult(produce(8, GET_ENERGY, "7500"));
+        clientPair.appClient.verifyResult(produce(8, GET_ENERGY, "1000000"));
     }
 
     @Test
@@ -302,7 +303,7 @@ public class ReportingTest extends BaseTest {
         clientPair.appClient.verifyResult(ok(1));
 
         clientPair.appClient.send("addEnergy " + "100000" + "\0" + "1370-3990-1414-55681");
-        clientPair.appClient.verifyResult(ok(2));
+        clientPair.appClient.verifyResult(notAllowed(2));
 
         //a bit upfront
         long now = System.currentTimeMillis() + 1500;
@@ -400,7 +401,7 @@ public class ReportingTest extends BaseTest {
         clientPair.appClient.verifyResult(ok(1));
 
         clientPair.appClient.send("addEnergy " + "100000" + "\0" + "1370-3990-1414-55681");
-        clientPair.appClient.verifyResult(ok(2));
+        clientPair.appClient.verifyResult(notAllowed(2));
 
         //a bit upfront
         long now = System.currentTimeMillis() + 1000;
@@ -478,7 +479,7 @@ public class ReportingTest extends BaseTest {
         clientPair.appClient.verifyResult(ok(1));
 
         clientPair.appClient.send("addEnergy " + "100000" + "\0" + "1370-3990-1414-55681");
-        clientPair.appClient.verifyResult(ok(2));
+        clientPair.appClient.verifyResult(notAllowed(2));
 
         //a bit upfront
         long now = System.currentTimeMillis() + 1000;

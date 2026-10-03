@@ -101,9 +101,4 @@ public class TimeInput extends OnePinWidget {
     public PinMode getModeType() {
         return PinMode.out;
     }
-
-    @Override
-    public int getPrice() {
-        return 200;
-    }
 }

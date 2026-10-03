@@ -31,9 +31,4 @@ public class Gauge extends OnePinReadingWidget {
                 return super.setProperty(property, propertyValue);
         }
     }
-
-    @Override
-    public int getPrice() {
-        return 300;
-    }
 }

@@ -195,15 +195,6 @@ public class DeviceTiles extends Widget implements MobileSyncWidget, HardwareSyn
     }
 
     @Override
-    public int getPrice() {
-        int sum = 1700; //price for DeviceTiles widget itself
-        for (TileTemplate template : templates) {
-            sum += template.getPrice();
-        }
-        return sum;
-    }
-
-    @Override
     public void updateValue(Widget oldWidget) {
         if (oldWidget instanceof DeviceTiles) {
             DeviceTiles oldDeviceTiles = (DeviceTiles) oldWidget;

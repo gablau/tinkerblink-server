@@ -20,9 +20,4 @@ public class Twitter extends NoPinWidget {
 
     @JsonView(View.Private.class)
     public String username;
-
-    @Override
-    public int getPrice() {
-        return 0;
-    }
 }

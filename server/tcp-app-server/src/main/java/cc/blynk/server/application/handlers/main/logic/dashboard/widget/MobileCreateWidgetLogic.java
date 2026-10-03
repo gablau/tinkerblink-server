@@ -20,7 +20,6 @@ import io.netty.channel.ChannelHandlerContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import static cc.blynk.server.internal.CommonByteBufUtil.energyLimit;
 import static cc.blynk.server.internal.CommonByteBufUtil.ok;
 
 /**
@@ -89,14 +88,6 @@ public final class MobileCreateWidgetLogic {
                 }
             }
         }
-
-        int price = newWidget.getPrice();
-        if (user.notEnoughEnergy(price)) {
-            log.debug("Not enough energy.");
-            ctx.writeAndFlush(energyLimit(message.id), ctx.voidPromise());
-            return;
-        }
-        user.subtractEnergy(price);
 
         //widget could be added to project or to other widget like DeviceTiles
         if (widgetAddToId == -1) {

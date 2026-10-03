@@ -29,11 +29,6 @@ public class RTC extends NoPinWidget {
     }
 
     @Override
-    public int getPrice() {
-        return 100;
-    }
-
-    @Override
     public void updateValue(Widget oldWidget) {
         if (oldWidget instanceof RTC) {
             this.tzName = ((RTC) oldWidget).tzName;

@@ -31,7 +31,6 @@ public class ProjectTokenGenerator {
         String pass = "b";
         String appName = AppNameUtil.BLYNK;
         User user = new User(email, SHA256Util.makeHash(pass, email), appName, "local", "127.0.0.1", false, false);
-        user.addEnergy(98000);
 
         int count = 300;
 

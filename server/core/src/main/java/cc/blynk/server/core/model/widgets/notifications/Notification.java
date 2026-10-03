@@ -36,11 +36,6 @@ public class Notification extends NoPinWidget {
         return body == null || body.isEmpty() || body.length() > MAX_PUSH_BODY_SIZE;
     }
 
-    @Override
-    public int getPrice() {
-        return 400;
-    }
-
     //app tokens are still stored, as the original app sends them at login, but pushes go to ntfy
     public void push(NtfyWrapper ntfyWrapper, String body, DashBoard dash) {
         ntfyWrapper.send(dash.id, dash.name, priority, body);

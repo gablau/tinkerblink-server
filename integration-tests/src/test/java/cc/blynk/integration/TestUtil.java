@@ -41,7 +41,6 @@ import java.nio.file.attribute.FileAttribute;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static cc.blynk.server.core.protocol.enums.Command.APP_SYNC;
 import static cc.blynk.server.core.protocol.enums.Command.BLYNK_INTERNAL;
@@ -259,8 +258,6 @@ public final class TestUtil {
 
         appClient.register(user, pass, AppNameUtil.BLYNK);
         appClient.login(user, pass, "Android", "1.10.4");
-        int rand = ThreadLocalRandom.current().nextInt();
-        appClient.send("addEnergy " + energy + "\0" + String.valueOf(rand));
         //we should wait until login finished. Only after that we can send commands
         verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(ok(2)));
 
@@ -269,10 +266,10 @@ public final class TestUtil {
         appClient.activate(dashId);
 
         ArgumentCaptor<Object> objectArgumentCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(appClient.responseMock, timeout(2000).times(4 + profile.dashBoards.length + expectedSyncCommandsCount)).channelRead(any(), objectArgumentCaptor.capture());
+        verify(appClient.responseMock, timeout(2000).times(3 + profile.dashBoards.length + expectedSyncCommandsCount)).channelRead(any(), objectArgumentCaptor.capture());
 
         appClient.getDevice(dashId, 0);
-        Device device = appClient.parseDevice(5 + profile.dashBoards.length + expectedSyncCommandsCount);
+        Device device = appClient.parseDevice(4 + profile.dashBoards.length + expectedSyncCommandsCount);
         String token = device.token;
 
         hardClient.login(token);

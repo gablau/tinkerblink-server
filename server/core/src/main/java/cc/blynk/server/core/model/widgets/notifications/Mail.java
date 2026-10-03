@@ -29,11 +29,6 @@ public class Mail extends NoPinWidget {
         this.to = null;
     }
 
-    @Override
-    public int getPrice() {
-        return 100;
-    }
-
     public boolean isText() {
         return contentType == ContentType.TEXT_PLAIN;
     }

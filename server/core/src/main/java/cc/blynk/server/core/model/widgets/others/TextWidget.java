@@ -17,9 +17,4 @@ public class TextWidget extends NoPinWidget {
 
     public String text;
 
-    @Override
-    public int getPrice() {
-        return 100;
-    }
-
 }

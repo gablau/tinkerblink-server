@@ -8,8 +8,6 @@ import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.enums.PinType;
 import cc.blynk.server.core.reporting.average.AverageAggregatorProcessor;
 import cc.blynk.server.db.dao.ReportingDBDao;
-import cc.blynk.server.db.model.Purchase;
-import cc.blynk.server.db.model.Redeem;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.DateTimeUtils;
 import org.junit.AfterClass;
@@ -320,60 +318,6 @@ public class DBManagerTest {
         dbUsers = dbManager.userDBDao.getAllUsers("local");
         assertNotNull(dbUsers);
         assertEquals(0, dbUsers.size());
-    }
-
-    @Test
-    public void testRedeem() throws Exception {
-        assertNull(dbManager.selectRedeemByToken("123"));
-        String token = UUID.randomUUID().toString().replace("-", "");
-        dbManager.executeSQL("insert into redeem (token) values('" + token + "')");
-        assertNotNull(dbManager.selectRedeemByToken(token));
-        assertNull(dbManager.selectRedeemByToken("123"));
-    }
-
-    @Test
-    public void testPurchase() throws Exception {
-        dbManager.insertPurchase(new Purchase("test@gmail.com", 1000, 1.00D, "123456"));
-
-
-        try (Connection connection = dbManager.getConnection();
-             Statement statement = connection.createStatement();
-             ResultSet rs = statement.executeQuery("select * from purchase")) {
-
-            while (rs.next()) {
-                assertEquals("test@gmail.com", rs.getString("email"));
-                assertEquals(1000, rs.getInt("reward"));
-                assertEquals("123456", rs.getString("transactionId"));
-                assertEquals(0.99D, rs.getDouble("price"), 0.1D);
-                assertNotNull(rs.getDate("ts"));
-            }
-
-            connection.commit();
-        }
-    }
-
-    @Test
-    public void testOptimisticLockingRedeem() throws Exception {
-        String token = UUID.randomUUID().toString().replace("-", "");
-        dbManager.executeSQL("insert into redeem (token) values('" + token + "')");
-
-        Redeem redeem = dbManager.selectRedeemByToken(token);
-        assertNotNull(redeem);
-        assertEquals(redeem.token, token);
-        assertFalse(redeem.isRedeemed);
-        assertEquals(1, redeem.version);
-        assertNull(redeem.ts);
-
-        assertTrue(dbManager.updateRedeem("user@user.com", token));
-        assertFalse(dbManager.updateRedeem("user@user.com", token));
-
-        redeem = dbManager.selectRedeemByToken(token);
-        assertNotNull(redeem);
-        assertEquals(redeem.token, token);
-        assertTrue(redeem.isRedeemed);
-        assertEquals(2, redeem.version);
-        assertEquals("user@user.com", redeem.email);
-        assertNotNull(redeem.ts);
     }
 
     @Test
