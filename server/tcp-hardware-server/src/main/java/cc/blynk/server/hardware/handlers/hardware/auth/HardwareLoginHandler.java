@@ -1,21 +1,16 @@
 package cc.blynk.server.hardware.handlers.hardware.auth;
 
 import cc.blynk.server.Holder;
-import cc.blynk.server.core.BlockingIOProcessor;
 import cc.blynk.server.core.dao.TokenValue;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.auth.Session;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.device.Device;
-import cc.blynk.server.core.protocol.model.messages.MessageBase;
 import cc.blynk.server.core.protocol.model.messages.appllication.LoginMessage;
 import cc.blynk.server.core.session.HardwareStateHolder;
-import cc.blynk.server.db.DBManager;
 import cc.blynk.server.hardware.handlers.hardware.HardwareHandler;
 import cc.blynk.server.internal.ReregisterChannelUtil;
 import cc.blynk.utils.IPUtils;
-import cc.blynk.utils.StringUtils;
-import cc.blynk.utils.structure.LRUCache;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -24,16 +19,12 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.util.concurrent.RejectedExecutionException;
 
-import static cc.blynk.server.core.protocol.enums.Command.CONNECT_REDIRECT;
 import static cc.blynk.server.core.protocol.enums.Command.HARDWARE;
 import static cc.blynk.server.core.protocol.enums.Command.HARDWARE_CONNECTED;
 import static cc.blynk.server.internal.CommonByteBufUtil.invalidToken;
 import static cc.blynk.server.internal.CommonByteBufUtil.makeASCIIStringMessage;
 import static cc.blynk.server.internal.CommonByteBufUtil.ok;
-import static cc.blynk.server.internal.CommonByteBufUtil.serverError;
-import static cc.blynk.utils.StringUtils.BODY_SEPARATOR;
 import static cc.blynk.utils.StringUtils.DEVICE_SEPARATOR;
 
 /**
@@ -53,17 +44,10 @@ public class HardwareLoginHandler extends SimpleChannelInboundHandler<LoginMessa
     private static final int HARDWARE_PIN_MODE_MSG_ID = 1;
 
     private final Holder holder;
-    private final DBManager dbManager;
-    private final BlockingIOProcessor blockingIOProcessor;
-    private final String listenPort;
     private final boolean allowStoreIp;
 
-    public HardwareLoginHandler(Holder holder, int listenPort) {
+    public HardwareLoginHandler(Holder holder) {
         this.holder = holder;
-        this.dbManager = holder.dbManager;
-        this.blockingIOProcessor = holder.blockingIOProcessor;
-        boolean isForce80ForRedirect = holder.props.getBoolProperty("force.port.80.for.redirect");
-        this.listenPort = isForce80ForRedirect ? "80" : String.valueOf(listenPort);
         this.allowStoreIp = holder.props.getAllowStoreIp();
     }
 
@@ -101,14 +85,8 @@ public class HardwareLoginHandler extends SimpleChannelInboundHandler<LoginMessa
         TokenValue tokenValue = holder.tokenManager.getTokenValueByToken(token);
 
         if (tokenValue == null) {
-            //token should always be 32 chars and shouldn't contain invalid nil char
-            if (token.length() != 32 || token.contains(StringUtils.BODY_SEPARATOR_STRING)) {
-                log.debug("HardwareLogic token is invalid. Token '{}', '{}'", token, ctx.channel().remoteAddress());
-                ctx.writeAndFlush(invalidToken(message.id), ctx.voidPromise());
-            } else {
-                //no user on current server, trying to find server that user belongs to.
-                checkTokenOnOtherServer(ctx, token, message.id);
-            }
+            log.debug("HardwareLogic token is invalid. Token '{}', '{}'", token, ctx.channel().remoteAddress());
+            ctx.writeAndFlush(invalidToken(message.id), ctx.voidPromise());
             return;
         }
 
@@ -142,41 +120,6 @@ public class HardwareLoginHandler extends SimpleChannelInboundHandler<LoginMessa
             ReregisterChannelUtil.reRegisterChannel(ctx, session, channelFuture ->
                     completeLogin(channelFuture.channel(), session, user, dash, device, msgId));
         }
-    }
-
-    private void checkTokenOnOtherServer(ChannelHandlerContext ctx, String token, int msgId) {
-        //check cache first
-        LRUCache.CacheEntry cacheEntry = LRUCache.LOGIN_TOKENS_CACHE.get(token);
-        if (cacheEntry == null) {
-            try {
-                blockingIOProcessor.executeDBGetServer(() -> {
-                    String server;
-                    log.debug("Checking invalid token in DB.");
-                    server = dbManager.getServerByToken(token);
-                    LRUCache.LOGIN_TOKENS_CACHE.put(token, new LRUCache.CacheEntry(server));
-                    // no server found, that's means token is wrong.
-                    sendRedirectResponse(ctx, token, server, msgId);
-                });
-            } catch (RejectedExecutionException ree) {
-                log.warn("Error in getServerByToken handler. Limit of tasks reached.");
-                ctx.writeAndFlush(serverError(msgId), ctx.voidPromise());
-            }
-        } else {
-            log.debug("Taking token from cache.");
-            sendRedirectResponse(ctx, token, cacheEntry.value, msgId);
-        }
-    }
-
-    private void sendRedirectResponse(ChannelHandlerContext ctx, String token, String server, int msgId) {
-        MessageBase response;
-        if (server == null || server.equals(holder.props.host)) {
-            log.debug("HardwareLogic token is invalid. Token '{}', '{}'", token, ctx.channel().remoteAddress());
-            response = invalidToken(msgId);
-        } else {
-            log.debug("Redirecting token '{}' to {}", token, server);
-            response = makeASCIIStringMessage(CONNECT_REDIRECT, msgId, server + BODY_SEPARATOR + listenPort);
-        }
-        ctx.writeAndFlush(response, ctx.voidPromise());
     }
 
 }

@@ -320,24 +320,4 @@ public class DBManagerTest {
         assertEquals(0, dbUsers.size());
     }
 
-    @Test
-    public void getUserIpNotExists() {
-        String userIp = dbManager.userDBDao.getUserServerIp("test@gmail.com", AppNameUtil.BLYNK);
-        assertNull(userIp);
-    }
-
-    @Test
-    public void getUserIp() {
-        ArrayList<User> users = new ArrayList<>();
-        User user = new User("test@gmail.com", "pass", AppNameUtil.BLYNK, "local", "127.0.0.1", false, false);
-        user.lastModifiedTs = 0;
-        user.lastLoggedAt = 1;
-        user.lastLoggedIP = "127.0.0.1";
-        users.add(user);
-
-        dbManager.userDBDao.save(users);
-
-        String userIp = dbManager.userDBDao.getUserServerIp("test@gmail.com", AppNameUtil.BLYNK);
-        assertEquals("127.0.0.1", userIp);
-    }
 }

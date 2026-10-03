@@ -45,7 +45,6 @@ import java.util.List;
 import static cc.blynk.server.core.protocol.enums.Command.APP_SYNC;
 import static cc.blynk.server.core.protocol.enums.Command.BLYNK_INTERNAL;
 import static cc.blynk.server.core.protocol.enums.Command.BRIDGE;
-import static cc.blynk.server.core.protocol.enums.Command.CONNECT_REDIRECT;
 import static cc.blynk.server.core.protocol.enums.Command.CREATE_DEVICE;
 import static cc.blynk.server.core.protocol.enums.Command.CREATE_TAG;
 import static cc.blynk.server.core.protocol.enums.Command.DEVICE_OFFLINE;
@@ -191,10 +190,6 @@ public final class TestUtil {
 
     public static StringMessage createDevice(int msgId, Device device) {
         return createDevice(msgId, device.toString());
-    }
-
-    public static StringMessage connectRedirect(int msgId, String body) {
-        return new StringMessage(msgId, CONNECT_REDIRECT, b(body));
     }
 
     public static ResponseMessage serverError(int msgId) {

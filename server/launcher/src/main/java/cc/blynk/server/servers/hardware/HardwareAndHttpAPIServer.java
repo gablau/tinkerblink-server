@@ -52,7 +52,7 @@ public class HardwareAndHttpAPIServer extends BaseServer {
         super(holder.props.getProperty("listen.address"),
                 holder.props.getIntProperty("http.port"), holder.transportTypeHolder);
 
-        HardwareLoginHandler hardwareLoginHandler = new HardwareLoginHandler(holder, port);
+        HardwareLoginHandler hardwareLoginHandler = new HardwareLoginHandler(holder);
         HardwareChannelStateHandler hardwareChannelStateHandler = new HardwareChannelStateHandler(holder);
         AlreadyLoggedHandler alreadyLoggedHandler = new AlreadyLoggedHandler();
         int maxWebLength = holder.limits.webRequestMaxSize;

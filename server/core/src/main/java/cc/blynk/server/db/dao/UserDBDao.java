@@ -36,7 +36,6 @@ public class UserDBDao {
                     + "is_facebook_user = EXCLUDED.is_facebook_user, is_super_admin = EXCLUDED.is_super_admin, "
                     + "energy = EXCLUDED.energy, json = EXCLUDED.json, region = EXCLUDED.region";
     private static final String selectAllUsers = "SELECT * from users where region = ?";
-    private static final String selectIpForUser = "SELECT ip FROM users WHERE email = ? AND appName = ?";
     private static final String deleteUser = "DELETE FROM users WHERE email = ? AND appName = ?";
 
     private static final Logger log = LogManager.getLogger(UserDBDao.class);
@@ -58,28 +57,6 @@ public class UserDBDao {
             }
         }
         return dbVersion;
-    }
-
-    public String getUserServerIp(String email, String appName) {
-        String ip = null;
-
-        try (Connection connection = ds.getConnection();
-             PreparedStatement statement = connection.prepareStatement(selectIpForUser)) {
-
-            statement.setString(1, email);
-            statement.setString(2, appName);
-
-            try (ResultSet rs = statement.executeQuery()) {
-                while (rs.next()) {
-                    ip = rs.getString("ip");
-                }
-                connection.commit();
-            }
-        } catch (Exception e) {
-            log.error("Error getting user server ip. {}-{}. Reason : {}", email, appName, e.getMessage());
-        }
-
-        return ip;
     }
 
     public ConcurrentMap<UserKey, User> getAllUsers(String region) throws Exception {

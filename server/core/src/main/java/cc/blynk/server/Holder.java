@@ -105,7 +105,7 @@ public class Holder {
             this.userDao = new UserDao(fileManager.deserializeUsers(), serverProperties.region, serverProperties.host);
         }
 
-        this.tokenManager = new TokenManager(this.userDao.users, dbManager, serverProperties.host);
+        this.tokenManager = new TokenManager(this.userDao.users);
         this.stats = new GlobalStats();
         this.reportingDiskDao = new ReportingDiskDao(serverProperties.getReportingFolder(),
                 serverProperties.isRawDBEnabled() && reportingDBManager.isDBEnabled());
@@ -163,7 +163,7 @@ public class Holder {
         this.reportingDBManager = new ReportingDBManager(
                 dbFileName, blockingIOProcessor, serverProperties.isReportingDBEnabled());
 
-        this.tokenManager = new TokenManager(this.userDao.users, dbManager, serverProperties.host);
+        this.tokenManager = new TokenManager(this.userDao.users);
         this.stats = new GlobalStats();
         this.reportingDiskDao = new ReportingDiskDao(serverProperties.getReportingFolder(),
                 serverProperties.isRawDBEnabled() && reportingDBManager.isDBEnabled());

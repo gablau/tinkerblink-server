@@ -49,6 +49,7 @@ import static cc.blynk.integration.TestUtil.hardware;
 import static cc.blynk.integration.TestUtil.hardwareConnected;
 import static cc.blynk.integration.TestUtil.illegalCommand;
 import static cc.blynk.integration.TestUtil.illegalCommandBody;
+import static cc.blynk.integration.TestUtil.getServer;
 import static cc.blynk.integration.TestUtil.notAllowed;
 import static cc.blynk.integration.TestUtil.ok;
 import static cc.blynk.integration.TestUtil.parseProfile;
@@ -566,6 +567,18 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         assertEquals(18, profile.dashBoards[0].widgets.length);
         assertNull(profile.dashBoards[0].findWidgetByPin(0, (short) 17, PinType.DIGITAL));
         assertNotNull(profile.dashBoards[0].findWidgetByPin(0, (short) 18, PinType.DIGITAL));
+    }
+
+    //multi-server was removed: GET_SERVER (sent by the app only for the Blynk cloud) answers with this server
+    @Test
+    public void testGetServerAnswersWithThisServer() throws Exception {
+        TestAppClient appClient = new TestAppClient(properties);
+        appClient.start();
+        appClient.send("getServer " + getUserName() + "\0" + "Blynk");
+        appClient.verifyResult(getServer(1, holder.props.host));
+
+        appClient.send("getServer " + "unknown@user.com" + "\0" + "Blynk");
+        appClient.verifyResult(getServer(2, holder.props.host));
     }
 
     @Test

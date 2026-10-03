@@ -4,7 +4,6 @@ import cc.blynk.server.core.BlockingIOProcessor;
 import cc.blynk.server.core.dao.UserKey;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.db.dao.CloneProjectDBDao;
-import cc.blynk.server.db.dao.ForwardingTokenDBDao;
 import cc.blynk.server.db.dao.UserDBDao;
 import cc.blynk.utils.properties.BaseProperties;
 import cc.blynk.utils.properties.DBProperties;
@@ -34,7 +33,6 @@ public class DBManager implements Closeable {
 
     public UserDBDao userDBDao;
     CloneProjectDBDao cloneProjectDBDao;
-    public ForwardingTokenDBDao forwardingTokenDBDao;
 
     public DBManager(BlockingIOProcessor blockingIOProcessor, boolean isEnabled) {
         this(DB_PROPERTIES_FILENAME, blockingIOProcessor, isEnabled);
@@ -68,7 +66,6 @@ public class DBManager implements Closeable {
         this.ds = hikariDataSource;
         this.userDBDao = new UserDBDao(hikariDataSource);
         this.cloneProjectDBDao = new CloneProjectDBDao(hikariDataSource);
-        this.forwardingTokenDBDao = new ForwardingTokenDBDao(hikariDataSource);
 
         checkDBVersion();
 
@@ -141,33 +138,6 @@ public class DBManager implements Closeable {
              Statement statement = connection.createStatement()) {
             statement.execute(sql);
             connection.commit();
-        }
-    }
-
-    public String getUserServerIp(String email, String appName) {
-        if (isDBEnabled()) {
-            return userDBDao.getUserServerIp(email, appName);
-        }
-        return null;
-    }
-
-    public String getServerByToken(String token) {
-        if (isDBEnabled()) {
-            return forwardingTokenDBDao.selectHostByToken(token);
-        }
-        return null;
-    }
-
-    public void assignServerToToken(String token, String serverIp, String email, int dashId, int deviceId) {
-        if (isDBEnabled()) {
-            blockingIOProcessor.executeDB(() ->
-                    forwardingTokenDBDao.insertTokenHost(token, serverIp, email, dashId, deviceId));
-        }
-    }
-
-    public void removeToken(String... tokens) {
-        if (isDBEnabled() && tokens.length > 0) {
-            blockingIOProcessor.executeDB(() -> forwardingTokenDBDao.deleteToken(tokens));
         }
     }
 

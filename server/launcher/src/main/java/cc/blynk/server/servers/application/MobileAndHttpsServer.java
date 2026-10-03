@@ -87,7 +87,7 @@ public class MobileAndHttpsServer extends BaseServer {
         var appIdleTimeout = holder.limits.appIdleTimeout;
 
         var hardwareChannelStateHandler = new HardwareChannelStateHandler(holder);
-        var hardwareLoginHandler = new HardwareLoginHandler(holder, port);
+        var hardwareLoginHandler = new HardwareLoginHandler(holder);
 
         var rootPath = holder.props.getAdminRootPath();
 
