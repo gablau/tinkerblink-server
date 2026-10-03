@@ -58,6 +58,34 @@ public class ServerProperties extends BaseProperties {
         return getProperty("region", "local");
     }
 
+    public String getNtfyUrl() {
+        return getProperty("ntfy.url");
+    }
+
+    public String getNtfyToken() {
+        return getProperty("ntfy.token");
+    }
+
+    public String getNtfyUser() {
+        return getProperty("ntfy.user");
+    }
+
+    public String getNtfyPassword() {
+        return getProperty("ntfy.password");
+    }
+
+    public String getNtfyTopic() {
+        return getProperty("ntfy.topic", "blynk_" + Placeholders.DASH_ID);
+    }
+
+    public String getNtfyTitle() {
+        return getProperty("ntfy.title", Placeholders.DASH_NAME);
+    }
+
+    public String getOfflineNotificationBody() {
+        return getProperty("notification.offline.body", "Your " + Placeholders.DEVICE_NAME + " went offline.");
+    }
+
     public String getDataFolder() {
         return getProperty("data.folder");
     }

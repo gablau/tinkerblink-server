@@ -18,13 +18,11 @@ import cc.blynk.server.core.model.widgets.ui.tiles.DeviceTiles;
 import cc.blynk.server.core.model.widgets.ui.tiles.templates.PageTileTemplate;
 import cc.blynk.server.core.protocol.model.messages.ResponseMessage;
 import cc.blynk.server.core.protocol.model.messages.common.HardwareMessage;
-import cc.blynk.server.notifications.push.android.AndroidGCMMessage;
 import cc.blynk.server.notifications.push.enums.Priority;
 import cc.blynk.utils.FileUtils;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.nio.file.Files;
@@ -130,12 +128,8 @@ public class DeviceWorkflowTest extends SingleServerInstancePerTest {
 
         hardClient2.stop().await();
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Your My Device went offline.", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+        verify(holder.ntfyWrapper, timeout(500).times(1))
+                .send(eq(1), any(), eq(Priority.normal), eq("Your My Device went offline."));
     }
 
     @Test

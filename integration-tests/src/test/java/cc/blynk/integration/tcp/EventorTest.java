@@ -29,12 +29,10 @@ import cc.blynk.server.core.model.widgets.others.eventor.model.condition.number.
 import cc.blynk.server.core.model.widgets.others.eventor.model.condition.number.NotEqual;
 import cc.blynk.server.core.model.widgets.others.eventor.model.condition.string.StringEqual;
 import cc.blynk.server.core.model.widgets.others.eventor.model.condition.string.StringNotEqual;
-import cc.blynk.server.notifications.push.android.AndroidGCMMessage;
 import cc.blynk.server.notifications.push.enums.Priority;
 import cc.blynk.utils.NumberUtil;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import static cc.blynk.integration.TestUtil.b;
@@ -296,12 +294,7 @@ public class EventorTest extends SingleServerInstancePerTest {
         clientPair.hardwareClient.send("hardware vw 1 37");
         clientPair.appClient.verifyResult(hardware(1, "1-0 vw 1 37"));
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Yo!!!!!", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+        verify(holder.ntfyWrapper, timeout(500).times(1)).send(eq(1), any(), eq(Priority.normal), eq("Yo!!!!!"));
     }
 
     @Test
@@ -314,12 +307,8 @@ public class EventorTest extends SingleServerInstancePerTest {
         clientPair.hardwareClient.send("hardware vw 1 37");
         clientPair.appClient.verifyResult(hardware(1, "1-0 vw 1 37"));
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Temperatureis:37.", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+        verify(holder.ntfyWrapper, timeout(500).times(1))
+                .send(eq(1), any(), eq(Priority.normal), eq("Temperatureis:37."));
     }
 
     @Test
@@ -348,7 +337,6 @@ public class EventorTest extends SingleServerInstancePerTest {
         clientPair.hardwareClient.send("hardware vw 1 37");
         clientPair.appClient.verifyResult(hardware(1, "1-0 vw 1 37"));
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
         verify(holder.mailWrapper, timeout(500).times(1)).sendText(eq(getUserName()), eq("Subj"), eq("Yo!!!!!"));
     }
 
@@ -365,7 +353,6 @@ public class EventorTest extends SingleServerInstancePerTest {
         clientPair.hardwareClient.send("hardware vw 1 37");
         clientPair.appClient.verifyResult(hardware(1, "1-0 vw 1 37"));
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
         verify(holder.mailWrapper, timeout(500).times(1)).sendText(eq(getUserName()), eq("Subj"), eq("Yo37!!!!!"));
     }
 

@@ -1,14 +1,12 @@
 package cc.blynk.server.core.model.widgets.notifications;
 
+import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.serialization.View;
 import cc.blynk.server.core.model.widgets.NoPinWidget;
-import cc.blynk.server.notifications.push.GCMWrapper;
-import cc.blynk.server.notifications.push.android.AndroidGCMMessage;
+import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.server.notifications.push.enums.Priority;
-import cc.blynk.server.notifications.push.ios.IOSGCMMessage;
 import com.fasterxml.jackson.annotation.JsonView;
 
-import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -38,33 +36,13 @@ public class Notification extends NoPinWidget {
         return body == null || body.isEmpty() || body.length() > MAX_PUSH_BODY_SIZE;
     }
 
-    public boolean hasNoToken() {
-        return iOSTokens.size() == 0 && androidTokens.size() == 0;
-    }
-
     @Override
     public int getPrice() {
         return 400;
     }
 
-    public void push(GCMWrapper gcmWrapper, String body, int dashId) {
-        if (androidTokens.size() != 0) {
-            for (Map.Entry<String, String> entry : androidTokens.entrySet()) {
-                gcmWrapper.send(
-                        new AndroidGCMMessage(entry.getValue(), priority, body, dashId),
-                        androidTokens,
-                        entry.getKey()
-                );
-            }
-        }
-
-        if (iOSTokens.size() != 0) {
-            for (Map.Entry<String, String> entry : iOSTokens.entrySet()) {
-                gcmWrapper.send(new IOSGCMMessage(entry.getValue(), priority, body, dashId),
-                        iOSTokens,
-                        entry.getKey()
-                );
-            }
-        }
+    //app tokens are still stored, as the original app sends them at login, but pushes go to ntfy
+    public void push(NtfyWrapper ntfyWrapper, String body, DashBoard dash) {
+        ntfyWrapper.send(dash.id, dash.name, priority, body);
     }
 }

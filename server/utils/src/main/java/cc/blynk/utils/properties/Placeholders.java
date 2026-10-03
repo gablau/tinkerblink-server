@@ -12,6 +12,8 @@ public final class Placeholders {
     public static final String DEVICE_OWNER_EMAIL = "{DEVICE_OWNER_EMAIL}";
     public static final String PRODUCT_NAME = "{PRODUCT_NAME}";
     public static final String DEVICE_NAME = "{DEVICE_NAME}";
+    public static final String DASH_ID = "{DASH_ID}";
+    public static final String DASH_NAME = "{DASH_NAME}";
     public static final String RESET_URL = "{RESET_URL}";
     public static final String DOWNLOAD_URL = "{DOWNLOAD_URL}";
     public static final String DYNAMIC_SECTION = "{DYNAMIC_SECTION}";

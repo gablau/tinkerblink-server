@@ -11,7 +11,6 @@ import cc.blynk.core.http.annotation.QueryParam;
 import cc.blynk.server.Holder;
 import cc.blynk.server.TextHolder;
 import cc.blynk.utils.http.MediaType;
-import cc.blynk.utils.properties.GCMProperties;
 import cc.blynk.utils.properties.MailProperties;
 import cc.blynk.utils.properties.ServerProperties;
 import cc.blynk.utils.properties.TwitterProperties;
@@ -30,7 +29,6 @@ import static cc.blynk.core.http.Response.ok;
 import static cc.blynk.core.http.utils.AdminHttpUtil.sort;
 import static cc.blynk.utils.FileLoaderUtil.TOKEN_MAIL_BODY;
 import static cc.blynk.utils.properties.DBProperties.DB_PROPERTIES_FILENAME;
-import static cc.blynk.utils.properties.GCMProperties.GCM_PROPERTIES_FILENAME;
 import static cc.blynk.utils.properties.MailProperties.MAIL_PROPERTIES_FILENAME;
 import static cc.blynk.utils.properties.ServerProperties.SERVER_PROPERTIES_FILENAME;
 import static cc.blynk.utils.properties.TwitterProperties.TWITTER_PROPERTIES_FILENAME;
@@ -64,7 +62,6 @@ public class ConfigsLogic extends CookiesBaseHttpHandler {
         List<Config> configs = new ArrayList<>();
         configs.add(new Config(SERVER_PROPERTIES_FILENAME));
         configs.add(new Config(MAIL_PROPERTIES_FILENAME));
-        configs.add(new Config(GCM_PROPERTIES_FILENAME));
         configs.add(new Config(DB_PROPERTIES_FILENAME));
         configs.add(new Config(TWITTER_PROPERTIES_FILENAME));
         configs.add(new Config(TOKEN_MAIL_BODY));
@@ -84,8 +81,6 @@ public class ConfigsLogic extends CookiesBaseHttpHandler {
                 return ok(new Config(name, serverProperties).toString());
             case MAIL_PROPERTIES_FILENAME :
                 return ok(new Config(name, new MailProperties(Collections.emptyMap())).toString());
-            case GCM_PROPERTIES_FILENAME :
-                return ok(new Config(name, new GCMProperties(Collections.emptyMap())).toString());
             case TWITTER_PROPERTIES_FILENAME :
                 return ok(new Config(name, new TwitterProperties(Collections.emptyMap())).toString());
             default :

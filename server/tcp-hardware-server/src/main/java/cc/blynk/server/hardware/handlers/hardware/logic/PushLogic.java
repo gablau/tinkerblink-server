@@ -5,7 +5,7 @@ import cc.blynk.server.core.model.widgets.notifications.Notification;
 import cc.blynk.server.core.processors.NotificationBase;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
 import cc.blynk.server.core.session.HardwareStateHolder;
-import cc.blynk.server.notifications.push.GCMWrapper;
+import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.utils.properties.Placeholders;
 import io.netty.channel.ChannelHandlerContext;
 import org.apache.logging.log4j.LogManager;
@@ -29,11 +29,11 @@ public class PushLogic extends NotificationBase {
 
     private static final Logger log = LogManager.getLogger(PushLogic.class);
 
-    private final GCMWrapper gcmWrapper;
+    private final NtfyWrapper ntfyWrapper;
 
-    public PushLogic(GCMWrapper gcmWrapper, long notificationQuotaLimit) {
+    public PushLogic(NtfyWrapper ntfyWrapper, long notificationQuotaLimit) {
         super(notificationQuotaLimit);
-        this.gcmWrapper = gcmWrapper;
+        this.ntfyWrapper = ntfyWrapper;
     }
 
     public void messageReceived(ChannelHandlerContext ctx, HardwareStateHolder state, StringMessage message) {
@@ -59,12 +59,6 @@ public class PushLogic extends NotificationBase {
             return;
         }
 
-        if (widget.hasNoToken()) {
-            log.debug("User has no access token provided for push widget.");
-            ctx.writeAndFlush(notificationNotAuthorized(message.id), ctx.voidPromise());
-            return;
-        }
-
         long now = System.currentTimeMillis();
         checkIfNotificationQuotaLimitIsNotReached(now);
 
@@ -78,7 +72,7 @@ public class PushLogic extends NotificationBase {
         }
 
         log.trace("Sending push for user {}, with message : '{}'.", state.user.email, message.body);
-        widget.push(gcmWrapper, updatedBody, state.dash.id);
+        widget.push(ntfyWrapper, updatedBody, state.dash);
         ctx.writeAndFlush(ok(message.id), ctx.voidPromise());
     }
 

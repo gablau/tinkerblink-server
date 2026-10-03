@@ -59,7 +59,7 @@ public class HardwareHandler extends BaseSimpleChannelInboundHandler<StringMessa
 
         this.hardware = new HardwareLogic(holder, stateHolder.user.email);
         this.email = new MailLogic(holder);
-        this.push = new PushLogic(holder.gcmWrapper, holder.limits.notificationPeriodLimitSec);
+        this.push = new PushLogic(holder.ntfyWrapper, holder.limits.notificationPeriodLimitSec);
     }
 
     @Override

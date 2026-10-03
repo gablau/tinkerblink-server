@@ -21,7 +21,7 @@ import cc.blynk.server.core.model.widgets.others.eventor.model.action.notificati
 import cc.blynk.server.core.model.widgets.others.eventor.model.action.notification.TwitAction;
 import cc.blynk.server.core.stats.GlobalStats;
 import cc.blynk.server.notifications.mail.MailWrapper;
-import cc.blynk.server.notifications.push.GCMWrapper;
+import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.server.notifications.twitter.TwitterWrapper;
 import cc.blynk.utils.NumberUtil;
 import cc.blynk.utils.validators.BlynkEmailValidator;
@@ -47,22 +47,22 @@ public class EventorProcessor {
 
     private static final Logger log = LogManager.getLogger(EventorProcessor.class);
 
-    private final GCMWrapper gcmWrapper;
+    private final NtfyWrapper ntfyWrapper;
     private final TwitterWrapper twitterWrapper;
     private final MailWrapper mailWrapper;
     private final BlockingIOProcessor blockingIOProcessor;
     private final GlobalStats globalStats;
 
-    public EventorProcessor(GCMWrapper gcmWrapper, MailWrapper mailWrapper, TwitterWrapper twitterWrapper,
+    public EventorProcessor(NtfyWrapper ntfyWrapper, MailWrapper mailWrapper, TwitterWrapper twitterWrapper,
                             BlockingIOProcessor blockingIOProcessor, GlobalStats stats) {
-        this.gcmWrapper = gcmWrapper;
+        this.ntfyWrapper = ntfyWrapper;
         this.mailWrapper = mailWrapper;
         this.twitterWrapper = twitterWrapper;
         this.blockingIOProcessor = blockingIOProcessor;
         this.globalStats = stats;
     }
 
-    public static void push(GCMWrapper gcmWrapper, DashBoard dash, String body) {
+    public static void push(NtfyWrapper ntfyWrapper, DashBoard dash, String body) {
         if (Notification.isWrongBody(body)) {
             log.debug("Wrong push body.");
             return;
@@ -70,18 +70,18 @@ public class EventorProcessor {
 
         Notification widget = dash.getNotificationWidget();
 
-        if (widget == null || widget.hasNoToken()) {
-            log.debug("User has no access token provided for eventor push.");
+        if (widget == null) {
+            log.debug("User has no notification widget for eventor push.");
             return;
         }
 
-        widget.push(gcmWrapper, body, dash.id);
+        widget.push(ntfyWrapper, body, dash);
     }
 
     private void execute(User user, DashBoard dash, String triggerValue, NotificationAction notificationAction) {
         String body = PIN_PATTERN.matcher(notificationAction.message).replaceAll(triggerValue);
         if (notificationAction instanceof NotifyAction) {
-            push(gcmWrapper, dash, body);
+            push(ntfyWrapper, dash, body);
         } else if (notificationAction instanceof TwitAction) {
             twit(dash, body);
         } else if (notificationAction instanceof MailAction) {

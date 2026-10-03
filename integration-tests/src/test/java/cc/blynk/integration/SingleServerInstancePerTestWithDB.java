@@ -55,7 +55,7 @@ public abstract class SingleServerInstancePerTestWithDB extends CounterBase {
         this.clientPair = initClientPair();
         reset(holder.mailWrapper);
         reset(holder.twitterWrapper);
-        reset(holder.gcmWrapper);
+        reset(holder.ntfyWrapper);
         reset(holder.smsWrapper);
     }
 

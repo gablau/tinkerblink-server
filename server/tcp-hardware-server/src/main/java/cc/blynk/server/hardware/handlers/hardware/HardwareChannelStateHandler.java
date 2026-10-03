@@ -7,7 +7,7 @@ import cc.blynk.server.core.model.auth.Session;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.device.Status;
 import cc.blynk.server.core.model.widgets.notifications.Notification;
-import cc.blynk.server.notifications.push.GCMWrapper;
+import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.utils.properties.Placeholders;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -33,12 +33,12 @@ public class HardwareChannelStateHandler extends ChannelInboundHandlerAdapter {
     private static final Logger log = LogManager.getLogger(HardwareChannelStateHandler.class);
 
     private final SessionDao sessionDao;
-    private final GCMWrapper gcmWrapper;
+    private final NtfyWrapper ntfyWrapper;
     private final String pushNotificationBody;
 
     public HardwareChannelStateHandler(Holder holder) {
         this.sessionDao = holder.sessionDao;
-        this.gcmWrapper = holder.gcmWrapper;
+        this.ntfyWrapper = holder.ntfyWrapper;
         this.pushNotificationBody = holder.textHolder.pushNotificationBody;
     }
 
@@ -100,10 +100,7 @@ public class HardwareChannelStateHandler extends ChannelInboundHandlerAdapter {
             if (!dash.isNotificationsOff && device != null) {
                 session.sendOfflineMessageToApps(dash.id, device.id);
             }
-            notification.push(gcmWrapper,
-                    message,
-                    dash.id
-            );
+            notification.push(ntfyWrapper, message, dash);
         } else {
             //delayed notification
             //https://github.com/blynkkk/blynk-server/issues/493
@@ -136,10 +133,7 @@ public class HardwareChannelStateHandler extends ChannelInboundHandlerAdapter {
                 }
                 long now = System.currentTimeMillis();
                 if (now - device.disconnectTime >= notification.notifyWhenOfflineIgnorePeriod) {
-                    notification.push(gcmWrapper,
-                                      message,
-                                      dash.id
-                    );
+                    notification.push(ntfyWrapper, message, dash);
                 }
             }
         }

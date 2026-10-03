@@ -1,6 +1,6 @@
 package cc.blynk.server;
 
-import cc.blynk.utils.properties.GCMProperties;
+import cc.blynk.utils.properties.ServerProperties;
 
 import static cc.blynk.utils.FileLoaderUtil.readAppResetEmailConfirmationTemplateAsString;
 import static cc.blynk.utils.FileLoaderUtil.readAppResetEmailTemplateAsString;
@@ -28,12 +28,12 @@ public class TextHolder {
     public final String appResetEmailConfirmationTemplate;
     public final String registerEmailTemplate;
 
-    TextHolder(GCMProperties gcmProperties) {
+    TextHolder(ServerProperties serverProperties) {
         this.tokenBody = readTokenMailBody();
         this.dynamicMailBody = readDynamicMailBody();
         this.staticMailBody = readStaticMailBody();
         this.templateIdMailBody = readTemplateIdMailBody();
-        this.pushNotificationBody = gcmProperties.getNotificationBody();
+        this.pushNotificationBody = serverProperties.getOfflineNotificationBody();
         this.resetPassLandingTemplate = readResetPassLandingTemplateAsString();
         this.appResetEmailTemplate = readAppResetEmailTemplateAsString();
         this.appResetEmailConfirmationTemplate = readAppResetEmailConfirmationTemplateAsString();

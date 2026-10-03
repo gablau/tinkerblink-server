@@ -22,7 +22,7 @@ import cc.blynk.server.core.model.widgets.ui.tiles.DeviceTiles;
 import cc.blynk.server.core.model.widgets.ui.tiles.Tile;
 import cc.blynk.server.core.model.widgets.ui.tiles.TileTemplate;
 import cc.blynk.server.core.processors.EventorProcessor;
-import cc.blynk.server.notifications.push.GCMWrapper;
+import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.utils.DateTimeUtils;
 import cc.blynk.utils.IntArray;
 import org.apache.logging.log4j.LogManager;
@@ -61,15 +61,15 @@ public class TimerWorker implements Runnable {
 
     private final UserDao userDao;
     private final SessionDao sessionDao;
-    private final GCMWrapper gcmWrapper;
+    private final NtfyWrapper ntfyWrapper;
     private final AtomicReferenceArray<ConcurrentHashMap<TimerKey, BaseAction[]>> timerExecutors;
     private final static int size = 86400;
 
     @SuppressWarnings("unchecked")
-    public TimerWorker(UserDao userDao, SessionDao sessionDao, GCMWrapper gcmWrapper) {
+    public TimerWorker(UserDao userDao, SessionDao sessionDao, NtfyWrapper ntfyWrapper) {
         this.userDao = userDao;
         this.sessionDao = sessionDao;
-        this.gcmWrapper = gcmWrapper;
+        this.ntfyWrapper = ntfyWrapper;
         //array cell for every second in a day,
         //yes, it costs a bit of memory, but still cheap :)
         this.timerExecutors = new AtomicReferenceArray<>(size);
@@ -299,7 +299,7 @@ public class TimerWorker implements Runnable {
                 triggerTimer(sessionDao, key.userKey, setPinAction.makeHardwareBody(), key.dashId, deviceIds);
             } else if (action instanceof NotifyAction) {
                 NotifyAction notifyAction = (NotifyAction) action;
-                EventorProcessor.push(gcmWrapper, dash, notifyAction.message);
+                EventorProcessor.push(ntfyWrapper, dash, notifyAction.message);
             }
         }
     }

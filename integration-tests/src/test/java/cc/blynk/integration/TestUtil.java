@@ -22,7 +22,7 @@ import cc.blynk.server.core.protocol.model.messages.StringMessage;
 import cc.blynk.server.core.protocol.model.messages.appllication.GetServerMessage;
 import cc.blynk.server.core.protocol.model.messages.common.HardwareMessage;
 import cc.blynk.server.notifications.mail.MailWrapper;
-import cc.blynk.server.notifications.push.GCMWrapper;
+import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.server.notifications.sms.SMSWrapper;
 import cc.blynk.server.notifications.twitter.TwitterWrapper;
 import cc.blynk.utils.AppNameUtil;
@@ -347,7 +347,7 @@ public final class TestUtil {
         return new Holder(serverProperties,
                 mock(TwitterWrapper.class),
                 mock(MailWrapper.class),
-                mock(GCMWrapper.class),
+                mock(NtfyWrapper.class),
                 mock(SMSWrapper.class),
                 mock(BlockingIOProcessor.class),
                 dbFileName);
@@ -358,7 +358,7 @@ public final class TestUtil {
         return new Holder(serverProperties,
                 mock(TwitterWrapper.class),
                 mock(MailWrapper.class),
-                mock(GCMWrapper.class),
+                mock(NtfyWrapper.class),
                 mock(SMSWrapper.class),
                 new BlockingIOProcessor(
                         serverProperties.getIntProperty("blocking.processor.thread.pool.limit", 1),

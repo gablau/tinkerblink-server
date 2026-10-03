@@ -9,7 +9,6 @@ import cc.blynk.server.core.model.device.BoardType;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.widgets.Widget;
 import cc.blynk.server.core.model.widgets.notifications.Notification;
-import cc.blynk.server.notifications.push.android.AndroidGCMMessage;
 import cc.blynk.server.notifications.push.enums.Priority;
 import cc.blynk.utils.AppNameUtil;
 import io.netty.channel.ChannelFuture;
@@ -17,7 +16,6 @@ import org.junit.BeforeClass;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Map;
@@ -35,6 +33,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
@@ -221,12 +220,8 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
         ChannelFuture channelFuture = clientPair.hardwareClient.stop();
         channelFuture.await();
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Your My Device went offline.", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+        verify(holder.ntfyWrapper, timeout(500).times(1))
+                .send(eq(1), any(), eq(Priority.normal), eq("Your My Device went offline."));
     }
 
     @Test
@@ -244,12 +239,8 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
         ChannelFuture channelFuture = clientPair.hardwareClient.stop();
         channelFuture.await();
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Your My Device went offline.", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+        verify(holder.ntfyWrapper, timeout(500).times(1))
+                .send(eq(1), any(), eq(Priority.normal), eq("Your My Device went offline."));
 
         clientPair.appClient.never(deviceOffline(0, "1-0"));
     }
@@ -269,7 +260,7 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
         ChannelFuture channelFuture = clientPair.hardwareClient.stop();
         channelFuture.await();
 
-        verify(holder.gcmWrapper, after(500).never()).send(any(), any(), any());
+        verify(holder.ntfyWrapper, after(500).never()).send(anyInt(), any(), any(), any());
         clientPair.appClient.never(deviceOffline(0, "1-0"));
     }
 
@@ -288,32 +279,13 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
         ChannelFuture channelFuture = clientPair.hardwareClient.stop();
         channelFuture.await();
 
-        verify(holder.gcmWrapper, after(500).never()).send(any(), any(), any());
+        verify(holder.ntfyWrapper, after(500).never()).send(anyInt(), any(), any(), any());
         clientPair.appClient.verifyResult(deviceOffline(0, "1-0"));
     }
 
+    //with ntfy the subscription lives in the ntfy app: logging out of Blynk does not stop pushes
     @Test
-    public void testHardwareDeviceWentOfflineAndPushNotWorksForLogoutUser() throws Exception {
-        Profile profile = parseProfile(readTestUserProfile());
-        Notification notification = profile.getDashById(1).getNotificationWidget();
-        notification.notifyWhenOffline = true;
-
-        clientPair.appClient.updateDash(profile.getDashById(1));
-        clientPair.appClient.send("logout");
-        clientPair.appClient.verifyResult(ok(1));
-        clientPair.appClient.verifyResult(ok(2));
-
-        ChannelFuture channelFuture = clientPair.hardwareClient.stop();
-        channelFuture.await();
-
-        verify(holder.gcmWrapper, after(500).never()).send(any(), any(), any());
-
-        clientPair.appClient.send("logout");
-        verify(clientPair.appClient.responseMock, after(500).never()).channelRead(any(), eq(ok(3)));
-    }
-
-    @Test
-    public void testHardwareDeviceWentOfflineAndPushNotWorksForLogoutUserWithUID() throws Exception {
+    public void testPushIsSentAlsoAfterAppLogout() throws Exception {
         Profile profile = parseProfile(readTestUserProfile());
         Notification notification = profile.getDashById(1).getNotificationWidget();
         notification.notifyWhenOffline = true;
@@ -326,133 +298,15 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
         ChannelFuture channelFuture = clientPair.hardwareClient.stop();
         channelFuture.await();
 
-        verify(holder.gcmWrapper, after(500).never()).send(any(), any(), any());
+        verify(holder.ntfyWrapper, timeout(500).times(1))
+                .send(eq(1), any(), eq(Priority.normal), eq("Your My Device went offline."));
 
         clientPair.appClient.send("logout");
         verify(clientPair.appClient.responseMock, after(500).never()).channelRead(any(), eq(ok(3)));
     }
 
     @Test
-    public void testHardwareDeviceWentOfflineAndPushNotWorksForLogoutUserWithWrongUID() throws Exception {
-        Profile profile = parseProfile(readTestUserProfile());
-        Notification notification = profile.getDashById(1).getNotificationWidget();
-        notification.notifyWhenOffline = true;
-
-        clientPair.appClient.updateDash(profile.getDashById(1));
-        clientPair.appClient.send("logout uidxxx");
-        clientPair.appClient.verifyResult(ok(1));
-        clientPair.appClient.verifyResult(ok(2));
-
-        ChannelFuture channelFuture = clientPair.hardwareClient.stop();
-        channelFuture.await();
-
-        verify(holder.gcmWrapper, timeout(500)).send(any(), any(), eq("uid"));
-    }
-
-    @Test
-    public void testHardwareDeviceWentOfflineAndPushNotWorksForLogoutUser2() throws Exception {
-        Profile profile = parseProfile(readTestUserProfile());
-        Notification notification = profile.getDashById(1).getNotificationWidget();
-        notification.notifyWhenOffline = true;
-
-        clientPair.appClient.updateDash(profile.getDashById(1));
-        clientPair.appClient.verifyResult(ok(1));
-
-        clientPair.appClient.getDevice(1, 0);
-        Device device = clientPair.appClient.parseDevice(2);
-
-        clientPair.appClient.send("logout");
-        clientPair.appClient.verifyResult(ok(3));
-
-        clientPair.hardwareClient.stop().await();
-
-        verify(holder.gcmWrapper, after(500).never()).send(any(), any(), any());
-
-        TestAppClient appClient = new TestAppClient(properties);
-        appClient.start();
-        appClient.login(getUserName(), "1", "Android", "1.10.4");
-        appClient.verifyResult(ok(1));
-
-        TestHardClient hardClient = new TestHardClient("localhost", tcpHardPort);
-        hardClient.start();
-
-        hardClient.login(device.token);
-        hardClient.verifyResult(ok(1));
-
-        appClient.send("addPushToken 1\0uid\0token");
-        appClient.verifyResult(ok(2));
-
-        hardClient.stop().await();
-
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), eq("uid"));
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Your My Device went offline.", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
-    }
-
-    @Test
-    public void testLoginWith2AppsAndLogoutFrom1() throws Exception {
-        Profile profile = parseProfile(readTestUserProfile());
-        Notification notification = profile.getDashById(1).getNotificationWidget();
-        notification.notifyWhenOffline = true;
-
-        clientPair.appClient.updateDash(profile.getDashById(1));
-        clientPair.appClient.verifyResult(ok(1));
-
-        TestAppClient appClient = new TestAppClient(properties);
-        appClient.start();
-        appClient.login(getUserName(), "1", "Android", "1.10.4");
-        appClient.verifyResult(ok(1));
-
-        appClient.send("addPushToken 1\0uid2\0token2");
-        appClient.verifyResult(ok(2));
-
-        clientPair.appClient.send("logout uid");
-        clientPair.appClient.verifyResult(ok(2));
-
-        clientPair.hardwareClient.stop().await();
-
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), eq("uid2"));
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token2", Priority.normal, "Your My Device went offline.", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
-    }
-
-    @Test
-    public void testLoginWith2AppsAndLogoutFrom2() throws Exception {
-        Profile profile = parseProfile(readTestUserProfile());
-        Notification notification = profile.getDashById(1).getNotificationWidget();
-        notification.notifyWhenOffline = true;
-
-        clientPair.appClient.updateDash(profile.getDashById(1));
-        clientPair.appClient.verifyResult(ok(1));
-
-        clientPair.appClient.getDevice(1, 0);
-        Device device = clientPair.appClient.parseDevice(2);
-
-        TestAppClient appClient = new TestAppClient(properties);
-        appClient.start();
-        appClient.login(getUserName(), "1", "Android", "1.10.4");
-        appClient.verifyResult(ok(1));
-
-        appClient.send("addPushToken 1\0uid2\0token2");
-        appClient.verifyResult(ok(2));
-
-        clientPair.appClient.send("logout");
-        clientPair.appClient.verifyResult(ok(3));
-
-        clientPair.hardwareClient.stop().await();
-
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, after(500).never()).send(objectArgumentCaptor.capture(), any(), eq("uid2"));
-    }
-
-    @Test
-    public void testLoginWithSharedAppAndLogoutFrom() throws Exception {
+    public void testPushIsSentAlsoAfterSharedAppLogout() throws Exception {
         Profile profile = parseProfile(readTestUserProfile());
         Notification notification = profile.getDashById(1).getNotificationWidget();
         notification.notifyWhenOffline = true;
@@ -477,8 +331,8 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
 
         clientPair.hardwareClient.stop().await();
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, after(500).never()).send(objectArgumentCaptor.capture(), any(), eq("uid2"));
+        verify(holder.ntfyWrapper, timeout(500).times(1))
+                .send(eq(1), any(), eq(Priority.normal), eq("Your My Device went offline."));
     }
 
     @Test
@@ -495,14 +349,10 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
 
         clientPair.hardwareClient.stop();
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-
-        verify(holder.gcmWrapper, timeout(2000).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
+        verify(holder.ntfyWrapper, timeout(2000).times(1))
+                .send(eq(1), any(), eq(Priority.normal), eq("Your My Device went offline."));
         assertTrue(System.currentTimeMillis() - now > notification.notifyWhenOfflineIgnorePeriod );
 
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Your My Device went offline.", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
         clientPair.appClient.verifyResult(deviceOffline(0, "1-0"));
     }
 
@@ -527,8 +377,7 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
         newHardClient.login(device.token);
         newHardClient.verifyResult(ok(1));
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, after(1500).never()).send(objectArgumentCaptor.capture(), any(), any());
+        verify(holder.ntfyWrapper, after(1500).never()).send(anyInt(), any(), any(), any());
     }
 
     @Test
@@ -547,13 +396,7 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
 
         clientPair.hardwareClient.send("push 123");
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token1", Priority.high, "123", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+        verify(holder.ntfyWrapper, timeout(500).times(1)).send(eq(1), any(), eq(Priority.high), eq("123"));
     }
 
     @Test
@@ -561,36 +404,40 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
         ChannelFuture channelFuture = clientPair.hardwareClient.stop();
         channelFuture.await();
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(750).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Your My Device went offline.", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+        verify(holder.ntfyWrapper, timeout(750).times(1))
+                .send(eq(1), any(), eq(Priority.normal), eq("Your My Device went offline."));
     }
 
     @Test
     public void testPushHandler() throws Exception {
         clientPair.hardwareClient.send("push Yo!");
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Yo!", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+        verify(holder.ntfyWrapper, timeout(500).times(1)).send(eq(1), any(), eq(Priority.normal), eq("Yo!"));
     }
 
     @Test
     public void testPushHandlerWithPlaceHolder() throws Exception {
         clientPair.hardwareClient.send("push Yo {DEVICE_NAME}!");
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(500).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
+        verify(holder.ntfyWrapper, timeout(500).times(1))
+                .send(eq(1), any(), eq(Priority.normal), eq("Yo My Device!"));
+    }
 
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Yo My Device!", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+    //pushes no longer depend on app tokens: a Notification widget is enough
+    @Test
+    public void testPushHandlerWithoutAppTokens() throws Exception {
+        Profile profile = parseProfile(readTestUserProfile());
+        Notification notification = profile.getDashById(1).getNotificationWidget();
+        notification.androidTokens.clear();
+        notification.iOSTokens.clear();
+
+        clientPair.appClient.updateDash(profile.getDashById(1));
+        clientPair.appClient.verifyResult(ok(1));
+
+        clientPair.hardwareClient.send("push Yo!");
+        clientPair.hardwareClient.verifyResult(ok(1));
+
+        verify(holder.ntfyWrapper, timeout(500).times(1)).send(eq(1), any(), eq(Priority.normal), eq("Yo!"));
     }
 
     @Test

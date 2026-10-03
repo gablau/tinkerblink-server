@@ -21,7 +21,6 @@ import cc.blynk.server.core.model.widgets.others.eventor.model.action.notificati
 import cc.blynk.server.core.model.widgets.ui.tiles.DeviceTiles;
 import cc.blynk.server.core.model.widgets.ui.tiles.TileTemplate;
 import cc.blynk.server.core.model.widgets.ui.tiles.templates.ButtonTileTemplate;
-import cc.blynk.server.notifications.push.android.AndroidGCMMessage;
 import cc.blynk.server.notifications.push.enums.Priority;
 import cc.blynk.utils.DateTimeUtils;
 import org.junit.After;
@@ -29,7 +28,6 @@ import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDateTime;
@@ -214,12 +212,7 @@ public class TimerTest extends SingleServerInstancePerTest {
         clientPair.appClient.createWidget(1, eventor);
         clientPair.appClient.verifyResult(ok(1));
 
-        ArgumentCaptor<AndroidGCMMessage> objectArgumentCaptor = ArgumentCaptor.forClass(AndroidGCMMessage.class);
-        verify(holder.gcmWrapper, timeout(2000).times(1)).send(objectArgumentCaptor.capture(), any(), any());
-        AndroidGCMMessage message = objectArgumentCaptor.getValue();
-
-        String expectedJson = new AndroidGCMMessage("token", Priority.normal, "Hello", 1).toJson();
-        assertEquals(expectedJson, message.toJson());
+        verify(holder.ntfyWrapper, timeout(2000).times(1)).send(eq(1), any(), eq(Priority.normal), eq("Hello"));
 
         verify(clientPair.appClient.responseMock, timeout(2000)).channelRead(any(), eq(hardware(TIMER_MSG_ID, "1-0 vw 1 1")));
         verify(clientPair.hardwareClient.responseMock, timeout(2000)).channelRead(any(), eq(hardware(TIMER_MSG_ID, "vw 1 1")));

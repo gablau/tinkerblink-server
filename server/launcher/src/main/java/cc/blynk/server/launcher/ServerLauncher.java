@@ -10,7 +10,6 @@ import cc.blynk.utils.JarUtil;
 import cc.blynk.utils.LoggerUtil;
 import cc.blynk.utils.SHA256Util;
 import cc.blynk.utils.StringUtils;
-import cc.blynk.utils.properties.GCMProperties;
 import cc.blynk.utils.properties.MailProperties;
 import cc.blynk.utils.properties.ServerProperties;
 import cc.blynk.utils.properties.SmsProperties;
@@ -63,14 +62,13 @@ public final class ServerLauncher {
 
         MailProperties mailProperties = new MailProperties(cmdProperties);
         SmsProperties smsProperties = new SmsProperties(cmdProperties);
-        GCMProperties gcmProperties = new GCMProperties(cmdProperties);
         TwitterProperties twitterProperties = new TwitterProperties(cmdProperties);
 
         Security.addProvider(new BouncyCastleProvider());
 
         boolean restore = Boolean.parseBoolean(cmdProperties.get(ArgumentsParser.RESTORE_OPTION));
         start(serverProperties, mailProperties, smsProperties,
-                gcmProperties, twitterProperties, restore);
+                twitterProperties, restore);
     }
 
     private static void setGlobalProperties(ServerProperties serverProperties) {
@@ -90,11 +88,11 @@ public final class ServerLauncher {
     }
 
     private static void start(ServerProperties serverProperties, MailProperties mailProperties,
-                              SmsProperties smsProperties, GCMProperties gcmProperties,
+                              SmsProperties smsProperties,
                               TwitterProperties twitterProperties,
                               boolean restore) {
         Holder holder = new Holder(serverProperties,
-                mailProperties, smsProperties, gcmProperties, twitterProperties,
+                mailProperties, smsProperties, twitterProperties,
                 restore);
 
         BaseServer[] servers = new BaseServer[] {

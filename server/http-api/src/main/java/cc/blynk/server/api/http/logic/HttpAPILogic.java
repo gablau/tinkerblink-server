@@ -41,7 +41,7 @@ import cc.blynk.server.core.processors.EventorProcessor;
 import cc.blynk.server.core.protocol.exceptions.IllegalCommandBodyException;
 import cc.blynk.server.db.DBManager;
 import cc.blynk.server.notifications.mail.MailWrapper;
-import cc.blynk.server.notifications.push.GCMWrapper;
+import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.utils.NumberUtil;
 import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.TokenGeneratorUtil;
@@ -80,7 +80,7 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
     private static final Logger log = LogManager.getLogger(HttpAPILogic.class);
     private final BlockingIOProcessor blockingIOProcessor;
     private final MailWrapper mailWrapper;
-    private final GCMWrapper gcmWrapper;
+    private final NtfyWrapper ntfyWrapper;
     private final ReportingDiskDao reportingDao;
     private final EventorProcessor eventorProcessor;
     private final DBManager dbManager;
@@ -92,7 +92,7 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
         super(holder.tokenManager, holder.sessionDao, holder.stats, "");
         this.blockingIOProcessor = holder.blockingIOProcessor;
         this.mailWrapper = holder.mailWrapper;
-        this.gcmWrapper = holder.gcmWrapper;
+        this.ntfyWrapper = holder.ntfyWrapper;
         this.reportingDao = holder.reportingDiskDao;
         this.eventorProcessor = holder.eventorProcessor;
         this.dbManager = holder.dbManager;
@@ -565,17 +565,13 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
 
         Notification notification = dash.getNotificationWidget();
 
-        if (notification == null || notification.hasNoToken()) {
-            log.debug("No notification tokens.");
-            if (notification == null) {
-                return badRequest("No notification widget.");
-            } else {
-                return badRequest("Notification widget not initialized.");
-            }
+        if (notification == null) {
+            log.debug("No notification widget.");
+            return badRequest("No notification widget.");
         }
 
         log.trace("Sending push for user {}, with message : '{}'.", user.email, message.body);
-        notification.push(gcmWrapper, message.body, dash.id);
+        notification.push(ntfyWrapper, message.body, dash);
 
         return ok();
     }

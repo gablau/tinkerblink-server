@@ -16,14 +16,13 @@ import cc.blynk.server.db.DBManager;
 import cc.blynk.server.db.ReportingDBManager;
 import cc.blynk.server.internal.token.TokensPool;
 import cc.blynk.server.notifications.mail.MailWrapper;
-import cc.blynk.server.notifications.push.GCMWrapper;
+import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.server.notifications.sms.SMSWrapper;
 import cc.blynk.server.notifications.twitter.TwitterWrapper;
 import cc.blynk.server.transport.TransportTypeHolder;
 import cc.blynk.server.workers.ReadingWidgetsWorker;
 import cc.blynk.server.workers.timer.TimerWorker;
 import cc.blynk.utils.FileUtils;
-import cc.blynk.utils.properties.GCMProperties;
 import cc.blynk.utils.properties.MailProperties;
 import cc.blynk.utils.properties.ServerProperties;
 import cc.blynk.utils.properties.SmsProperties;
@@ -33,7 +32,6 @@ import io.netty.util.internal.SystemPropertyUtil;
 import org.asynchttpclient.DefaultAsyncHttpClient;
 import org.asynchttpclient.DefaultAsyncHttpClientConfig;
 
-import java.util.Collections;
 import java.util.concurrent.ConcurrentMap;
 
 /**
@@ -66,7 +64,7 @@ public class Holder {
     public final TransportTypeHolder transportTypeHolder;
     public final TwitterWrapper twitterWrapper;
     public final MailWrapper mailWrapper;
-    public final GCMWrapper gcmWrapper;
+    public final NtfyWrapper ntfyWrapper;
     public final SMSWrapper smsWrapper;
     public final TimerWorker timerWorker;
     public final ReadingWidgetsWorker readingWidgetsWorker;
@@ -87,7 +85,7 @@ public class Holder {
     public final TokensPool tokensPool;
 
     public Holder(ServerProperties serverProperties, MailProperties mailProperties,
-                  SmsProperties smsProperties, GCMProperties gcmProperties,
+                  SmsProperties smsProperties,
                   TwitterProperties twitterProperties,
                   boolean restore) {
         disableNettyLeakDetector();
@@ -133,17 +131,20 @@ public class Holder {
 
         this.twitterWrapper = new TwitterWrapper(twitterProperties, asyncHttpClient);
         this.mailWrapper = new MailWrapper(mailProperties, serverProperties.productName);
-        this.gcmWrapper = new GCMWrapper(gcmProperties, asyncHttpClient, serverProperties.productName);
+        this.ntfyWrapper = new NtfyWrapper(serverProperties.getNtfyUrl(), serverProperties.getNtfyToken(),
+                serverProperties.getNtfyUser(), serverProperties.getNtfyPassword(),
+                serverProperties.getNtfyTopic(), serverProperties.getNtfyTitle(),
+                serverProperties.productName, asyncHttpClient);
         this.smsWrapper = new SMSWrapper(smsProperties, asyncHttpClient);
 
         this.otaManager = new OTAManager(props);
 
         this.eventorProcessor = new EventorProcessor(
-                gcmWrapper, mailWrapper, twitterWrapper, blockingIOProcessor, stats);
-        this.timerWorker = new TimerWorker(userDao, sessionDao, gcmWrapper);
+                ntfyWrapper, mailWrapper, twitterWrapper, blockingIOProcessor, stats);
+        this.timerWorker = new TimerWorker(userDao, sessionDao, ntfyWrapper);
         this.readingWidgetsWorker = new ReadingWidgetsWorker(sessionDao, userDao, props.getAllowWithoutActiveApp());
         this.limits = new Limits(props);
-        this.textHolder = new TextHolder(gcmProperties);
+        this.textHolder = new TextHolder(serverProperties);
 
         this.downloadUrl = FileUtils.downloadUrl(serverProperties.host,
                 props.getProperty("http.port"),
@@ -159,7 +160,7 @@ public class Holder {
     //for tests only
     public Holder(ServerProperties serverProperties, TwitterWrapper twitterWrapper,
                   MailWrapper mailWrapper,
-                  GCMWrapper gcmWrapper, SMSWrapper smsWrapper,
+                  NtfyWrapper ntfyWrapper, SMSWrapper smsWrapper,
                   BlockingIOProcessor blockingIOProcessor,
                   String dbFileName) {
         disableNettyLeakDetector();
@@ -183,13 +184,13 @@ public class Holder {
 
         this.twitterWrapper = twitterWrapper;
         this.mailWrapper = mailWrapper;
-        this.gcmWrapper = gcmWrapper;
+        this.ntfyWrapper = ntfyWrapper;
         this.smsWrapper = smsWrapper;
 
         this.otaManager = new OTAManager(props);
 
         this.eventorProcessor = new EventorProcessor(
-                gcmWrapper, mailWrapper, twitterWrapper, blockingIOProcessor, stats);
+                ntfyWrapper, mailWrapper, twitterWrapper, blockingIOProcessor, stats);
         this.asyncHttpClient = new DefaultAsyncHttpClient(new DefaultAsyncHttpClientConfig.Builder()
                 .setUserAgent(null)
                 .setKeepAlive(true)
@@ -198,10 +199,10 @@ public class Holder {
                 .build()
         );
 
-        this.timerWorker = new TimerWorker(userDao, sessionDao, gcmWrapper);
+        this.timerWorker = new TimerWorker(userDao, sessionDao, ntfyWrapper);
         this.readingWidgetsWorker = new ReadingWidgetsWorker(sessionDao, userDao, props.getAllowWithoutActiveApp());
         this.limits = new Limits(props);
-        this.textHolder = new TextHolder(new GCMProperties(Collections.emptyMap()));
+        this.textHolder = new TextHolder(serverProperties);
 
         this.downloadUrl = FileUtils.downloadUrl(serverProperties.host,
                 props.getProperty("http.port"),
