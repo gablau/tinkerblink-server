@@ -41,7 +41,6 @@ server/
   utils/                   proprietà (*.properties), hash, token, validatori, strutture dati
   notifications/           email, push (ntfy: NtfyWrapper, configurato con ntfy.* in
                            server.properties, un topic per progetto)
-  acme/                    certificati Let's Encrypt interni (in produzione li gestisce nginx)
   core/                    modello (User, Profile, DashBoard, widget), DAO, protocollo, Holder,
                            DB opzionale (Postgres), reporting, worker
   http-core/               mini framework HTTP su Netty (@Path, @GET…), file statici, upload
@@ -53,7 +52,6 @@ server/
   tcp-web-server/          vuoto
   launcher/                ServerLauncher (main), i tre server Netty, worker periodici;
                            produce il fat jar server-<versione>.jar
-  tools/                   utilità da riga di comando
 client/                    client da riga di comando, usato dai test d'integrazione
 integration-tests/         test d'integrazione: avviano server veri su porte di test
 docs/PIANO.md              piano dell'aggiornamento, decisioni, stato delle fasi
