@@ -63,8 +63,8 @@ Se davanti al container c'è nginx (per la 443 e `/dashws`), aggiungi
 l'indirizzo vero del client. Non inoltrare `/admin`.
 
 Gli ESP8266 che si collegano in TLS alla 9443 usano suite vecchie (`AES128-SHA`), disponibili solo
-con l'OpenSSL incluso per Linux x86_64: l'immagine va costruita ed eseguita su x86_64, non su ARM
-(vedi `docs/SICUREZZA.md`, S6).
+con l'OpenSSL incluso nel jar per i sistemi a 64 bit (x86_64 o ARM 64): l'immagine non va eseguita
+su un sistema a 32 bit (vedi `docs/SICUREZZA.md`, S6).
 
 Senza certificati il server usa un certificato autofirmato: l'app originale lo accetta, la nuova
 app e i browser no (usa nginx con Let's Encrypt davanti alla 9443, o monta i certificati).

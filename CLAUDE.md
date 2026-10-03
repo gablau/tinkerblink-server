@@ -56,6 +56,7 @@ client/                    client da riga di comando, usato dai test d'integrazi
 integration-tests/         test d'integrazione: avviano server veri su porte di test
 docs/PIANO.md              piano dell'aggiornamento, decisioni, stato delle fasi
 docs/SICUREZZA.md          analisi di sicurezza: punti S1–S14 con correzioni proposte
+docs/DEPLOY.md             passaggio in produzione dalla 0.41.17 e ritorno indietro
 Dockerfile, docker-compose*.yml, docker/   immagine e compose (con o senza PostgreSQL),
                            istruzioni in docker/README.md
 buildtools/                JDK 21 (Temurin 21.0.12), Maven 3.9.16, Postgres 14.5 di test;
