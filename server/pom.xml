@@ -27,7 +27,6 @@
         <module>tcp-web-server</module>
 
         <module>launcher</module>
-        <module>tools</module>
     </modules>
 
 </project>
