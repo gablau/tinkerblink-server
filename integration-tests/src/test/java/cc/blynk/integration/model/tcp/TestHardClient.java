@@ -7,7 +7,7 @@ import cc.blynk.server.core.protocol.handlers.encoders.MessageEncoder;
 import cc.blynk.server.core.stats.GlobalStats;
 import cc.blynk.utils.StringUtils;
 import io.netty.channel.ChannelInitializer;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import org.mockito.Mockito;
 
@@ -23,10 +23,10 @@ import static cc.blynk.utils.StringUtils.BODY_SEPARATOR;
 public class TestHardClient extends BaseTestHardwareClient {
 
     public TestHardClient(String host, int port) {
-        this(host, port, new NioEventLoopGroup());
+        this(host, port, newEventLoopGroup(0));
     }
 
-    public TestHardClient(String host, int port, NioEventLoopGroup nioEventLoopGroup) {
+    public TestHardClient(String host, int port, EventLoopGroup nioEventLoopGroup) {
         super(host, port, Mockito.mock(Random.class));
         this.nioEventLoopGroup = nioEventLoopGroup;
     }

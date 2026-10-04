@@ -2,11 +2,13 @@ package cc.blynk.server.transport;
 
 import cc.blynk.utils.properties.ServerProperties;
 import io.netty.channel.EventLoopGroup;
+import io.netty.channel.IoHandlerFactory;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
 import io.netty.channel.ServerChannel;
 import io.netty.channel.epoll.Epoll;
-import io.netty.channel.epoll.EpollEventLoopGroup;
+import io.netty.channel.epoll.EpollIoHandler;
 import io.netty.channel.epoll.EpollServerSocketChannel;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -34,16 +36,17 @@ public class TransportTypeHolder implements Closeable {
     }
 
     private TransportTypeHolder(int workerThreads) {
+        IoHandlerFactory ioHandlerFactory;
         if (Epoll.isAvailable()) {
             log.info("Using native epoll transport.");
-            bossGroup = new EpollEventLoopGroup(1);
-            workerGroup = new EpollEventLoopGroup(workerThreads);
+            ioHandlerFactory = EpollIoHandler.newFactory();
             channelClass = EpollServerSocketChannel.class;
         } else {
-            bossGroup = new NioEventLoopGroup(1);
-            workerGroup = new NioEventLoopGroup(workerThreads);
+            ioHandlerFactory = NioIoHandler.newFactory();
             channelClass = NioServerSocketChannel.class;
         }
+        bossGroup = new MultiThreadIoEventLoopGroup(1, ioHandlerFactory);
+        workerGroup = new MultiThreadIoEventLoopGroup(workerThreads, ioHandlerFactory);
     }
 
     @Override

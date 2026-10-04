@@ -6,7 +6,7 @@ import cc.blynk.server.core.model.enums.PinType;
 import cc.blynk.server.core.protocol.handlers.encoders.MessageEncoder;
 import cc.blynk.server.core.stats.GlobalStats;
 import io.netty.channel.ChannelInitializer;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
@@ -30,10 +30,10 @@ public class TestSslHardClient extends BaseTestHardwareClient {
     protected SslContext sslCtx;
 
     public TestSslHardClient(String host, int port) {
-        this(host, port, new NioEventLoopGroup());
+        this(host, port, newEventLoopGroup(0));
     }
 
-    private TestSslHardClient(String host, int port, NioEventLoopGroup nioEventLoopGroup) {
+    private TestSslHardClient(String host, int port, EventLoopGroup nioEventLoopGroup) {
         super(host, port, Mockito.mock(Random.class));
         this.nioEventLoopGroup = nioEventLoopGroup;
         log.info("Creating app client. Host {}, sslPort : {}", host, port);

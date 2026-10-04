@@ -17,7 +17,7 @@ import cc.blynk.server.core.stats.GlobalStats;
 import cc.blynk.utils.SHA256Util;
 import cc.blynk.utils.properties.ServerProperties;
 import io.netty.channel.ChannelInitializer;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -46,21 +46,21 @@ public class TestAppClient extends BaseTestAppClient {
     }
 
     public TestAppClient(ServerProperties properties) {
-        this("localhost", properties.getHttpsPort(), properties, new NioEventLoopGroup());
+        this("localhost", properties.getHttpsPort(), properties, newEventLoopGroup(0));
     }
 
     public void selfDelete() {
         send("deleteuser");
     }
     public TestAppClient(String host, ServerProperties properties) {
-        this(host, properties.getHttpsPort(), properties, new NioEventLoopGroup());
+        this(host, properties.getHttpsPort(), properties, newEventLoopGroup(0));
     }
 
     public TestAppClient(String host, int port, ServerProperties properties) {
-        this(host, port, properties, new NioEventLoopGroup());
+        this(host, port, properties, newEventLoopGroup(0));
     }
 
-    public TestAppClient(String host, int port, ServerProperties properties, NioEventLoopGroup nioEventLoopGroup) {
+    public TestAppClient(String host, int port, ServerProperties properties, EventLoopGroup nioEventLoopGroup) {
         super(host, port, Mockito.mock(Random.class), properties);
         this.nioEventLoopGroup = nioEventLoopGroup;
     }

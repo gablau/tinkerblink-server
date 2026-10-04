@@ -9,7 +9,9 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.ConnectTimeoutException;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import org.apache.logging.log4j.LogManager;
@@ -50,10 +52,10 @@ public abstract class BaseClient {
     protected final int port;
     protected final Random random;
     protected Channel channel;
-    protected NioEventLoopGroup nioEventLoopGroup;
+    protected EventLoopGroup nioEventLoopGroup;
 
     public BaseClient(String host, int port, Random messageIdGenerator) {
-        this(host, port, messageIdGenerator, new NioEventLoopGroup(1));
+        this(host, port, messageIdGenerator, newEventLoopGroup(1));
     }
 
     public BaseClient(String host, int port, Random messageIdGenerator, ServerProperties serverProperties) {
@@ -61,15 +63,23 @@ public abstract class BaseClient {
         this.port = port;
         this.random = messageIdGenerator;
         this.props = serverProperties;
-        this.nioEventLoopGroup = new NioEventLoopGroup(1);
+        this.nioEventLoopGroup = newEventLoopGroup(1);
     }
 
-    public BaseClient(String host, int port, Random messageIdGenerator, NioEventLoopGroup nioEventLoopGroup) {
+    public BaseClient(String host, int port, Random messageIdGenerator, EventLoopGroup nioEventLoopGroup) {
         this.host = host;
         this.port = port;
         this.random = messageIdGenerator;
         this.props = new ServerProperties(Collections.emptyMap());
         this.nioEventLoopGroup = nioEventLoopGroup;
+    }
+
+    /**
+     * NIO event loops for the clients (the Netty 4.2 way: one IO handler per loop).
+     * @param threads number of threads, 0 for the Netty default (2 x cores)
+     */
+    public static EventLoopGroup newEventLoopGroup(int threads) {
+        return new MultiThreadIoEventLoopGroup(threads, NioIoHandler.newFactory());
     }
 
     public static MessageBase produceMessageBaseOnUserInput(String line, int msgId) {
@@ -104,7 +114,7 @@ public abstract class BaseClient {
     }
 
     public void start(BufferedReader commandInputStream) {
-        this.nioEventLoopGroup = new NioEventLoopGroup(1);
+        this.nioEventLoopGroup = newEventLoopGroup(1);
         try {
             Bootstrap b = new Bootstrap();
             b.group(nioEventLoopGroup)

@@ -1,5 +1,6 @@
 package cc.blynk.integration.tcp;
 
+import cc.blynk.client.core.BaseClient;
 import cc.blynk.integration.SingleServerInstancePerTest;
 import cc.blynk.integration.TestUtil;
 import cc.blynk.integration.model.SimpleClientHandler;
@@ -7,7 +8,7 @@ import cc.blynk.integration.model.tcp.ClientPair;
 import cc.blynk.integration.model.tcp.TestAppClient;
 import cc.blynk.integration.model.tcp.TestHardClient;
 import cc.blynk.utils.properties.ServerProperties;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
@@ -31,11 +32,11 @@ import static org.junit.Assert.assertEquals;
 @RunWith(MockitoJUnitRunner.class)
 public class SimplePerformanceTest extends SingleServerInstancePerTest {
 
-    private NioEventLoopGroup sharedNioEventLoopGroup;
+    private EventLoopGroup sharedNioEventLoopGroup;
 
     @Before
     public void initTP()  {
-        this.sharedNioEventLoopGroup = new NioEventLoopGroup();
+        this.sharedNioEventLoopGroup = BaseClient.newEventLoopGroup(0);
     }
 
     @Test

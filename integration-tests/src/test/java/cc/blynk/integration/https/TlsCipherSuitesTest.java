@@ -7,7 +7,9 @@ import cc.blynk.server.servers.application.MobileAndHttpsServer;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelInitializer;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.handler.ssl.OpenSsl;
@@ -40,14 +42,14 @@ public class TlsCipherSuitesTest extends BaseTest {
     private static final String ESP8266_SUITE = "TLS_RSA_WITH_AES_128_CBC_SHA";
     private static final String MODERN_SUITE = "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256";
 
-    private static NioEventLoopGroup clientGroup;
+    private static EventLoopGroup clientGroup;
 
     private BaseServer appServer;
     private Holder serverHolder;
 
     @BeforeClass
     public static void startClient() {
-        clientGroup = new NioEventLoopGroup(1);
+        clientGroup = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
     }
 
     @AfterClass
