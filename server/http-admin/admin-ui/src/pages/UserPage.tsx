@@ -315,6 +315,24 @@ function DeviceToken({ email, device, onChanged }: { email: string; device: Devi
     }
   }
 
+  async function choose() {
+    const value = window.prompt(
+      `Token da dare a "${device.name || device.id}" (da 8 a 64 caratteri: lettere, cifre, - e _).
+`
+        + 'Serve per esempio a rimettere il token già programmato nel firmware. Il token attuale smette di funzionare.',
+    );
+    if (!value) {
+      return;
+    }
+    setError(undefined);
+    try {
+      setToken((await run(() => api.setDeviceToken(email, device.projectId, device.id, value.trim()))).token);
+      onChanged();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+
   async function copy() {
     if (token) {
       await navigator.clipboard.writeText(token);
@@ -335,6 +353,7 @@ function DeviceToken({ email, device, onChanged }: { email: string; device: Devi
         </>
       )}
       <button type="button" className="small" onClick={refresh}>Rigenera</button>
+      <button type="button" className="small" onClick={choose}>Imposta…</button>
       {error && <span className="error-text">{error}</span>}
     </div>
   );

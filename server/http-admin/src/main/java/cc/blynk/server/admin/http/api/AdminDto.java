@@ -215,6 +215,10 @@ public final class AdminDto {
 
     //request bodies: filled by Jackson through the fields
 
+    public static final class DeviceTokenRequest {
+        public String token;
+    }
+
     public static final class ShareLinkRequest {
         public String owner;
         public int dashId;

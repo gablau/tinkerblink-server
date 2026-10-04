@@ -7,6 +7,8 @@ import cc.blynk.integration.model.tcp.ClientPair;
 import cc.blynk.integration.model.tcp.TestAppClient;
 import cc.blynk.integration.model.tcp.TestHardClient;
 import cc.blynk.server.core.model.DashBoard;
+import cc.blynk.server.core.model.device.BoardType;
+import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.serialization.JsonParser;
 import cc.blynk.server.core.protocol.model.messages.ResponseMessage;
@@ -256,6 +258,37 @@ public class AdminApiTest extends BaseTest {
         hard.stop();
 
         assertEquals(404, call(new HttpGet(api + "/users/" + user + "/projects/1/devices/7/token")).status);
+    }
+
+    //as /admin/users/token/assign of the old panel: a device keeps working with a token chosen by the admin
+    @Test
+    public void chosenDeviceToken() throws Exception {
+        login();
+        String tokenUrl = api + "/users/" + getUserName() + "/projects/1/devices/0/token";
+        assertEquals(400, call(json(new HttpPut(tokenUrl), "{\"token\":\"short\"}")).status);
+        assertEquals(400, call(json(new HttpPut(tokenUrl), "{\"token\":\"with spaces inside\"}")).status);
+        assertEquals(404, call(json(new HttpPut(api + "/users/" + getUserName() + "/projects/1/devices/9/token"),
+                "{\"token\":\"chosen-token-123\"}")).status);
+
+        Answer set = call(json(new HttpPut(tokenUrl), "{\"token\":\"chosen-token-123\"}"));
+        assertEquals(200, set.status);
+        assertEquals("chosen-token-123", set.json().get("token").asText());
+        waitClosed(clientPair.hardwareClient);
+
+        String http = "http://localhost:" + properties.getHttpPort() + "/";
+        HttpPut update = new HttpPut(http + "chosen-token-123/update/v10");
+        update.setEntity(new StringEntity("[\"100\"]", ContentType.APPLICATION_JSON));
+        assertEquals(200, call(update).status);
+        Answer value = call(new HttpGet(http + "chosen-token-123/get/v10"));
+        assertEquals(200, value.status);
+        assertEquals("[\"100\"]", value.body);
+        assertEquals(400, call(new HttpGet(http + clientPair.token + "/get/v10")).status);
+
+        //a token already used by another device is refused
+        clientPair.appClient.reset();
+        clientPair.appClient.createDevice(1, new Device(1, "second", BoardType.ESP8266));
+        String secondToken = clientPair.appClient.parseDevice(1).token;
+        assertEquals(400, call(json(new HttpPut(tokenUrl), "{\"token\":\"" + secondToken + "\"}")).status);
     }
 
     @Test

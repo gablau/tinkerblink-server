@@ -133,6 +133,8 @@ export const api = {
   projects: (email: string) => request<ProjectInfo[]>('GET', `${user(email)}/projects`),
   deviceToken: (email: string, projectId: number, deviceId: number) =>
     request<{ token: string | null }>('GET', `${user(email)}/projects/${projectId}/devices/${deviceId}/token`),
+  setDeviceToken: (email: string, projectId: number, deviceId: number, token: string) =>
+    request<{ token: string }>('PUT', `${user(email)}/projects/${projectId}/devices/${deviceId}/token`, { token }),
   refreshDeviceToken: (email: string, projectId: number, deviceId: number) =>
     request<{ token: string }>('POST', `${user(email)}/projects/${projectId}/devices/${deviceId}/token`),
   devices: () => request<DeviceInfo[]>('GET', '/devices'),

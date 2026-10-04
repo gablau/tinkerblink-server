@@ -17,6 +17,7 @@ import cc.blynk.server.admin.http.api.AdminDto.ConfigEntry;
 import cc.blynk.server.admin.http.api.AdminDto.CreateUserRequest;
 import cc.blynk.server.admin.http.api.AdminDto.DeviceInfo;
 import cc.blynk.server.admin.http.api.AdminDto.DeviceToken;
+import cc.blynk.server.admin.http.api.AdminDto.DeviceTokenRequest;
 import cc.blynk.server.admin.http.api.AdminDto.PasswordRequest;
 import cc.blynk.server.admin.http.api.AdminDto.ProjectInfo;
 import cc.blynk.server.admin.http.api.AdminDto.ServerStatus;
@@ -86,6 +87,7 @@ public class AdminApiLogic extends BaseHttpHandler {
     static final int MIN_PASSWORD_LENGTH = 8;
     static final int MAX_LINK_NAME_LENGTH = 60;
     private static final int QR_SIZE = 300;
+    private static final Pattern DEVICE_TOKEN = Pattern.compile("[A-Za-z0-9_-]{8,64}");
 
     //property names whose values are secrets: admin.pass, server.ssl.key.pass, ntfy.password, ntfy.token...
     private static final Pattern SECRET_PROPERTY = Pattern.compile("(.*[._])?(pass|password|secret|token|apikey)");
@@ -318,6 +320,47 @@ public class AdminApiLogic extends BaseHttpHandler {
         }
 
         log.info("Admin {}: new token for device {} in project {} of {}.",
+                admin(ctx).email, deviceId, dashId, user.email);
+        return json(new DeviceToken(token));
+    }
+
+    /**
+     * Gives the device a chosen token, for instance the old one of a device already programmed with it
+     * (as /admin/users/token/assign of the old panel): the old token stops working.
+     */
+    @PUT
+    @Consumes(value = MediaType.APPLICATION_JSON)
+    @Path("/users/{email}/projects/{dashId}/devices/{deviceId}/token")
+    public Response setDeviceToken(@Context ChannelHandlerContext ctx,
+                                   @PathParam("email") String emailParam,
+                                   @PathParam("dashId") int dashId,
+                                   @PathParam("deviceId") int deviceId,
+                                   DeviceTokenRequest request) {
+        User user = findUser(emailParam);
+        DashBoard dash = user == null ? null : user.profile.getDashById(dashId);
+        Device device = dash == null ? null : user.profile.getDeviceById(dash, deviceId);
+        if (device == null) {
+            return notFound();
+        }
+        String token = request.token == null ? "" : request.token.trim();
+        if (!DEVICE_TOKEN.matcher(token).matches()) {
+            return badRequest("Token non valido: da 8 a 64 caratteri tra lettere, cifre, '-' e '_'.");
+        }
+        if (token.equals(device.token)) {
+            return json(new DeviceToken(token));
+        }
+        if (holder.tokenManager.getTokenValueByToken(token) != null) {
+            return badRequest("Questo token è già usato da un altro device.");
+        }
+
+        holder.tokenManager.assignToken(user, dash, device, token);
+        user.lastModifiedTs = System.currentTimeMillis();
+        Session session = holder.sessionDao.get(new UserKey(user));
+        if (session != null) {
+            session.closeHardwareChannelByDeviceId(dashId, deviceId);
+        }
+
+        log.info("Admin {}: chosen token for device {} in project {} of {}.",
                 admin(ctx).email, deviceId, dashId, user.email);
         return json(new DeviceToken(token));
     }
