@@ -166,7 +166,34 @@ public final class AdminDto {
         }
     }
 
+    public static final class AssignmentInfo {
+        public final String viewer;
+        public final String owner;
+        public final int dashId;
+        public final String projectName;
+        public final boolean control;
+        //false when the owner or the project no longer exist, or the id clashes with a project of the viewer
+        public final boolean active;
+
+        AssignmentInfo(String viewer, String owner, int dashId, String projectName, boolean control,
+                       boolean active) {
+            this.viewer = viewer;
+            this.owner = owner;
+            this.dashId = dashId;
+            this.projectName = projectName;
+            this.control = control;
+            this.active = active;
+        }
+    }
+
     //request bodies: filled by Jackson through the fields
+
+    public static final class AssignmentRequest {
+        public String viewer;
+        public String owner;
+        public int dashId;
+        public boolean control;
+    }
 
     public static final class CreateUserRequest {
         public String email;

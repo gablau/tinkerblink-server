@@ -6,6 +6,7 @@ import cc.blynk.integration.TestUtil;
 import cc.blynk.integration.model.tcp.ClientPair;
 import cc.blynk.integration.model.tcp.TestAppClient;
 import cc.blynk.integration.model.tcp.TestHardClient;
+import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.serialization.JsonParser;
 import cc.blynk.server.core.protocol.model.messages.ResponseMessage;
@@ -262,6 +263,50 @@ public class AdminApiTest extends BaseTest {
         assertEquals("********", find(entries, "name", "server.ssl.key.pass").get("value").asText());
         assertTrue(find(entries, "name", "server.ssl.key.pass").get("masked").asBoolean());
         assertEquals("true", find(entries, "name", "allow.registration").get("value").asText());
+    }
+
+    @Test
+    public void assignProjectsToOtherUsers() throws Exception {
+        login();
+        String owner = getUserName();
+        String viewer = "viewer@example.com";
+        holder.userDao.add(viewer, SHA256Util.makeHash("viewer-pass", viewer), AppNameUtil.BLYNK);
+        //a user with an own project whose id clashes with the owner's project 1
+        String clash = "clash@example.com";
+        holder.userDao.add(clash, SHA256Util.makeHash("clash-pass", clash), AppNameUtil.BLYNK);
+        DashBoard own = new DashBoard();
+        own.id = 1;
+        holder.userDao.getByName(clash, AppNameUtil.BLYNK).profile.dashBoards = new DashBoard[] {own};
+
+        String assign = "{\"viewer\":\"%s\",\"owner\":\"%s\",\"dashId\":%d,\"control\":%b}";
+        assertEquals(400, call(json(new HttpPost(api + "/assignments"),
+                String.format(assign, owner, owner, 1, true))).status);
+        assertEquals(400, call(json(new HttpPost(api + "/assignments"),
+                String.format(assign, viewer, owner, 99, true))).status);
+        assertEquals(400, call(json(new HttpPost(api + "/assignments"),
+                String.format(assign, clash, owner, 1, true))).status);
+        assertEquals(400, call(json(new HttpPost(api + "/assignments"),
+                String.format(assign, "nobody@example.com", owner, 1, true))).status);
+
+        Answer assigned = call(json(new HttpPost(api + "/assignments"),
+                String.format(assign, viewer, owner, 1, false)));
+        assertEquals(200, assigned.status);
+        assertEquals("My Dashboard", assigned.json().get("projectName").asText());
+        //again with control: replaces the first one
+        assertEquals(200, call(json(new HttpPost(api + "/assignments"),
+                String.format(assign, viewer, owner, 1, true))).status);
+
+        JsonNode list = call(new HttpGet(api + "/assignments")).json();
+        assertEquals(1, list.size());
+        JsonNode entry = find(list, "viewer", viewer);
+        assertEquals(owner, entry.get("owner").asText());
+        assertTrue(entry.get("control").asBoolean());
+        assertTrue(entry.get("active").asBoolean());
+
+        String delete = api + "/assignments/" + viewer + "/" + owner + "/1";
+        assertEquals(200, call(csrf(new HttpDelete(delete))).status);
+        assertEquals(404, call(csrf(new HttpDelete(delete))).status);
+        assertEquals(0, call(new HttpGet(api + "/assignments")).json().size());
     }
 
     @Test

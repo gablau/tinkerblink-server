@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { api } from '../api';
+import { api, assignments, type AssignmentInfo } from '../api';
 import { Badge, Message, PageHeader, Status, When } from '../components';
 import { displayName } from '../format';
 import { errorMessage, href, useApiCall, useLoad } from '../hooks';
@@ -8,13 +8,14 @@ export const MIN_PASSWORD = 8;
 
 export function UsersPage() {
   const users = useLoad(api.users, []);
+  const linked = useLoad(assignments.list, []);
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<string>();
 
   return (
     <>
       <PageHeader title="Utenti">
-        <button type="button" onClick={users.reload}>Aggiorna</button>
+        <button type="button" onClick={() => { users.reload(); linked.reload(); }}>Aggiorna</button>
         <button type="button" className="primary" onClick={() => setCreating(true)} disabled={creating}>
           Nuovo utente
         </button>
@@ -45,6 +46,7 @@ export function UsersPage() {
                 <th>Email</th>
                 <th>Nome</th>
                 <th className="num">Progetti</th>
+                <th>Progetti assegnati</th>
                 <th className="num">Device online</th>
                 <th className="num">App collegate</th>
                 <th>Ultimo accesso</th>
@@ -58,7 +60,11 @@ export function UsersPage() {
                     {u.isSuperAdmin && <Badge kind="admin">admin</Badge>}
                   </td>
                   <td>{displayName(u)}</td>
-                  <td className="num">{u.projects}</td>
+                  <td className="num">
+                    {u.projects}
+                    <SharedWithOthers owner={u.email} all={linked.data} />
+                  </td>
+                  <td><AssignedProjects viewer={u.email} all={linked.data} /></td>
                   <td className="num">
                     {u.devicesOnline} / {u.devices}
                   </td>
@@ -139,4 +145,30 @@ function CreateUserForm({ onCancel, onCreated }: { onCancel: () => void; onCreat
       </div>
     </form>
   );
+}
+
+// projects of other users the user sees in his app
+function AssignedProjects({ viewer, all }: { viewer: string; all?: AssignmentInfo[] }) {
+  const mine = (all ?? []).filter((a) => a.viewer === viewer);
+  if (mine.length === 0) {
+    return null;
+  }
+  return (
+    <div className="chips">
+      {mine.map((a) => (
+        <span key={`${a.owner}/${a.dashId}`} className={a.active ? "chip" : "chip inactive"}
+              title={`di ${a.owner} · ${a.control ? "controllo" : "solo visualizzazione"}`
+                + (a.active ? "" : " · non visibile: progetto cancellato o id in conflitto")}>
+          {a.projectName || `Progetto ${a.dashId}`}
+          {!a.control && <span className="chip-mark"> · solo vista</span>}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+// how many projects of the owner are assigned to other users
+function SharedWithOthers({ owner, all }: { owner: string; all?: AssignmentInfo[] }) {
+  const projects = new Set((all ?? []).filter((a) => a.owner === owner).map((a) => a.dashId));
+  return projects.size === 0 ? null : <div className="muted small">{projects.size} assegnati ad altri</div>;
 }

@@ -175,3 +175,23 @@ export async function loginHash(email: string, password: string): Promise<string
   hash.forEach((b) => (binary += String.fromCharCode(b)));
   return btoa(binary);
 }
+
+export interface AssignmentInfo {
+  viewer: string;
+  owner: string;
+  dashId: number;
+  projectName: string | null;
+  control: boolean;
+  active: boolean;
+}
+
+export const assignments = {
+  list: () => request<AssignmentInfo[]>('GET', '/assignments'),
+  assign: (viewer: string, owner: string, dashId: number, control: boolean) =>
+    request<AssignmentInfo>('POST', '/assignments', { viewer, owner, dashId, control }),
+  remove: (viewer: string, owner: string, dashId: number) =>
+    request<SessionInfo>(
+      'DELETE',
+      `/assignments/${encodeURIComponent(viewer)}/${encodeURIComponent(owner)}/${dashId}`,
+    ),
+};

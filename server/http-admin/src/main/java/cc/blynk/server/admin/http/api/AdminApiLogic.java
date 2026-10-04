@@ -11,6 +11,8 @@ import cc.blynk.core.http.annotation.PUT;
 import cc.blynk.core.http.annotation.Path;
 import cc.blynk.core.http.annotation.PathParam;
 import cc.blynk.server.Holder;
+import cc.blynk.server.admin.http.api.AdminDto.AssignmentInfo;
+import cc.blynk.server.admin.http.api.AdminDto.AssignmentRequest;
 import cc.blynk.server.admin.http.api.AdminDto.ConfigEntry;
 import cc.blynk.server.admin.http.api.AdminDto.CreateUserRequest;
 import cc.blynk.server.admin.http.api.AdminDto.DeviceInfo;
@@ -24,6 +26,7 @@ import cc.blynk.server.admin.http.api.AdminDto.UserSummary;
 import cc.blynk.server.core.dao.SessionDao;
 import cc.blynk.server.core.dao.UserKey;
 import cc.blynk.server.core.model.DashBoard;
+import cc.blynk.server.core.model.auth.ProjectAssignment;
 import cc.blynk.server.core.model.auth.Session;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.device.Device;
@@ -52,6 +55,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -236,6 +240,12 @@ public class AdminApiLogic extends BaseHttpHandler {
         }
         holder.reportingDiskDao.delete(user);
         holder.dbManager.deleteUser(userKey);
+        //projects of this user assigned to others: their apps reconnect and reload the profile
+        for (ProjectAssignment assignment : holder.projectAssignments.removeUser(user.email)) {
+            if (assignment.owner.equals(user.email)) {
+                holder.sessionDao.closeAppChannelsByUser(new UserKey(assignment.viewer, AppNameUtil.BLYNK));
+            }
+        }
 
         log.info("Admin {}: deleted user {}.", admin.email, user.email);
         return json(new SessionInfo(user.email));
@@ -300,6 +310,82 @@ public class AdminApiLogic extends BaseHttpHandler {
         log.info("Admin {}: new token for device {} in project {} of {}.",
                 admin(ctx).email, deviceId, dashId, user.email);
         return json(new DeviceToken(token));
+    }
+
+    @GET
+    @Path("/assignments")
+    public Response assignments() {
+        List<AssignmentInfo> result = new ArrayList<>();
+        Map<String, Map<Integer, ProjectAssignment>> activeByViewer = new HashMap<>();
+        for (ProjectAssignment a : holder.projectAssignments.getAll()) {
+            User owner = holder.userDao.getByName(a.owner, AppNameUtil.BLYNK);
+            DashBoard dash = owner == null ? null : owner.profile.getDashById(a.dashId);
+            User viewer = holder.userDao.getByName(a.viewer, AppNameUtil.BLYNK);
+            boolean active = false;
+            if (viewer != null) {
+                active = a.equals(activeByViewer
+                        .computeIfAbsent(a.viewer, v -> holder.projectAssignments.resolve(viewer, holder.userDao))
+                        .get(a.dashId));
+            }
+            result.add(new AssignmentInfo(a.viewer, a.owner, a.dashId, dash == null ? null : dash.name,
+                    a.control, active));
+        }
+        result.sort(Comparator.comparing((AssignmentInfo i) -> i.viewer).thenComparing(i -> i.owner)
+                .thenComparingInt(i -> i.dashId));
+        return json(result);
+    }
+
+    @POST
+    @Consumes(value = MediaType.APPLICATION_JSON)
+    @Path("/assignments")
+    public Response assign(@Context ChannelHandlerContext ctx, AssignmentRequest request) {
+        User viewer = request.viewer == null ? null : findUser(request.viewer);
+        User owner = request.owner == null ? null : findUser(request.owner);
+        if (viewer == null || owner == null) {
+            return badRequest("Utente non trovato.");
+        }
+        if (viewer == owner) {
+            return badRequest("Un utente vede già i suoi progetti.");
+        }
+        DashBoard dash = owner.profile.getDashById(request.dashId);
+        if (dash == null) {
+            return badRequest("Progetto non trovato.");
+        }
+        //the app identifies the projects only by id
+        if (viewer.profile.getDashById(request.dashId) != null) {
+            return badRequest("L'utente ha già un suo progetto con lo stesso id: non si può assegnare.");
+        }
+        for (ProjectAssignment a : holder.projectAssignments.getAll()) {
+            if (a.viewer.equals(viewer.email) && a.dashId == request.dashId && !a.owner.equals(owner.email)) {
+                return badRequest("All'utente è già assegnato un altro progetto con lo stesso id.");
+            }
+        }
+
+        ProjectAssignment assignment = new ProjectAssignment(viewer.email, owner.email, dash.id, request.control);
+        holder.projectAssignments.put(assignment);
+        //the viewer's apps reconnect and load the profile with the project
+        holder.sessionDao.closeAppChannelsByUser(new UserKey(viewer));
+
+        log.info("Admin {}: project {} of {} assigned to {} ({}).", admin(ctx).email, dash.id, owner.email,
+                viewer.email, request.control ? "control" : "view only");
+        return json(new AssignmentInfo(viewer.email, owner.email, dash.id, dash.name, request.control, true));
+    }
+
+    @DELETE
+    @Path("/assignments/{viewer}/{owner}/{dashId}")
+    public Response unassign(@Context ChannelHandlerContext ctx,
+                             @PathParam("viewer") String viewerParam,
+                             @PathParam("owner") String ownerParam,
+                             @PathParam("dashId") int dashId) {
+        String viewer = decodeEmail(viewerParam);
+        String owner = decodeEmail(ownerParam);
+        if (!holder.projectAssignments.remove(viewer, owner, dashId)) {
+            return notFound();
+        }
+        holder.sessionDao.closeAppChannelsByUser(new UserKey(viewer, AppNameUtil.BLYNK));
+
+        log.info("Admin {}: project {} of {} no longer assigned to {}.", admin(ctx).email, dashId, owner, viewer);
+        return json(new SessionInfo(viewer));
     }
 
     @GET
