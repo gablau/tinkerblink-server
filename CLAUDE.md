@@ -96,6 +96,16 @@ mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-
 - Checkstyle gira a ogni build (`checkstyle.xml`) e la fa fallire: righe fino a 120 caratteri,
   file che finiscono con un a capo LF.
 - Avvio: `java -jar server-<versione>.jar -dataFolder <cartella>`.
+- **Pannello admin** (`server/http-admin/admin-ui/`, React + TypeScript + Vite, testi in
+  italiano): lo costruisce `mvn package`/`mvn test` con `frontend-maven-plugin` (Node 24 scaricato
+  in `server/http-admin/target/node`, archivio in `~/.m2`; prima volta serve Internet) dentro
+  `target/classes/static/panel`, servito come `/static/panel/` e aperto da `/admin`.
+  - `-DskipUi` salta la build del pannello nei cicli sul solo Java (il jar resta senza pannello);
+  - sviluppo dell'interfaccia: `cd server/http-admin/admin-ui && npm install && npm run dev`, con
+    un server locale sulla 9443 (o `BLYNK_SERVER=https://host:porta`); `npm run build` controlla
+    anche i tipi;
+  - niente script o stili inline: le pagine admin hanno una Content-Security-Policy rigida
+    (`AdminSecurityHeadersHandler`); API documentate in `docs/ADMIN-API.md`.
 
 ## Docker
 
