@@ -121,6 +121,9 @@ public class AssignedProjectsTest extends SingleServerInstancePerTest {
         viewerApp.verifyResult(notAllowed(4));
         viewerApp.send("refreshToken 1\0" + "0");
         viewerApp.verifyResult(notAllowed(5));
+        //sent by the app at login for the projects with a Notification widget: accepted, nothing stored
+        viewerApp.send("addPushToken 1\0uid\0token");
+        viewerApp.verifyResult(ok(6));
         assertEquals("My Dashboard", holder.userDao.getByName(getUserName(), AppNameUtil.BLYNK)
                 .profile.getDashById(1).name);
     }

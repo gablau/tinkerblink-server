@@ -19,6 +19,7 @@ import org.apache.logging.log4j.Logger;
 
 import static cc.blynk.server.core.model.widgets.MobileSyncWidget.ANY_TARGET;
 import static cc.blynk.server.core.protocol.enums.Command.ACTIVATE_DASHBOARD;
+import static cc.blynk.server.core.protocol.enums.Command.ADD_PUSH_TOKEN;
 import static cc.blynk.server.core.protocol.enums.Command.APP_SYNC;
 import static cc.blynk.server.core.protocol.enums.Command.CREATE_DASH;
 import static cc.blynk.server.core.protocol.enums.Command.CREATE_DEVICE;
@@ -99,6 +100,7 @@ public final class MobileAssignedProjectLogic {
             case DELETE_ENHANCED_GRAPH_DATA :
             case EXPORT_GRAPH_DATA :
             case DELETE_DEVICE_DATA :
+            case ADD_PUSH_TOKEN :
             case DELETE_DASH :
             case CREATE_WIDGET :
             case UPDATE_WIDGET :
@@ -175,6 +177,7 @@ public final class MobileAssignedProjectLogic {
             case GET_ENHANCED_GRAPH_DATA :
             case GET_WIDGET :
             case GET_DEVICES :
+            case ADD_PUSH_TOKEN :
                 return true;
             case HARDWARE :
                 return assignment.control;
@@ -241,6 +244,11 @@ public final class MobileAssignedProjectLogic {
                 break;
             case GET_DEVICES :
                 MobileGetDevicesLogic.messageReceived(ctx, owner, message, false);
+                break;
+            case ADD_PUSH_TOKEN :
+                //sent by the app for the projects with a Notification widget: the owner's widget must not
+                //change, and push notifications go through ntfy anyway
+                ctx.writeAndFlush(ok(message.id), ctx.voidPromise());
                 break;
             default :
                 ctx.writeAndFlush(notAllowed(message.id), ctx.voidPromise());
