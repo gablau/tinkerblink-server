@@ -13,10 +13,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Looks up the known vulnerabilities of Maven artifacts in OSV (https://osv.dev).
- * Input: the output file of "mvn dependency:list" (lines group:artifact:type[:classifier]:version:scope).
+ * Looks up the known vulnerabilities of Maven and npm packages in OSV (https://osv.dev).
+ * Input: output files of "mvn dependency:list" (lines group:artifact:type[:classifier]:version:scope)
+ * and npm package-lock.json files (all the installed packages, development tools included).
  * Exit code 0 when no artifact has known vulnerabilities, 1 when some have, 2 on errors.
- * Run with the JDK 21 single-file launcher: java scripts/OsvCheck.java <dependency list file>
+ * Run with the JDK 21 single-file launcher: java scripts/OsvCheck.java <file>...
  */
 public class OsvCheck {
 
@@ -24,13 +25,17 @@ public class OsvCheck {
     private static final Pattern ID = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"");
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            System.err.println("Usage: java scripts/OsvCheck.java <dependency list file>");
+        if (args.length == 0) {
+            System.err.println("Usage: java scripts/OsvCheck.java <dependency list or package-lock.json>...");
             System.exit(2);
         }
-        List<String[]> artifacts = readArtifacts(Path.of(args[0]));
+        List<String[]> artifacts = new ArrayList<>();
+        for (String file : args) {
+            artifacts.addAll(file.endsWith("package-lock.json")
+                    ? readNpmLock(Path.of(file)) : readArtifacts(Path.of(file)));
+        }
         if (artifacts.isEmpty()) {
-            System.err.println("No artifacts found in " + args[0]);
+            System.err.println("No packages found in " + String.join(", ", args));
             System.exit(2);
         }
 
@@ -38,8 +43,8 @@ public class OsvCheck {
         for (int i = 0; i < artifacts.size(); i++) {
             String[] a = artifacts.get(i);
             query.append(i == 0 ? "" : ",")
-                    .append("{\"package\":{\"ecosystem\":\"Maven\",\"name\":\"").append(a[0])
-                    .append("\"},\"version\":\"").append(a[1]).append("\"}");
+                    .append("{\"package\":{\"ecosystem\":\"").append(a[0]).append("\",\"name\":\"").append(a[1])
+                    .append("\"},\"version\":\"").append(a[2]).append("\"}");
         }
         query.append("]}");
 
@@ -71,16 +76,16 @@ public class OsvCheck {
             }
             String[] a = artifacts.get(i);
             if (ids.isEmpty()) {
-                System.out.println("ok    " + a[0] + " " + a[1]);
+                System.out.println("ok    " + a[0] + " " + a[1] + " " + a[2]);
             } else {
                 vulnerable++;
-                System.out.println("VULN  " + a[0] + " " + a[1]);
+                System.out.println("VULN  " + a[0] + " " + a[1] + " " + a[2]);
                 for (String id : ids) {
                     System.out.println("      https://osv.dev/vulnerability/" + id);
                 }
             }
         }
-        System.out.println(artifacts.size() + " artifacts checked, " + vulnerable + " with known vulnerabilities.");
+        System.out.println(artifacts.size() + " packages checked, " + vulnerable + " with known vulnerabilities.");
         System.exit(vulnerable == 0 ? 0 : 1);
     }
 
@@ -101,7 +106,23 @@ public class OsvCheck {
             String name = parts[0] + ":" + parts[1];
             String version = parts[parts.length - 2];
             if (seen.add(name + " " + version)) {
-                result.add(new String[] {name, version});
+                result.add(new String[] {"Maven", name, version});
+            }
+        }
+        return result;
+    }
+
+    //"node_modules/name" (also nested and scoped: node_modules/a/node_modules/@scope/b) and its version
+    private static final Pattern NPM_PACKAGE = Pattern.compile(
+            "\"(?:[^\"]*/)?node_modules/((?:@[^/\"]+/)?[^/\"]+)\"\\s*:\\s*\\{\\s*\"version\"\\s*:\\s*\"([^\"]+)\"");
+
+    private static List<String[]> readNpmLock(Path file) throws Exception {
+        Set<String> seen = new LinkedHashSet<>();
+        List<String[]> result = new ArrayList<>();
+        Matcher matcher = NPM_PACKAGE.matcher(Files.readString(file));
+        while (matcher.find()) {
+            if (seen.add(matcher.group(1) + " " + matcher.group(2))) {
+                result.add(new String[] {"npm", matcher.group(1), matcher.group(2)});
             }
         }
         return result;
