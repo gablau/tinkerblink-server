@@ -80,8 +80,9 @@ public class HttpsAdminServerTest extends BaseTest {
 
     @After
     public void shutdown() {
-        httpAdminServer.close();
-        httpServer.close();
+        //wait for the ports to be free: the next test binds the same ones
+        httpAdminServer.close().awaitUninterruptibly();
+        httpServer.close().awaitUninterruptibly();
         clientPair.stop();
     }
 
@@ -138,23 +139,25 @@ public class HttpsAdminServerTest extends BaseTest {
         }
     }
 
+    //the new panel (admin-ui) is one page: it shows its own login when the API answers 401
     @Test
     public void adminLoginFlowSupport()  throws Exception {
-        HttpGet loadLoginPageRequest = new HttpGet(httpsAdminServerUrl);
-        try (CloseableHttpResponse response = httpclient.execute(loadLoginPageRequest)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-            String loginPage = TestUtil.consumeText(response);
-            assertTrue(loginPage.contains("Use your Admin account to log in"));
-        }
-
+        assertPanelPage();
         login(admin.email, admin.pass);
+        assertPanelPage();
+    }
 
-        HttpGet loadAdminPage = new HttpGet(httpsAdminServerUrl);
-        try (CloseableHttpResponse response = httpclient.execute(loadAdminPage)) {
+    private void assertPanelPage() throws Exception {
+        try (CloseableHttpResponse response = httpclient.execute(new HttpGet(httpsAdminServerUrl))) {
             assertEquals(200, response.getStatusLine().getStatusCode());
-            String adminPage = TestUtil.consumeText(response);
-            assertTrue(adminPage.contains("Blynk Administration"));
-            assertTrue(adminPage.contains("admin.js"));
+            String page = TestUtil.consumeText(response);
+            assertTrue(page.contains("<div id=\"root\">"));
+            assertTrue(page.contains("/static/panel/assets/"));
+            String csp = response.getFirstHeader("Content-Security-Policy").getValue();
+            assertTrue(csp.contains("script-src 'self'"));
+            assertTrue(csp.contains("frame-ancestors 'none'"));
+            assertEquals("nosniff", response.getFirstHeader("X-Content-Type-Options").getValue());
+            assertEquals("DENY", response.getFirstHeader("X-Frame-Options").getValue());
         }
     }
 

@@ -23,4 +23,60 @@
         </dependency>
     </dependencies>
 
+    <properties>
+        <!-- -DskipUi: skip the admin panel build in quick Java-only cycles (the jar then has no panel) -->
+        <skipUi>false</skipUi>
+    </properties>
+
+    <build>
+        <plugins>
+            <!-- admin panel (React + TypeScript, admin-ui/): Node is downloaded into target/ (cached in ~/.m2),
+                 nothing to install; the build goes to target/classes/static/panel, served as /static/panel -->
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>${frontend-maven-plugin.version}</version>
+                <configuration>
+                    <workingDirectory>admin-ui</workingDirectory>
+                    <installDirectory>${project.build.directory}</installDirectory>
+                    <nodeVersion>${node.version}</nodeVersion>
+                    <skip>${skipUi}</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install-node</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>npm-install</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>install --no-audit --no-fund</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-build</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>run build</arguments>
+                            <!-- read by vite.config.ts: an environment variable avoids quoting issues -->
+                            <environmentVariables>
+                                <BLYNK_UI_OUT_DIR>${project.build.outputDirectory}/static/panel</BLYNK_UI_OUT_DIR>
+                            </environmentVariables>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
 </project>

@@ -105,6 +105,16 @@ public class AdminApiTest extends BaseTest {
     }
 
     @Test
+    public void answersAreNotCachedAndHaveSecurityHeaders() throws Exception {
+        login();
+        try (CloseableHttpResponse response = httpclient.execute(new HttpGet(api + "/users"))) {
+            assertEquals("no-store", response.getFirstHeader("Cache-Control").getValue());
+            assertTrue(response.getFirstHeader("Content-Security-Policy").getValue().contains("default-src 'self'"));
+            assertEquals("no-referrer", response.getFirstHeader("Referrer-Policy").getValue());
+        }
+    }
+
+    @Test
     public void changesNeedTheCsrfHeader() throws Exception {
         login();
         HttpPost post = new HttpPost(api + "/users");
@@ -270,6 +280,8 @@ public class AdminApiTest extends BaseTest {
         post.setEntity(new UrlEncodedFormEntity(List.<NameValuePair>of(
                 new BasicNameValuePair("email", ADMIN),
                 new BasicNameValuePair("password", SHA256Util.makeHash(ADMIN_PASS, ADMIN)))));
+        //as fetch() in the browser panel sends it
+        post.setHeader("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8");
         try (CloseableHttpResponse response = httpclient.execute(post)) {
             assertEquals(301, response.getStatusLine().getStatusCode());
             assertTrue(response.getFirstHeader("set-cookie").getValue().startsWith("session="));

@@ -10,6 +10,7 @@ import cc.blynk.core.http.handlers.StaticFileHandler;
 import cc.blynk.core.http.handlers.url.UrlReWriterHandler;
 import cc.blynk.server.Holder;
 import cc.blynk.server.admin.http.api.AdminApiLogic;
+import cc.blynk.server.admin.http.handlers.AdminSecurityHeadersHandler;
 import cc.blynk.server.admin.http.handlers.IpFilterHandler;
 import cc.blynk.server.admin.http.logic.ConfigsLogic;
 import cc.blynk.server.admin.http.logic.HardwareStatsLogic;
@@ -70,6 +71,9 @@ import static cc.blynk.utils.StringUtils.WEBSOCKET_WEB_PATH;
  */
 public class MobileAndHttpsServer extends BaseServer {
 
+    //built from server/http-admin/admin-ui by Maven
+    private static final String ADMIN_PANEL_PAGE = "/static/panel/index.html";
+
     private final ChannelInitializer<SocketChannel> channelInitializer;
 
     public MobileAndHttpsServer(Holder holder) {
@@ -115,8 +119,10 @@ public class MobileAndHttpsServer extends BaseServer {
         var hardwareStatsLogic = new HardwareStatsLogic(holder, rootPath);
         var adminAuthHandler = new AdminAuthHandler(holder, rootPath);
         var authCookieHandler = new AuthCookieHandler(holder.sessionDao);
+        //the new panel (admin-ui) shows its own login page when the API answers 401
         var cookieBasedUrlReWriterHandler =
-                new CookieBasedUrlReWriterHandler(rootPath, "/static/admin.html", "/static/login.html");
+                new CookieBasedUrlReWriterHandler(rootPath, ADMIN_PANEL_PAGE, ADMIN_PANEL_PAGE);
+        var adminSecurityHeaders = new AdminSecurityHeadersHandler();
 
         var alreadyLoggedHandler = new AlreadyLoggedHandler();
         int hardTimeoutSecs = NumberUtil.calcHeartbeatTimeout(holder.limits.hardwareIdleTimeout);
@@ -159,7 +165,9 @@ public class MobileAndHttpsServer extends BaseServer {
 
                 var pipeline = ctx.pipeline();
 
-                pipeline.addLast(new OTAHandler(holder, rootPath + "/ota/start", "/static/ota"))
+                //first: it sees the responses of all the admin handlers below
+                pipeline.addLast(adminSecurityHeaders)
+                        .addLast(new OTAHandler(holder, rootPath + "/ota/start", "/static/ota"))
                         //before adminAuthHandler: it must also see /logout to invalidate the session
                         .addLast(authCookieHandler)
                         .addLast(adminAuthHandler)

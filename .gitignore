@@ -9,3 +9,7 @@ buildtools
 .env
 docker/override.d
 docker/certs
+
+# admin panel (server/http-admin/admin-ui)
+node_modules
+server/http-admin/admin-ui/dist

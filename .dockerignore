@@ -10,3 +10,5 @@ docs
 docker/override.d
 docker/certs
 .env
+**/node_modules
+server/http-admin/admin-ui/dist

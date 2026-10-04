@@ -14,6 +14,7 @@ import io.netty.handler.codec.http.multipart.InterfaceHttpData;
 import java.io.Closeable;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -39,7 +40,9 @@ public class URIDecoder extends QueryStringDecoder implements Closeable {
         if (httpRequest.method() == HttpMethod.PUT || httpRequest.method() == HttpMethod.POST) {
             if (httpRequest instanceof HttpContent) {
                 this.contentType = httpRequest.headers().get(HttpHeaderNames.CONTENT_TYPE);
-                if (contentType != null && contentType.equals(MediaType.APPLICATION_FORM_URLENCODED)) {
+                //browsers' fetch() adds ";charset=UTF-8"
+                if (contentType != null && contentType.toLowerCase(Locale.ROOT)
+                        .startsWith(MediaType.APPLICATION_FORM_URLENCODED)) {
                     this.decoder = new HttpPostRequestDecoder(new DefaultHttpDataFactory(false), httpRequest);
                 } else {
                     this.bodyData = ((HttpContent) httpRequest).content();

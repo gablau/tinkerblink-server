@@ -152,6 +152,9 @@
     <properties>
         <!-- maven plugins -->
         <maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
+        <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
+        <!-- Node.js used only to build the admin panel (LTS) -->
+        <node.version>v24.21.0</node.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
         <maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
