@@ -9,7 +9,12 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.CodeSource;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Properties;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -30,6 +35,50 @@ public final class JarUtil {
     }
 
     /**
+     * Deletes the files of the unpacked static folder that are no longer in the jar, except the firmware
+     * uploaded for OTA (static/ota). Returns how many files were deleted.
+     * @param resources jar entries of the static folder, as "static/panel/index.html"
+     */
+    static int removeStaleFiles(Path base, String staticFolder, Set<String> resources) throws IOException {
+        Path staticDir = base.resolve(staticFolder);
+        if (!Files.isDirectory(staticDir)) {
+            return 0;
+        }
+        Path otaDir = staticDir.resolve("ota");
+        List<Path> stale = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(staticDir)) {
+            files.filter(Files::isRegularFile)
+                    .filter(file -> !file.startsWith(otaDir))
+                    .filter(file -> !resources.contains(base.relativize(file).toString().replace('\\', '/')))
+                    .forEach(stale::add);
+        }
+        for (Path file : stale) {
+            Files.deleteIfExists(file);
+        }
+        //and the folders left empty (deepest first)
+        List<Path> folders;
+        try (Stream<Path> paths = Files.walk(staticDir)) {
+            folders = paths.filter(Files::isDirectory)
+                    .filter(dir -> !dir.equals(staticDir) && !dir.startsWith(otaDir))
+                    .sorted(Comparator.reverseOrder())
+                    .collect(Collectors.toList());
+        }
+        for (Path dir : folders) {
+            try (Stream<Path> content = Files.list(dir)) {
+                if (content.findAny().isEmpty()) {
+                    Files.delete(dir);
+                }
+            }
+        }
+        if (!stale.isEmpty()) {
+            //called before the logging is configured, as the other startup messages
+            System.out.println("Removed " + stale.size() + " static files of an older version from "
+                    + staticDir + ".");
+        }
+        return stale.size();
+    }
+
+    /**
      * Unpacks all files from staticFolder of jar and puts them to current folder within staticFolder path.
      *
      * @param staticFolder - path to resources
@@ -41,6 +90,9 @@ public final class JarUtil {
             if (staticResources.size() == 0) {
                 return false;
             }
+
+            //files of an older version (old admin panel, old panel builds) must not stay online
+            removeStaleFiles(Paths.get(jarPath), staticFolder, new HashSet<>(staticResources));
 
             for (String staticFile : staticResources) {
                 try (InputStream is = JarUtil.class.getResourceAsStream("/" + staticFile)) {
