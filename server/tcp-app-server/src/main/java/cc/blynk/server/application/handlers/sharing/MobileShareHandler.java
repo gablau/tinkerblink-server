@@ -6,7 +6,6 @@ import cc.blynk.server.application.handlers.main.logic.MobileAddPushLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileLogoutLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileSyncLogic;
 import cc.blynk.server.application.handlers.main.logic.dashboard.device.MobileGetDevicesLogic;
-import cc.blynk.server.application.handlers.main.logic.graph.MobileDeleteDeviceDataLogic;
 import cc.blynk.server.application.handlers.main.logic.graph.MobileGetEnhancedGraphDataLogic;
 import cc.blynk.server.application.handlers.sharing.auth.MobileShareStateHolder;
 import cc.blynk.server.application.handlers.sharing.logic.MobileShareHardwareLogic;
@@ -25,6 +24,7 @@ import static cc.blynk.server.core.protocol.enums.Command.HARDWARE;
 import static cc.blynk.server.core.protocol.enums.Command.LOAD_PROFILE_GZIPPED;
 import static cc.blynk.server.core.protocol.enums.Command.LOGOUT;
 import static cc.blynk.server.core.protocol.enums.Command.PING;
+import static cc.blynk.server.internal.CommonByteBufUtil.notAllowed;
 
 /**
  * The Blynk Project.
@@ -65,7 +65,8 @@ public class MobileShareHandler extends BaseSimpleChannelInboundHandler<StringMe
                 MobileGetEnhancedGraphDataLogic.messageReceived(holder, ctx, state, msg);
                 break;
             case GET_DEVICES :
-                MobileGetDevicesLogic.messageReceived(ctx, state.user, msg);
+                //never the device tokens: with a token anyone can drive the device through the HTTP API
+                MobileGetDevicesLogic.messageReceived(ctx, state.user, msg, false);
                 break;
             case PING :
                 PingLogic.messageReceived(ctx, msg.id);
@@ -77,7 +78,8 @@ public class MobileShareHandler extends BaseSimpleChannelInboundHandler<StringMe
                 MobileLogoutLogic.messageReceived(ctx, state.user, msg);
                 break;
             case DELETE_DEVICE_DATA :
-                MobileDeleteDeviceDataLogic.messageReceived(holder, ctx, state, msg);
+                //a shared access never deletes the history of the owner's devices
+                ctx.writeAndFlush(notAllowed(msg.id), ctx.voidPromise());
                 break;
         }
     }

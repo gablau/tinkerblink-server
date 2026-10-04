@@ -21,6 +21,12 @@ public final class MobileGetDevicesLogic {
     }
 
     public static void messageReceived(ChannelHandlerContext ctx, User user, StringMessage message) {
+        messageReceived(ctx, user, message, true);
+    }
+
+    //withTokens false for shared accesses and assigned projects
+    public static void messageReceived(ChannelHandlerContext ctx, User user, StringMessage message,
+                                       boolean withTokens) {
         int dashId = Integer.parseInt(message.body);
 
         DashBoard dash = user.profile.getDashByIdOrThrow(dashId);
@@ -29,7 +35,7 @@ public final class MobileGetDevicesLogic {
         if (dash.devices == null || dash.devices.length == 0) {
             devicesJson = "[]";
         } else {
-            DeviceStatusDTO[] deviceStatusDTOS = DeviceStatusDTO.transform(dash.devices);
+            DeviceStatusDTO[] deviceStatusDTOS = DeviceStatusDTO.transform(dash.devices, withTokens);
             devicesJson = JsonParser.toJson(deviceStatusDTOS);
         }
 

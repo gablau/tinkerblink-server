@@ -34,10 +34,15 @@ public class DeviceStatusDTO {
     public final boolean isUserIcon;
 
     public DeviceStatusDTO(Device device) {
+        this(device, true);
+    }
+
+    //withToken false: for shared accesses and assigned projects, which must not get the device tokens
+    public DeviceStatusDTO(Device device, boolean withToken) {
         this.id = device.id;
         this.name = device.name;
         this.boardType = device.boardType;
-        this.token = device.token;
+        this.token = withToken ? device.token : null;
         this.vendor = device.vendor;
         this.connectionType = device.connectionType;
         this.status = device.status;
@@ -50,9 +55,13 @@ public class DeviceStatusDTO {
     }
 
     public static DeviceStatusDTO[] transform(Device[] devices) {
+        return transform(devices, true);
+    }
+
+    public static DeviceStatusDTO[] transform(Device[] devices, boolean withTokens) {
         DeviceStatusDTO[] deviceStatusDTO = new DeviceStatusDTO[devices.length];
         for (int i = 0; i < devices.length; i++) {
-            deviceStatusDTO[i] = new DeviceStatusDTO(devices[i]);
+            deviceStatusDTO[i] = new DeviceStatusDTO(devices[i], withTokens);
         }
         return deviceStatusDTO;
     }
