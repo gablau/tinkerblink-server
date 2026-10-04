@@ -117,6 +117,9 @@ Percorsi relativi a `/admin/api`.
 | GET | `/users/{email}/projects` | progetti e device di un utente |
 | GET | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | mostra il token di un device |
 | POST | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | rigenera il token di un device |
+| GET | `/assignments` | progetti assegnati ad altri utenti |
+| POST | `/assignments` | assegna un progetto (o cambia il permesso) |
+| DELETE | `/assignments/{viewer}/{owner}/{dashId}` | revoca un'assegnazione |
 | GET | `/devices` | tutti i device di tutti gli utenti |
 | GET | `/status` | stato del server |
 | GET | `/config` | configurazione, con i segreti mascherati |
@@ -208,7 +211,9 @@ Cancella l'utente:
 - chiude tutte le sue connessioni (app, accessi condivisi, device);
 - invalida subito i token dei device e di sharing dei suoi progetti;
 - sposta il file `.user` nella cartella `deleted/` della cartella dati (recuperabile a mano);
-- cancella lo storico dei dati su disco e, con il database attivo, le sue righe.
+- cancella lo storico dei dati su disco e, con il database attivo, le sue righe;
+- toglie le assegnazioni dei suoi progetti ad altri utenti (le loro app si ricollegano) e quelle
+  dei progetti assegnati a lui.
 
 Risposta:
 
@@ -290,6 +295,74 @@ aggiornato al nuovo token).
 ```
 
 Errore `404`: utente, progetto o device inesistente.
+
+### Progetti assegnati ad altri utenti
+
+Un progetto di un utente (il proprietario) può essere assegnato a un altro utente (lo spettatore):
+lo spettatore lo vede nella sua app, con il suo login, insieme ai suoi progetti. Funziona con l'app
+originale senza modifiche. Le assegnazioni stanno in `project_assignments.json` nella cartella
+dati; i file `.user` non cambiano (la 0.41.17 le ignora).
+
+Cosa può fare lo spettatore nell'app:
+
+| | Solo visualizzazione | Controllo |
+|---|---|---|
+| vedere valori, grafici, storico, stato dei device | sì | sì |
+| ricevere gli aggiornamenti in tempo reale | sì | sì |
+| usare pulsanti, slider e gli altri comandi verso i device | no (`NOT_ALLOWED`) | sì |
+| modificare il progetto, i widget, i device, i report | no | no |
+| cancellare il progetto o lo storico, vedere o rigenerare i token | no | no |
+
+Note per l'app:
+
+- l'app originale non sa che il progetto non è suo: mostra comunque il pulsante di modifica; se lo
+  spettatore modifica qualcosa, il server risponde `NOT_ALLOWED` e la modifica resta solo sul
+  telefono fino al prossimo caricamento del profilo;
+- nel profilo (`LOAD_PROFILE_GZIPPED`) i progetti assegnati sono scritti come per l'accesso
+  condiviso (niente token, stato e IP dei device) e hanno in più
+  `"assigned": {"owner": "<email>", "control": true|false}`: l'app originale lo ignora, una nuova
+  app può usarlo per nascondere la modifica;
+- l'attivazione di un progetto assegnato con controllo attiva il progetto del proprietario (serve
+  perché i comandi arrivino ai device); la disattivazione non cambia nulla per il proprietario;
+- ogni assegnazione, cambio di permesso o revoca scollega le app dello spettatore, che si
+  ricollegano e ricaricano il profilo;
+- se il proprietario cancella il progetto o il suo account, le assegnazioni spariscono e le app
+  degli spettatori vengono scollegate allo stesso modo.
+
+### GET /assignments
+
+```json
+[
+  {
+    "viewer": "luca@example.com",
+    "owner": "mario@example.com",
+    "dashId": 873636177,
+    "projectName": "Irrigazione",
+    "control": false,
+    "active": true
+  }
+]
+```
+
+`active` è `false` quando l'assegnazione non ha effetto: proprietario o progetto cancellati, oppure
+lo spettatore ha un suo progetto (o un altro progetto assegnato) con lo stesso id. L'app identifica
+i progetti solo per id, quindi in caso di conflitto vince il progetto dello spettatore.
+
+### POST /assignments
+
+```json
+{ "viewer": "luca@example.com", "owner": "mario@example.com", "dashId": 873636177, "control": false }
+```
+
+Crea l'assegnazione o, se esiste già, ne cambia il permesso. Risposta: l'assegnazione nel formato
+di `GET /assignments`.
+
+Errori `400`: utente inesistente, spettatore uguale al proprietario, progetto inesistente, id già
+usato da un progetto dello spettatore o da un altro progetto assegnato a lui.
+
+### DELETE /assignments/{viewer}/{owner}/{dashId}
+
+Revoca l'assegnazione. Risposta `{ "email": "<viewer>" }`; `404` se non esiste.
 
 ### GET /devices
 
