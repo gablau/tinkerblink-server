@@ -112,8 +112,9 @@ Firewall: la 9443 resta aperta (app originale e device in TLS), la 8080 solo dal
 
 Utente dedicato, nessun privilegio, scrittura solo nelle cartelle che servono. Il jar è
 `server/launcher/target/server-<versione>.jar`, copiato come `/opt/blynk/server.jar`. La cartella del jar
-deve essere scrivibile: al primo avvio il server vi estrae `static/` (pannello, favicon, firmware
-OTA).
+deve essere scrivibile: a ogni avvio il server vi estrae `static/` (pannello, favicon, pagine di
+reset) e cancella i file statici di versioni precedenti, compreso il vecchio pannello della 0.41.17;
+i firmware caricati per l'OTA (`static/ota/`) restano.
 
 ```ini
 # /etc/systemd/system/blynk.service

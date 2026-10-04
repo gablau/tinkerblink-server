@@ -5,8 +5,9 @@ API JSON usata dal nuovo pannello admin (fase 5, vedi [PIANO.md](PIANO.md)). Cod
 endpoint, `AdminDto.java` per i corpi JSON); test in `AdminApiTest` (integrazione) e
 `AdminApiLogicTest`.
 
-Il vecchio pannello ng-admin e le sue API (`/admin/users`, `/admin/stats`, `/admin/config`...)
-restano finché la nuova interfaccia non li sostituisce (passo 4 del piano).
+Il vecchio pannello ng-admin e le sue API (`/admin/users`, `/admin/stats`, `/admin/config`,
+`/admin/hardwareInfo`) sono stati tolti con la versione 0.50.0. Restano, fuori da questa API,
+il login e il logout del pannello e gli endpoint OTA (`/admin/ota/...`).
 
 ## Dove risponde
 
@@ -117,6 +118,7 @@ Percorsi relativi a `/admin/api`.
 | GET | `/users/{email}/projects` | progetti e device di un utente |
 | GET | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | mostra il token di un device |
 | POST | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | rigenera il token di un device |
+| PUT | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | dà al device un token scelto |
 | GET | `/assignments` | progetti assegnati ad altri utenti |
 | POST | `/assignments` | assegna un progetto (o cambia il permesso) |
 | DELETE | `/assignments/{viewer}/{owner}/{dashId}` | revoca un'assegnazione |
@@ -427,6 +429,19 @@ non esiste.
 ### GET /sharelinks/{token}/qr
 
 Immagine PNG 300×300 del QR del link (`image/png`); `404` se non esiste.
+
+### PUT /users/{email}/projects/{dashId}/devices/{deviceId}/token
+
+```json
+{ "token": "il-token-gia-nel-firmware" }
+```
+
+Dà al device un token scelto: per esempio il token già programmato nel firmware di un device,
+dopo aver ricreato il progetto, senza riprogrammarlo. Il vecchio token smette di funzionare e il
+device collegato viene scollegato. Da 8 a 64 caratteri tra lettere, cifre, `-` e `_`. Risposta come
+`POST` (il token). Errori: `400` token non valido o già usato da un altro device, `404` utente,
+progetto o device inesistente. Sostituisce `/admin/users/token/assign` e `/token/force` del
+vecchio pannello.
 
 ### GET /devices
 

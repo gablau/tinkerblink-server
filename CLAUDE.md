@@ -44,7 +44,8 @@ server/
   core/                    modello (User, Profile, DashBoard, widget), DAO, protocollo, Holder,
                            DB opzionale (Postgres), reporting, worker
   http-core/               mini framework HTTP su Netty (@Path, @GET…), file statici, upload
-  http-admin/              pannello admin (ng-admin/AngularJS in resources/static) e API /admin
+  http-admin/              pannello admin: interfaccia React in admin-ui/, API /admin/api
+                           (AdminApiLogic), upload OTA
   http-api/                HTTP API dei device (/{token}/get, update, notify…), reset password,
                            WebSocket
   tcp-app-server/          comandi dell'app (handlers/main/logic/**) e dello sharing
