@@ -12,11 +12,7 @@ import cc.blynk.server.Holder;
 import cc.blynk.server.admin.http.api.AdminApiLogic;
 import cc.blynk.server.admin.http.handlers.AdminSecurityHeadersHandler;
 import cc.blynk.server.admin.http.handlers.IpFilterHandler;
-import cc.blynk.server.admin.http.logic.ConfigsLogic;
-import cc.blynk.server.admin.http.logic.HardwareStatsLogic;
 import cc.blynk.server.admin.http.logic.OTALogic;
-import cc.blynk.server.admin.http.logic.StatsLogic;
-import cc.blynk.server.admin.http.logic.UsersLogic;
 import cc.blynk.server.api.http.handlers.BaseHttpAndBlynkUnificationHandler;
 import cc.blynk.server.api.http.handlers.BaseWebSocketUnificator;
 import cc.blynk.server.api.http.logic.HttpAPILogic;
@@ -113,10 +109,6 @@ public class MobileAndHttpsServer extends BaseServer {
         //admin API handlers
         var adminApiLogic = new AdminApiLogic(holder, rootPath);
         var otaLogic = new OTALogic(holder, rootPath);
-        var usersLogic = new UsersLogic(holder, rootPath);
-        var statsLogic = new StatsLogic(holder, rootPath);
-        var configsLogic = new ConfigsLogic(holder, rootPath);
-        var hardwareStatsLogic = new HardwareStatsLogic(holder, rootPath);
         var adminAuthHandler = new AdminAuthHandler(holder, rootPath);
         var authCookieHandler = new AuthCookieHandler(holder.sessionDao);
         //the new panel (admin-ui) shows its own login page when the API answers 401
@@ -177,10 +169,6 @@ public class MobileAndHttpsServer extends BaseServer {
                 pipeline.addLast(new StaticFileHandler(holder.props, new NoCacheStaticFile("/static")))
                         .addLast(adminApiLogic)
                         .addLast(otaLogic)
-                        .addLast(usersLogic)
-                        .addLast(statsLogic)
-                        .addLast(configsLogic)
-                        .addLast(hardwareStatsLogic)
                         .addLast(httpAPILogic)
                         .addLast(noMatchHandler)
                         .remove(this);

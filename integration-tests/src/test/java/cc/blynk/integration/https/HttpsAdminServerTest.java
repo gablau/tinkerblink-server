@@ -5,11 +5,7 @@ import cc.blynk.integration.MyHostVerifier;
 import cc.blynk.integration.TestUtil;
 import cc.blynk.integration.model.http.ResponseUserEntity;
 import cc.blynk.integration.model.tcp.ClientPair;
-import cc.blynk.integration.model.tcp.TestAppClient;
-import cc.blynk.integration.model.tcp.TestHardClient;
 import cc.blynk.server.core.model.auth.User;
-import cc.blynk.server.core.model.device.Device;
-import cc.blynk.server.core.model.serialization.JsonParser;
 import cc.blynk.server.servers.BaseServer;
 import cc.blynk.server.servers.application.MobileAndHttpsServer;
 import cc.blynk.server.servers.hardware.HardwareAndHttpAPIServer;
@@ -46,20 +42,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cc.blynk.integration.TestUtil.b;
-import static cc.blynk.integration.TestUtil.ok;
-import static cc.blynk.server.core.protocol.enums.Command.HARDWARE;
-import static cc.blynk.server.core.protocol.model.messages.MessageFactory.produce;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.after;
-import static org.mockito.Mockito.timeout;
-import static org.mockito.Mockito.verify;
 
 /**
  * The Blynk Project.
@@ -115,17 +102,6 @@ public class HttpsAdminServerTest extends BaseTest {
     @Override
     public String getDataFolder() {
         return getRelativeDataFolder("/profiles");
-    }
-
-    @Test
-    public void testGetOnExistingUser() throws Exception {
-        String testUser = "dima@dima.ua";
-        HttpPut request = new HttpPut(httpsAdminServerUrl + "/users/" + "xxx/" + testUser);
-        request.setEntity(new StringEntity(new ResponseUserEntity("123").toString(), ContentType.APPLICATION_JSON));
-
-        try (CloseableHttpResponse response = httpclient.execute(request)) {
-            assertEquals(404, response.getStatusLine().getStatusCode());
-        }
     }
 
     @Test
@@ -205,10 +181,10 @@ public class HttpsAdminServerTest extends BaseTest {
         }
 
         //the old cookie no longer works, even if a client keeps it
-        HttpGet request = new HttpGet(httpsAdminServerUrl + "/users/" + admin.email + "-" + AppNameUtil.BLYNK);
+        HttpGet request = new HttpGet(httpsAdminServerUrl + "/api/session");
         request.setHeader("Cookie", session);
         try (CloseableHttpResponse response = httpclient.execute(request)) {
-            assertEquals(404, response.getStatusLine().getStatusCode());
+            assertEquals(401, response.getStatusLine().getStatusCode());
         }
     }
 
@@ -221,30 +197,26 @@ public class HttpsAdminServerTest extends BaseTest {
     }
 
     @Test
-    public void testGetUserFromAdminPageNoAccess() throws Exception {
-        String testUser = "dmitriy@blynk.cc";
-        String appName = "Blynk";
-        HttpGet request = new HttpGet(httpsAdminServerUrl + "/users/" + testUser + "-" + appName);
+    public void testApiRefusedWithoutSession() throws Exception {
+        HttpGet request = new HttpGet(httpsAdminServerUrl + "/api/users");
 
         try (CloseableHttpResponse response = httpclient.execute(request)) {
-            assertEquals(404, response.getStatusLine().getStatusCode());
+            assertEquals(401, response.getStatusLine().getStatusCode());
         }
     }
 
     @Test
-    public void testGetUserFromAdminPageNoAccessWithFakeCookie() throws Exception {
-        String testUser = "dmitriy@blynk.cc";
-        String appName = "Blynk";
-        HttpGet request = new HttpGet(httpsAdminServerUrl + "/users/" + testUser + "-" + appName);
+    public void testApiRefusedWithFakeCookie() throws Exception {
+        HttpGet request = new HttpGet(httpsAdminServerUrl + "/api/users");
         request.setHeader("Cookie", "session=123");
 
         try (CloseableHttpResponse response = httpclient.execute(request)) {
-            assertEquals(404, response.getStatusLine().getStatusCode());
+            assertEquals(401, response.getStatusLine().getStatusCode());
         }
     }
 
     @Test
-    public void testGetUserFromAdminPageNoAccessWithFakeCookie2() throws Exception {
+    public void testApiRefusedWithFakeCookieWhileAnotherSessionExists() throws Exception {
         login(admin.email, admin.pass);
 
         SSLContext sslcontext = TestUtil.initUnsecuredSSLContext();
@@ -256,32 +228,11 @@ public class HttpsAdminServerTest extends BaseTest {
                 .build();
 
 
-        String testUser = "dmitriy@blynk.cc";
-        String appName = "Blynk";
-        HttpGet request = new HttpGet(httpsAdminServerUrl + "/users/" + testUser + "-" + appName);
+        HttpGet request = new HttpGet(httpsAdminServerUrl + "/api/users");
         request.setHeader("Cookie", "session=123");
 
         try (CloseableHttpResponse response = httpclient2.execute(request)) {
-            assertEquals(404, response.getStatusLine().getStatusCode());
-        }
-    }
-
-    @Test
-    public void testGetUserFromAdminPage() throws Exception {
-        login(admin.email, admin.pass);
-        String testUser = "dmitriy@blynk.cc";
-        String appName = "Blynk";
-        HttpGet request = new HttpGet(httpsAdminServerUrl + "/users/" + testUser + "-" + appName);
-
-        try (CloseableHttpResponse response = httpclient.execute(request)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-            String jsonProfile = TestUtil.consumeText(response);
-            assertNotNull(jsonProfile);
-            User user = JsonParser.readAny(jsonProfile, User.class);
-            assertNotNull(user);
-            assertEquals(testUser, user.email);
-            assertNotNull(user.profile.dashBoards);
-            assertEquals(5, user.profile.dashBoards.length);
+            assertEquals(401, response.getStatusLine().getStatusCode());
         }
     }
 
@@ -305,116 +256,6 @@ public class HttpsAdminServerTest extends BaseTest {
     }
 
     @Test
-    public void testChangeUsernameChangesPassToo() throws Exception {
-        login(admin.email, admin.pass);
-
-        User user;
-        HttpGet getUserRequest = new HttpGet(httpsAdminServerUrl + "/users/admin@blynk.cc-Blynk");
-        try (CloseableHttpResponse response = httpclient.execute(getUserRequest)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-            String userProfile = TestUtil.consumeText(response);
-            assertNotNull(userProfile);
-            user = JsonParser.parseUserFromString(userProfile);
-            assertEquals(admin.email, user.email);
-        }
-
-        user.email = "123@blynk.cc";
-
-        //we are no allowed to change username without cahnged password
-        HttpPut changeUserNameRequestWrong = new HttpPut(httpsAdminServerUrl + "/users/admin@blynk.cc-Blynk");
-        changeUserNameRequestWrong.setEntity(new StringEntity(user.toString(), ContentType.APPLICATION_JSON));
-        try (CloseableHttpResponse response = httpclient.execute(changeUserNameRequestWrong)) {
-            assertEquals(400, response.getStatusLine().getStatusCode());
-        }
-
-        user.pass = "123";
-        HttpPut changeUserNameRequestCorrect = new HttpPut(httpsAdminServerUrl + "/users/admin@blynk.cc-Blynk");
-        changeUserNameRequestCorrect.setEntity(new StringEntity(user.toString(), ContentType.APPLICATION_JSON));
-        try (CloseableHttpResponse response = httpclient.execute(changeUserNameRequestCorrect)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-        }
-
-        HttpGet getNonExistingUserRequest = new HttpGet(httpsAdminServerUrl + "/users/admin@blynk.cc-Blynk");
-        try (CloseableHttpResponse response = httpclient.execute(getNonExistingUserRequest)) {
-            assertEquals(404, response.getStatusLine().getStatusCode());
-        }
-
-        HttpGet getUserRequest2 = new HttpGet(httpsAdminServerUrl + "/users/123@blynk.cc-Blynk");
-        try (CloseableHttpResponse response = httpclient.execute(getUserRequest2)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-            String userProfile = TestUtil.consumeText(response);
-            assertNotNull(userProfile);
-            user = JsonParser.parseUserFromString(userProfile);
-            assertEquals("123@blynk.cc", user.email);
-            assertEquals(SHA256Util.makeHash("123", user.email), user.pass);
-        }
-    }
-
-    @Test
-    public void testUpdateUser() throws Exception {
-        login(admin.email, admin.pass);
-
-        clientPair.appClient.deactivate(1);
-        clientPair.appClient.verifyResult(ok(1));
-
-        User user;
-        HttpGet getUserRequest = new HttpGet(httpsAdminServerUrl + "/users/" + getUserName() + "-Blynk");
-        try (CloseableHttpResponse response = httpclient.execute(getUserRequest)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-            String userProfile = TestUtil.consumeText(response);
-            assertNotNull(userProfile);
-            user = JsonParser.parseUserFromString(userProfile);
-            assertEquals(getUserName(), user.email);
-        }
-
-        user.energy = 12333;
-
-        HttpPut changeUserNameRequestCorrect = new HttpPut(httpsAdminServerUrl + "/users/" + getUserName() + "-Blynk");
-        changeUserNameRequestCorrect.setEntity(new StringEntity(user.toString(), ContentType.APPLICATION_JSON));
-        try (CloseableHttpResponse response = httpclient.execute(changeUserNameRequestCorrect)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-        }
-
-        getUserRequest = new HttpGet(httpsAdminServerUrl + "/users/" + getUserName() + "-Blynk");
-        try (CloseableHttpResponse response = httpclient.execute(getUserRequest)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-            String userProfile = TestUtil.consumeText(response);
-            assertNotNull(userProfile);
-            user = JsonParser.parseUserFromString(userProfile);
-            assertEquals(getUserName(), user.email);
-            assertEquals(12333, user.energy);
-        }
-
-        TestAppClient appClient = new TestAppClient(properties);
-        appClient.start();
-        appClient.login(getUserName(), "1","iOS", "1.10.2");
-        appClient.verifyResult(ok(1));
-
-        appClient.activate(1);
-        appClient.verifyResult(ok(2));
-
-        clientPair.hardwareClient.send("hardware vw 1 112");
-        verify(appClient.responseMock, after(500).never()).channelRead(any(), eq(produce(1, HARDWARE, b("1 vw 1 112"))));
-
-        appClient.reset();
-
-        appClient.send("getDevices 1");
-        Device[] devices = appClient.parseDevices();
-
-        assertNotNull(devices);
-        assertEquals(1, devices.length);
-
-        TestHardClient hardClient2 = new TestHardClient("localhost", tcpHardPort);
-        hardClient2.start();
-
-        hardClient2.login(devices[0].token);
-        hardClient2.verifyResult(ok(1));
-
-        hardClient2.send("hardware vw 1 112");
-        verify(appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(2, HARDWARE, b("1-0 vw 1 112"))));
-    }
-
-    @Test
     public void testGetAdminPage() throws Exception {
         HttpGet request = new HttpGet(httpsAdminServerUrl);
 
@@ -434,7 +275,7 @@ public class HttpsAdminServerTest extends BaseTest {
 
     @Test
     public void getStaticFile() throws Exception {
-        HttpGet request = new HttpGet(httpsAdminServerUrl.replace("admin", "static/admin.html"));
+        HttpGet request = new HttpGet(httpsAdminServerUrl.replace("admin", "static/panel/index.html"));
 
         try (CloseableHttpResponse response = httpclient.execute(request)) {
             assertEquals(200, response.getStatusLine().getStatusCode());
@@ -481,7 +322,7 @@ public class HttpsAdminServerTest extends BaseTest {
         }
 
         for (String url : new String[] {httpServerUrl + "static/favicon.ico",
-                httpsAdminServerUrl.replace("admin", "static/admin.html"), httpsAdminServerUrl + "/users"}) {
+                httpsAdminServerUrl.replace("admin", "static/panel/index.html"), httpsAdminServerUrl + "/api/users"}) {
             HttpGet other = new HttpGet(url);
             other.setHeader("Origin", origin);
             try (CloseableHttpResponse response = httpclient.execute(other)) {
@@ -521,75 +362,6 @@ public class HttpsAdminServerTest extends BaseTest {
 
         try (CloseableHttpResponse response = httpclient.execute(request)) {
             assertEquals(200, response.getStatusLine().getStatusCode());
-        }
-    }
-
-    @Test
-    public void testAssignNewTokenForNonExistingToken() throws Exception {
-        login(admin.email, admin.pass);
-        HttpGet request = new HttpGet(httpsAdminServerUrl + "/users/token/assign?old=123&new=123");
-
-        try (CloseableHttpResponse response = httpclient.execute(request)) {
-            assertEquals(400, response.getStatusLine().getStatusCode());
-        }
-    }
-
-    @Test
-    public void testAssignNewToken() throws Exception {
-        login(admin.email, admin.pass);
-
-        HttpGet request = new HttpGet(httpsAdminServerUrl + "/users/token/assign?old=4ae3851817194e2596cf1b7103603ef8&new=123");
-
-        try (CloseableHttpResponse response = httpclient.execute(request)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-        }
-
-        HttpPut put = new HttpPut(httpServerUrl + "123/update/v10");
-        put.setEntity(new StringEntity("[\"100\"]", ContentType.APPLICATION_JSON));
-
-        try (CloseableHttpResponse response = httpclient.execute(put)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-        }
-
-        HttpGet get = new HttpGet(httpServerUrl + "123/get/v10");
-
-        try (CloseableHttpResponse response = httpclient.execute(get)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-            List<String> values = TestUtil.consumeJsonPinValues(response);
-            assertEquals(1, values.size());
-            assertEquals("100", values.get(0));
-        }
-
-        request = new HttpGet(httpsAdminServerUrl + "/users/token/assign?old=4ae3851817194e2596cf1b7103603ef8&new=124");
-
-        try (CloseableHttpResponse response = httpclient.execute(request)) {
-            assertEquals(400, response.getStatusLine().getStatusCode());
-        }
-    }
-
-    @Test
-    public void testForceAssignNewToken() throws Exception {
-        login(admin.email, admin.pass);
-        HttpGet request = new HttpGet(httpsAdminServerUrl + "/users/token/force?email=dmitriy@blynk.cc&app=Blynk&dashId=79780619&deviceId=0&new=123");
-
-        try (CloseableHttpResponse response = httpclient.execute(request)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-        }
-
-        HttpPut put = new HttpPut(httpServerUrl + "123/update/v10");
-        put.setEntity(new StringEntity("[\"100\"]", ContentType.APPLICATION_JSON));
-
-        try (CloseableHttpResponse response = httpclient.execute(put)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-        }
-
-        HttpGet get = new HttpGet(httpServerUrl + "123/get/v10");
-
-        try (CloseableHttpResponse response = httpclient.execute(get)) {
-            assertEquals(200, response.getStatusLine().getStatusCode());
-            List<String> values = TestUtil.consumeJsonPinValues(response);
-            assertEquals(1, values.size());
-            assertEquals("100", values.get(0));
         }
     }
 

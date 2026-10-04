@@ -11,10 +11,8 @@ import io.netty.handler.codec.http.HttpVersion;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 
-import static cc.blynk.core.http.utils.ListUtils.subList;
 import static cc.blynk.utils.http.MediaType.APPLICATION_JSON;
 import static cc.blynk.utils.http.MediaType.TEXT_PLAIN;
 import static io.netty.handler.codec.http.HttpHeaderNames.CONNECTION;
@@ -140,11 +138,6 @@ public final class Response extends DefaultFullHttpResponse {
         return ok(JsonParser.toJson(dashBoard));
     }
 
-    public static Response ok(List<?> list, int page, int size) {
-        String data = JsonParser.toJson(subList(list, page, size));
-        return ok(data == null ? "[]" : data);
-    }
-
     public static Response ok(Map<?, ?> map) {
         String data = JsonParser.toJson(map);
         return ok(data == null ? "{}" : data);
@@ -155,8 +148,4 @@ public final class Response extends DefaultFullHttpResponse {
         return ok(data == null ? "[]" : data);
     }
 
-    public static Response appendTotalCountHeader(Response response, int count) {
-        response.headers().set("X-Total-Count", count);
-        return response;
-    }
 }
