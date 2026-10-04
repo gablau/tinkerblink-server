@@ -1,12 +1,19 @@
 package cc.blynk.server.application.handlers.main.logic;
 
+import cc.blynk.server.Holder;
 import cc.blynk.server.application.handlers.main.auth.MobileStateHolder;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.Profile;
+import cc.blynk.server.core.model.auth.ProjectAssignment;
+import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.protocol.model.messages.MessageBase;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
+import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.StringUtils;
 import io.netty.channel.ChannelHandlerContext;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static cc.blynk.server.core.model.serialization.JsonParser.gzipDash;
 import static cc.blynk.server.core.model.serialization.JsonParser.gzipProfile;
@@ -26,13 +33,15 @@ public final class MobileLoadProfileGzippedLogic {
     private MobileLoadProfileGzippedLogic() {
     }
 
-    public static void messageReceived(ChannelHandlerContext ctx, MobileStateHolder state, StringMessage message) {
+    public static void messageReceived(Holder holder, ChannelHandlerContext ctx,
+                                       MobileStateHolder state, StringMessage message) {
         //load all
         int msgId = message.id;
 
         if (message.body.length() == 0) {
             Profile profile = state.user.profile;
-            write(ctx, gzipProfile(profile), msgId);
+            Map<ProjectAssignment, DashBoard> assigned = assignedDashes(holder, state);
+            write(ctx, assigned.isEmpty() ? gzipProfile(profile) : gzipProfile(profile, assigned), msgId);
             return;
         }
 
@@ -46,6 +55,19 @@ public final class MobileLoadProfileGzippedLogic {
             //loading the preview of a published app: app publishing was removed
             ctx.writeAndFlush(notAllowed(msgId), ctx.voidPromise());
         }
+    }
+
+    //the assigned projects that still exist (the owner may have deleted one after the login)
+    private static Map<ProjectAssignment, DashBoard> assignedDashes(Holder holder, MobileStateHolder state) {
+        Map<ProjectAssignment, DashBoard> result = new LinkedHashMap<>();
+        for (ProjectAssignment a : state.assignedDashes.values()) {
+            User owner = holder.userDao.getByName(a.owner, AppNameUtil.BLYNK);
+            DashBoard dash = owner == null ? null : owner.profile.getDashById(a.dashId);
+            if (dash != null) {
+                result.put(a, dash);
+            }
+        }
+        return result;
     }
 
     public static void write(ChannelHandlerContext ctx, byte[] data, int msgId) {

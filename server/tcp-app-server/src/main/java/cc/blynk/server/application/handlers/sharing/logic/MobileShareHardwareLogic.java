@@ -148,6 +148,9 @@ public class MobileShareHardwareLogic extends BaseProcessorHandler {
                     }
                 }
 
+                //users the project is assigned to
+                session.sendToViewers(ctx.channel(), dashId, APP_SYNC, message.id, message.body);
+
                 if (session.sendMessageToHardware(dashId, HARDWARE, message.id, split[1], deviceIds)
                         && !dash.isNotificationsOff) {
                     log.debug("No device in session.");

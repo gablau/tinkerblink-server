@@ -2,10 +2,13 @@ package cc.blynk.server.application.handlers.main.logic.dashboard;
 
 import cc.blynk.server.Holder;
 import cc.blynk.server.application.handlers.main.auth.MobileStateHolder;
+import cc.blynk.server.core.dao.UserKey;
 import cc.blynk.server.core.model.DashBoard;
+import cc.blynk.server.core.model.auth.ProjectAssignment;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
+import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.ArrayUtil;
 import io.netty.channel.ChannelHandlerContext;
 import org.apache.logging.log4j.LogManager;
@@ -60,6 +63,11 @@ public final class MobileDeleteDashLogic {
         });
 
         user.profile.dashBoards = ArrayUtil.remove(user.profile.dashBoards, index, DashBoard.class);
+
+        //users the project was assigned to: their apps reconnect and reload the profile without it
+        for (ProjectAssignment assignment : holder.projectAssignments.removeProject(user.email, dashId)) {
+            holder.sessionDao.closeAppChannelsByUser(new UserKey(assignment.viewer, AppNameUtil.BLYNK));
+        }
     }
 
 }

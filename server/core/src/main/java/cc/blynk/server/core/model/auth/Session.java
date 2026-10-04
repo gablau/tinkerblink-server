@@ -14,6 +14,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -39,8 +40,15 @@ public class Session {
     public final Set<Channel> appChannels = ConcurrentHashMap.newKeySet();
     public final Set<Channel> hardwareChannels = ConcurrentHashMap.newKeySet();
 
+    /**
+     * App connections of other users with projects of this user assigned (ProjectAssignment), with the
+     * ids of those projects. Kept apart from appChannels: they get only the updates of their projects.
+     */
+    private final Map<Channel, Set<Integer>> viewerChannels = new ConcurrentHashMap<>();
+
     private final ChannelFutureListener appRemover = future -> appChannels.remove(future.channel());
     private final ChannelFutureListener hardRemover = future -> hardwareChannels.remove(future.channel());
+    private final ChannelFutureListener viewerRemover = future -> viewerChannels.remove(future.channel());
 
     public Session(EventLoop initialEventLoop) {
         this.initialEventLoop = initialEventLoop;
@@ -78,6 +86,38 @@ public class Session {
     public void addAppChannel(Channel appChannel) {
         if (appChannels.add(appChannel)) {
             appChannel.closeFuture().addListener(appRemover);
+        }
+    }
+
+    public void addViewerChannel(Channel viewerChannel, Set<Integer> dashIds) {
+        if (viewerChannels.put(viewerChannel, Set.copyOf(dashIds)) == null) {
+            viewerChannel.closeFuture().addListener(viewerRemover);
+        }
+    }
+
+    public boolean hasViewers() {
+        return !viewerChannels.isEmpty();
+    }
+
+    public int countViewerChannels() {
+        return viewerChannels.size();
+    }
+
+    private Set<Channel> viewersOf(int dashId, Channel except) {
+        Set<Channel> result = new HashSet<>();
+        for (Map.Entry<Channel, Set<Integer>> entry : viewerChannels.entrySet()) {
+            if (entry.getKey() != except && entry.getValue().contains(dashId)) {
+                result.add(entry.getKey());
+            }
+        }
+        return result;
+    }
+
+    //for the commands from the apps (owner, shared access or another viewer) on an assigned project
+    public void sendToViewers(Channel sendingChannel, int dashId, short cmd, int msgId, String body) {
+        Set<Channel> targets = viewersOf(dashId, sendingChannel);
+        if (!targets.isEmpty()) {
+            send(targets, cmd, msgId, body);
         }
     }
 
@@ -166,17 +206,18 @@ public class Session {
     }
 
     public void sendOfflineMessageToApps(int dashId, int deviceId) {
-        int targetsNum = appChannels.size();
-        if (targetsNum > 0) {
+        Set<Channel> viewers = viewersOf(dashId, null);
+        if (appChannels.size() > 0 || !viewers.isEmpty()) {
             log.trace("Sending device offline message.");
 
             StringMessage deviceOfflineMessage = deviceOffline(dashId, deviceId);
             sendMessageToMultipleReceivers(appChannels, deviceOfflineMessage);
+            sendMessageToMultipleReceivers(viewers, deviceOfflineMessage);
         }
     }
 
     public void sendToApps(short cmd, int msgId, int dashId, int deviceId, String body) {
-        if (isAppConnected()) {
+        if (isAppConnected() || hasViewers()) {
             String finalBody = prependDashIdAndDeviceId(dashId, deviceId, body);
             sendToApps(cmd, msgId, dashId, finalBody);
         }
@@ -184,6 +225,7 @@ public class Session {
 
     public void sendToApps(short cmd, int msgId, int dashId, String finalBody) {
         Set<Channel> targetChannels = filterByDash(dashId);
+        targetChannels.addAll(viewersOf(dashId, null));
 
         int targetsNum = targetChannels.size();
         if (targetsNum > 0) {

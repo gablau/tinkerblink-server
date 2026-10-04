@@ -6,7 +6,9 @@ import cc.blynk.server.application.handlers.main.MobileResetPasswordHandler;
 import cc.blynk.server.application.handlers.sharing.auth.MobileShareLoginHandler;
 import cc.blynk.server.common.handlers.UserNotLoggedHandler;
 import cc.blynk.server.core.ClientIp;
+import cc.blynk.server.core.dao.UserKey;
 import cc.blynk.server.core.model.DashBoard;
+import cc.blynk.server.core.model.auth.ProjectAssignment;
 import cc.blynk.server.core.model.auth.Session;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.protocol.model.messages.appllication.LoginMessage;
@@ -20,6 +22,11 @@ import io.netty.channel.DefaultChannelPipeline;
 import io.netty.channel.SimpleChannelInboundHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 import static cc.blynk.server.core.protocol.enums.Command.BLYNK_INTERNAL;
 import static cc.blynk.server.core.protocol.enums.Command.OUTDATED_APP_NOTIFICATION;
@@ -149,21 +156,24 @@ public class MobileLoginHandler extends SimpleChannelInboundHandler<LoginMessage
 
         var session = holder.sessionDao.getOrCreateSessionByUser(appStateHolder.userKey, channel.eventLoop());
         if (session.isSameEventLoop(channel)) {
-            completeLogin(channel, session, user, messageId, version);
+            completeLogin(channel, session, appStateHolder, messageId, version);
         } else {
             log.debug("Re registering app channel. {}", ctx.channel());
             ReregisterChannelUtil.reRegisterChannel(ctx, session, channelFuture ->
-                    completeLogin(channelFuture.channel(), session, user, messageId, version));
+                    completeLogin(channelFuture.channel(), session, appStateHolder, messageId, version));
         }
     }
 
-    private void completeLogin(Channel channel, Session session, User user, int msgId, Version version) {
+    private void completeLogin(Channel channel, Session session, MobileStateHolder state, int msgId,
+                               Version version) {
+        var user = state.user;
         if (allowStoreIp) {
             user.lastLoggedIP = ClientIp.of(channel);
         }
         user.lastLoggedAt = System.currentTimeMillis();
 
         session.addAppChannel(channel);
+        addAssignedProjects(channel, state);
         channel.writeAndFlush(ok(msgId), channel.voidPromise());
         for (DashBoard dashBoard : user.profile.dashBoards) {
             if (dashBoard.isAppConnectedOn && dashBoard.isActive) {
@@ -182,6 +192,28 @@ public class MobileLoginHandler extends SimpleChannelInboundHandler<LoginMessage
         }
 
         log.info("{} {}-app ({}) joined.", user.email, user.appName, version);
+    }
+
+    /**
+     * Projects of other users assigned to this one: the app gets them with the profile, and this
+     * connection joins the owners' sessions as a viewer of those projects only.
+     */
+    private void addAssignedProjects(Channel channel, MobileStateHolder state) {
+        Map<Integer, ProjectAssignment> assigned = holder.projectAssignments.resolve(state.user, holder.userDao);
+        state.assignedDashes = assigned;
+        if (assigned.isEmpty()) {
+            return;
+        }
+        Map<String, Set<Integer>> byOwner = new HashMap<>();
+        for (ProjectAssignment a : assigned.values()) {
+            byOwner.computeIfAbsent(a.owner, k -> new HashSet<>()).add(a.dashId);
+        }
+        for (Map.Entry<String, Set<Integer>> entry : byOwner.entrySet()) {
+            Session ownerSession = holder.sessionDao.getOrCreateSessionByUser(
+                    new UserKey(entry.getKey(), AppNameUtil.BLYNK), channel.eventLoop());
+            ownerSession.addViewerChannel(channel, entry.getValue());
+        }
+        log.info("{} sees {} assigned projects.", state.user.email, assigned.size());
     }
 
     @Override

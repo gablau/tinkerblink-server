@@ -2,14 +2,17 @@ package cc.blynk.server.handlers.common;
 
 import cc.blynk.server.Holder;
 import cc.blynk.server.core.dao.FileManager;
+import cc.blynk.server.core.dao.ProjectAssignmentDao;
 import cc.blynk.server.core.dao.ReportingDiskDao;
 import cc.blynk.server.core.dao.SessionDao;
 import cc.blynk.server.core.dao.UserDao;
 import cc.blynk.server.core.dao.UserKey;
+import cc.blynk.server.core.model.auth.ProjectAssignment;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.protocol.exceptions.IllegalCommandException;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
 import cc.blynk.server.db.DBManager;
+import cc.blynk.utils.AppNameUtil;
 import io.netty.channel.ChannelHandlerContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -36,12 +39,15 @@ public final class DeleteUserLogic {
 
     private final SessionDao sessionDao;
 
+    private final ProjectAssignmentDao projectAssignments;
+
     public DeleteUserLogic(Holder holder) {
         this.userDao = holder.userDao;
         this.fileManager = holder.fileManager;
         this.reportingDiskDao = holder.reportingDiskDao;
         this.dbManager = holder.dbManager;
         this.sessionDao = holder.sessionDao;
+        this.projectAssignments = holder.projectAssignments;
     }
 
     public void messageReceived(ChannelHandlerContext ctx, User user, StringMessage msg) {
@@ -55,6 +61,12 @@ public final class DeleteUserLogic {
         reportingDiskDao.delete(user);
         dbManager.deleteUser(userKey);
         sessionDao.userSession.remove(userKey);
+        //projects of this user assigned to others: their apps reconnect and reload the profile without them
+        for (ProjectAssignment assignment : projectAssignments.removeUser(user.email)) {
+            if (assignment.owner.equals(user.email)) {
+                sessionDao.closeAppChannelsByUser(new UserKey(assignment.viewer, AppNameUtil.BLYNK));
+            }
+        }
 
         log.info("User {} successfully removed.", user.email);
         ctx.writeAndFlush(ok(msg.id), ctx.voidPromise());

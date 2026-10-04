@@ -4,6 +4,7 @@ import cc.blynk.server.Holder;
 import cc.blynk.server.application.handlers.main.auth.MobileStateHolder;
 import cc.blynk.server.application.handlers.main.logic.MobileActivateDashboardLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileAddPushLogic;
+import cc.blynk.server.application.handlers.main.logic.MobileAssignedProjectLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileDeActivateDashboardLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileGetCloneCodeLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileGetEnergyLogic;
@@ -50,6 +51,7 @@ import cc.blynk.server.application.handlers.main.logic.sharing.MobileRefreshShar
 import cc.blynk.server.application.handlers.main.logic.sharing.MobileShareLogic;
 import cc.blynk.server.common.BaseSimpleChannelInboundHandler;
 import cc.blynk.server.common.handlers.logic.PingLogic;
+import cc.blynk.server.core.model.auth.ProjectAssignment;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
 import cc.blynk.server.core.session.StateHolderBase;
 import cc.blynk.server.handlers.common.DeleteUserLogic;
@@ -125,6 +127,7 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
     public final MobileStateHolder state;
     private final Holder holder;
     private final MobileHardwareLogic hardwareLogic;
+    private final MobileAssignedProjectLogic assignedProjectLogic;
     private final MobileAddPushLogic mobileAddPushLogic;
 
     private MobileHardwareResendFromBTLogic hardwareResendFromBTLogic;
@@ -140,6 +143,7 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
         this.holder = holder;
 
         this.hardwareLogic = new MobileHardwareLogic(holder, state.user.email);
+        this.assignedProjectLogic = new MobileAssignedProjectLogic(holder, hardwareLogic);
         this.mobileAddPushLogic = new MobileAddPushLogic(holder);
         this.deleteUserLogic = new DeleteUserLogic(holder);
     }
@@ -147,6 +151,15 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
     @Override
     public void messageReceived(ChannelHandlerContext ctx, StringMessage msg) {
         holder.stats.incrementAppStat();
+        //commands on a project of another user assigned to this one
+        if (!state.assignedDashes.isEmpty()) {
+            Integer dashId = MobileAssignedProjectLogic.dashIdOf(msg);
+            ProjectAssignment assignment = dashId == null ? null : state.assignedDashes.get(dashId);
+            if (assignment != null) {
+                assignedProjectLogic.messageReceived(ctx, state, assignment, msg);
+                return;
+            }
+        }
         switch (msg.command) {
             case HARDWARE :
                 hardwareLogic.messageReceived(ctx, state, msg);
@@ -164,7 +177,7 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
                 MobileDeActivateDashboardLogic.messageReceived(holder, ctx, state, msg);
                 break;
             case LOAD_PROFILE_GZIPPED :
-                MobileLoadProfileGzippedLogic.messageReceived(ctx, state, msg);
+                MobileLoadProfileGzippedLogic.messageReceived(holder, ctx, state, msg);
                 break;
             case SHARING :
                 MobileShareLogic.messageReceived(holder, ctx, state, msg);

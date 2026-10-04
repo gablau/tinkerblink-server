@@ -136,6 +136,8 @@ public class MobileHardwareLogic extends BaseProcessorHandler {
 
                 //sending to shared dashes and master-master apps
                 session.sendToSharedApps(ctx.channel(), dash.sharedToken, APP_SYNC, message.id, message.body);
+                //and to the users the project is assigned to
+                session.sendToViewers(ctx.channel(), dashId, APP_SYNC, message.id, message.body);
 
                 if (session.sendMessageToHardware(dashId, HARDWARE, message.id, split[1], deviceIds)
                         && !dash.isNotificationsOff) {
@@ -161,6 +163,7 @@ public class MobileHardwareLogic extends BaseProcessorHandler {
 
             //sending to shared dashes and master-master apps
             session.sendToSharedApps(ctx.channel(), dash.sharedToken, APP_SYNC, message.id, message.body);
+            session.sendToViewers(ctx.channel(), dash.id, APP_SYNC, message.id, message.body);
 
             //we need to send syncs not only to main app, but all to all shared apps
             for (Channel channel : session.appChannels) {

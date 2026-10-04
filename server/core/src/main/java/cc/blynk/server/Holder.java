@@ -4,6 +4,7 @@ import cc.blynk.server.core.BlockingIOProcessor;
 import cc.blynk.server.core.ClientIp;
 import cc.blynk.server.core.LoginAttemptLimiter;
 import cc.blynk.server.core.dao.FileManager;
+import cc.blynk.server.core.dao.ProjectAssignmentDao;
 import cc.blynk.server.core.dao.ReportingDiskDao;
 import cc.blynk.server.core.dao.SessionDao;
 import cc.blynk.server.core.dao.TokenManager;
@@ -83,6 +84,8 @@ public class Holder {
 
     public final LoginAttemptLimiter loginAttemptLimiter;
 
+    public final ProjectAssignmentDao projectAssignments;
+
     public final ClientIp clientIp;
 
     public final WebhookNameResolver webhookNameResolver;
@@ -153,6 +156,7 @@ public class Holder {
         this.sslContextHolder = new SslContextHolder(props);
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
         this.loginAttemptLimiter = new LoginAttemptLimiter(serverProperties);
+        this.projectAssignments = new ProjectAssignmentDao(serverProperties.getDataFolder());
         this.clientIp = new ClientIp(serverProperties.getProperty("trusted.proxies"));
         this.webhookNameResolver = new WebhookNameResolver(serverProperties.getProperty("webhooks.allowed.hosts"));
     }
@@ -211,6 +215,7 @@ public class Holder {
         this.sslContextHolder = new SslContextHolder(props);
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
         this.loginAttemptLimiter = new LoginAttemptLimiter(serverProperties);
+        this.projectAssignments = new ProjectAssignmentDao(serverProperties.getDataFolder());
         this.clientIp = new ClientIp(serverProperties.getProperty("trusted.proxies"));
         this.webhookNameResolver = new WebhookNameResolver(serverProperties.getProperty("webhooks.allowed.hosts"));
 

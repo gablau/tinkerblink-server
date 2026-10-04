@@ -70,7 +70,9 @@ public class ReadingWidgetsWorker implements Runnable {
         for (Map.Entry<UserKey, Session> entry : sessionDao.userSession.entrySet()) {
             Session session = entry.getValue();
             //for now checking widgets for active app only
-            if ((allowRunWithoutApp || session.isAppConnected()) && session.isHardwareConnected()) {
+            //viewers of assigned projects count as connected apps
+            if ((allowRunWithoutApp || session.isAppConnected() || session.hasViewers())
+                    && session.isHardwareConnected()) {
                 UserKey userKey = entry.getKey();
                 User user = userDao.users.get(userKey);
                 if (user != null) {

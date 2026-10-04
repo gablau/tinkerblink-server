@@ -4,6 +4,7 @@ import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.DashboardSettings;
 import cc.blynk.server.core.model.Profile;
 import cc.blynk.server.core.model.auth.App;
+import cc.blynk.server.core.model.auth.ProjectAssignment;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.device.Tag;
@@ -17,9 +18,12 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.ObjectWriter;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -31,6 +35,7 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.Map;
 import java.util.StringJoiner;
 import java.util.zip.DeflaterOutputStream;
 
@@ -117,6 +122,44 @@ public final class JsonParser {
 
     public static byte[] gzipProfile(Profile profile) {
         return writeJsonAsCompressedBytes(profileWriter, profile);
+    }
+
+    /**
+     * The profile of the user plus the projects of other users assigned to him, written as for a
+     * shared access (no device tokens) with an extra "assigned" object (owner, control) that the
+     * original app ignores and that tells newer apps the project is not editable.
+     */
+    public static byte[] gzipProfile(Profile profile, Map<ProjectAssignment, DashBoard> assigned) {
+        try {
+            ObjectNode root = MAPPER.valueToTree(profile);
+            JsonNode existing = root.get("dashBoards");
+            ArrayNode dashes = existing instanceof ArrayNode ? (ArrayNode) existing : root.putArray("dashBoards");
+            for (Map.Entry<ProjectAssignment, DashBoard> entry : assigned.entrySet()) {
+                dashes.add(assignedDash(entry.getKey(), entry.getValue()));
+            }
+            return writeJsonAsCompressedBytes(MAPPER.writer(), root);
+        } catch (Exception e) {
+            log.error("Error writing profile with assigned projects.", e);
+            return null;
+        }
+    }
+
+    //one assigned project, as in gzipProfile(profile, assigned)
+    public static byte[] gzipAssignedDash(ProjectAssignment assignment, DashBoard dash) {
+        try {
+            return writeJsonAsCompressedBytes(MAPPER.writer(), assignedDash(assignment, dash));
+        } catch (Exception e) {
+            log.error("Error writing assigned project.", e);
+            return null;
+        }
+    }
+
+    private static ObjectNode assignedDash(ProjectAssignment assignment, DashBoard dash) throws IOException {
+        ObjectNode node = (ObjectNode) MAPPER.readTree(restrictiveDashWriter.writeValueAsString(dash));
+        node.putObject("assigned")
+                .put("owner", assignment.owner)
+                .put("control", assignment.control);
+        return node;
     }
 
     private static byte[] writeJsonAsCompressedBytes(ObjectWriter objectWriter, Object o) {
