@@ -27,6 +27,7 @@ import static io.netty.handler.codec.http.HttpResponseStatus.INTERNAL_SERVER_ERR
 import static io.netty.handler.codec.http.HttpResponseStatus.MOVED_PERMANENTLY;
 import static io.netty.handler.codec.http.HttpResponseStatus.NOT_FOUND;
 import static io.netty.handler.codec.http.HttpResponseStatus.OK;
+import static io.netty.handler.codec.http.HttpResponseStatus.UNAUTHORIZED;
 import static io.netty.handler.codec.http.HttpVersion.HTTP_1_1;
 
 /**
@@ -77,6 +78,10 @@ public final class Response extends DefaultFullHttpResponse {
 
     public static Response notFound() {
         return new Response(HTTP_1_1, NOT_FOUND);
+    }
+
+    public static Response unauthorized(String error) {
+        return new Response(HTTP_1_1, UNAUTHORIZED, error, PLAIN_TEXT);
     }
 
     public static Response forbidden() {

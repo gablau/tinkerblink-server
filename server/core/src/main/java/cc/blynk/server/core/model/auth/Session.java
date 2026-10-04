@@ -256,6 +256,31 @@ public class Session {
         }
     }
 
+    //app connections of the owner (password login), without the shared ones
+    public int countOwnerAppChannels() {
+        int count = 0;
+        for (Channel channel : appChannels) {
+            if (!isSharedAccess(channel)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    //after a password change: the owner's apps must log in again, shared accesses stay
+    public void closeOwnerAppChannels() {
+        for (Channel channel : appChannels) {
+            if (!isSharedAccess(channel)) {
+                channel.close();
+            }
+        }
+    }
+
+    private static boolean isSharedAccess(Channel channel) {
+        BaseSimpleChannelInboundHandler appHandler = channel.pipeline().get(BaseSimpleChannelInboundHandler.class);
+        return appHandler != null && appHandler.getState().isSharedAccess();
+    }
+
     public void closeAll() {
         hardwareChannels.forEach(io.netty.channel.Channel::close);
         appChannels.forEach(io.netty.channel.Channel::close);

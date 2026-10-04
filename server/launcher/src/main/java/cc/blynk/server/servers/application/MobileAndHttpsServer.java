@@ -9,6 +9,7 @@ import cc.blynk.core.http.handlers.StaticFileEdsWith;
 import cc.blynk.core.http.handlers.StaticFileHandler;
 import cc.blynk.core.http.handlers.url.UrlReWriterHandler;
 import cc.blynk.server.Holder;
+import cc.blynk.server.admin.http.api.AdminApiLogic;
 import cc.blynk.server.admin.http.handlers.IpFilterHandler;
 import cc.blynk.server.admin.http.logic.ConfigsLogic;
 import cc.blynk.server.admin.http.logic.HardwareStatsLogic;
@@ -106,6 +107,7 @@ public class MobileAndHttpsServer extends BaseServer {
         var webAppMessageEncoder = new WSMessageEncoder();
 
         //admin API handlers
+        var adminApiLogic = new AdminApiLogic(holder, rootPath);
         var otaLogic = new OTALogic(holder, rootPath);
         var usersLogic = new UsersLogic(holder, rootPath);
         var statsLogic = new StatsLogic(holder, rootPath);
@@ -165,6 +167,7 @@ public class MobileAndHttpsServer extends BaseServer {
 
                 pipeline.remove(StaticFileHandler.class);
                 pipeline.addLast(new StaticFileHandler(holder.props, new NoCacheStaticFile("/static")))
+                        .addLast(adminApiLogic)
                         .addLast(otaLogic)
                         .addLast(usersLogic)
                         .addLast(statsLogic)

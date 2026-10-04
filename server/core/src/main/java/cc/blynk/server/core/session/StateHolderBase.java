@@ -24,6 +24,11 @@ public abstract class StateHolderBase {
 
     public abstract boolean contains(String sharedToken);
 
+    //true for the app connections opened with a share token instead of the owner's password
+    public boolean isSharedAccess() {
+        return false;
+    }
+
     public abstract boolean isSameDash(int inDashId);
 
     public abstract boolean isSameDevice(int deviceId);

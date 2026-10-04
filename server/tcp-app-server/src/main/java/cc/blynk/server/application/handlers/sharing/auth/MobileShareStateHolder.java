@@ -27,6 +27,11 @@ public final class MobileShareStateHolder extends MobileStateHolder {
     }
 
     @Override
+    public boolean isSharedAccess() {
+        return true;
+    }
+
+    @Override
     public boolean isSameDash(int inDashId) {
         return this.dashId == inDashId;
     }
