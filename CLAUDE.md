@@ -36,7 +36,7 @@ Lingua di lavoro: italiano. Codice, commenti nel codice e messaggi di commit in 
 ## Struttura
 
 ```
-pom.xml                    parent Maven (versioni delle dipendenze), 0.41.18-SNAPSHOT
+pom.xml                    parent Maven (versioni delle dipendenze), 0.50.0
 server/
   utils/                   proprietà (*.properties), hash, token, validatori, strutture dati
   notifications/           email, push (ntfy: NtfyWrapper, configurato con ntfy.* in

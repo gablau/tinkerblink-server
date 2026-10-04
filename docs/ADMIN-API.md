@@ -373,7 +373,7 @@ ordinati per proprietario, progetto e id. Serve alla pagina "Device online".
 
 ```json
 {
-  "version": "0.41.18-SNAPSHOT",
+  "version": "0.50.0",
   "javaVersion": "21.0.12.1+1-LTS",
   "startedAt": 1791103225249,
   "uptimeMillis": 15067,
