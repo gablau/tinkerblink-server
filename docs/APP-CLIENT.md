@@ -64,6 +64,23 @@ Funziona come prima, con due restrizioni di sicurezza:
   API senza login;
 - `DELETE_DEVICE_DATA` (cancellazione dello storico) risponde `6` NOT_ALLOWED.
 
+Oltre al token classico del progetto (quello di `GET_SHARE_TOKEN`), `SHARE_LOGIN` accetta i
+**link condivisi per persona** creati dal pannello admin. Il loro QR ha il formato dell'app
+originale:
+
+```
+blynk://token/projpriv/<token>?username=<email proprietario>&server=<host>&port=<porta>&dashId=<id>&dashTitle=<nome>
+```
+
+(valori codificati come `android.net.Uri`, spazi `%20`). L'app fa `SHARE_LOGIN` con
+`username` e il token, poi si collega come per qualsiasi accesso condiviso. Differenze:
+
+- un link può essere in **solo visualizzazione**: `HARDWARE` risponde `6` NOT_ALLOWED;
+- funziona anche con lo sharing del progetto spento;
+- quando l'amministratore lo revoca il server chiude la connessione, e il `SHARE_LOGIN`
+  successivo risponde `6` NOT_ALLOWED: l'app deve dire che l'accesso non è più valido invece di
+  ritentare.
+
 ## Progetti assegnati
 
 L'amministratore può assegnare a un utente (lo spettatore) uno o più progetti di altri utenti.

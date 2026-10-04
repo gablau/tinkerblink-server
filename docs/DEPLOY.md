@@ -72,6 +72,7 @@ Da controllare nel file di produzione:
 | `server.ssl.cert`, `server.ssl.key` | certificato vero della 9443 (per esempio quello di Let's Encrypt usato da nginx) |
 | `ntfy.url`, `ntfy.token` (o `ntfy.user` + `ntfy.password`) | facoltative: notifiche push sul server ntfy privato |
 | `tls.log.handshakes` | `true` per i primi giorni (vedi passo 7) |
+| `share.qr.host`, `share.qr.port` | indirizzo e porta con cui le app raggiungono il server da fuori, scritti nei QR dei link condivisi del pannello: `iot.gablau.it` e `9443` |
 
 Le altre nuove proprietà hanno default adatti: `login.attempts.max`, `login.block.minutes`,
 `admin.session.hours`, `webhooks.allowed.hosts`, `http.cors.origins`, `tls.legacy.ciphers`,

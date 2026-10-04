@@ -120,6 +120,10 @@ Percorsi relativi a `/admin/api`.
 | GET | `/assignments` | progetti assegnati ad altri utenti |
 | POST | `/assignments` | assegna un progetto (o cambia il permesso) |
 | DELETE | `/assignments/{viewer}/{owner}/{dashId}` | revoca un'assegnazione |
+| GET | `/sharelinks` | link condivisi per persona |
+| POST | `/sharelinks` | crea un link condiviso |
+| DELETE | `/sharelinks/{token}` | revoca un link condiviso |
+| GET | `/sharelinks/{token}/qr` | immagine PNG del QR del link |
 | GET | `/devices` | tutti i device di tutti gli utenti |
 | GET | `/status` | stato del server |
 | GET | `/config` | configurazione, con i segreti mascherati |
@@ -212,6 +216,7 @@ Cancella l'utente:
 - invalida subito i token dei device e di sharing dei suoi progetti;
 - sposta il file `.user` nella cartella `deleted/` della cartella dati (recuperabile a mano);
 - cancella lo storico dei dati su disco e, con il database attivo, le sue righe;
+- revoca i link condivisi dei suoi progetti;
 - toglie le assegnazioni dei suoi progetti ad altri utenti (le loro app si ricollegano) e quelle
   dei progetti assegnati a lui.
 
@@ -363,6 +368,65 @@ usato da un progetto dello spettatore o da un altro progetto assegnato a lui.
 ### DELETE /assignments/{viewer}/{owner}/{dashId}
 
 Revoca l'assegnazione. Risposta `{ "email": "<viewer>" }`; `404` se non esiste.
+
+### Link condivisi per persona
+
+Un link dà a una persona senza account l'accesso a un progetto, con il QR che l'app originale
+legge da "accesso con QR" (nella schermata di login). È l'accesso condiviso di sempre
+(`SHARE_LOGIN email-proprietario token`), ma ogni link ha il suo token e si revoca da solo:
+
+- ha un nome (per chi è) e un permesso: `control` true (comandi ai device, come lo sharing
+  dell'app) o false (solo visualizzazione: i comandi rispondono `NOT_ALLOWED`);
+- funziona anche se lo sharing del progetto è spento nell'app: il token classico del progetto e i
+  link sono indipendenti;
+- la revoca chiude subito le app collegate con quel link; i link spariscono con il progetto o con
+  il proprietario;
+- come ogni accesso condiviso: niente token dei device, niente cancellazione dello storico, niente
+  modifiche al progetto;
+- salvati in `share_links.json` nella cartella dati; la 0.41.17 li ignora.
+
+Il QR contiene `blynk://token/projpriv/<token>?username=<proprietario>&server=<host>&port=<porta>`
+`&dashId=<id>&dashTitle=<nome progetto>`, con host e porta presi da `share.qr.host` e
+`share.qr.port` (vuoti: `server.host` e `https.port`): devono essere l'indirizzo con cui le app
+raggiungono il server da fuori.
+
+### GET /sharelinks
+
+```json
+[
+  {
+    "token": "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6",
+    "owner": "mario@example.com",
+    "dashId": 873636177,
+    "projectName": "Irrigazione",
+    "name": "Mamma",
+    "control": true,
+    "createdAt": 1791100000000,
+    "connected": 1,
+    "url": "blynk://token/projpriv/a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6?username=mario%40example.com&server=iot.example.com&port=9443&dashId=873636177&dashTitle=Irrigazione"
+  }
+]
+```
+
+`connected` è il numero di app collegate ora con il link; `url` è il testo del QR.
+
+### POST /sharelinks
+
+```json
+{ "owner": "mario@example.com", "dashId": 873636177, "name": "Mamma", "control": true }
+```
+
+Crea il link con un token nuovo e risponde nel formato di `GET /sharelinks`. Errori `400`: utente o
+progetto inesistente, nome vuoto o più lungo di 60 caratteri.
+
+### DELETE /sharelinks/{token}
+
+Revoca il link e scollega le app che lo usano. Risposta `{ "email": "<proprietario>" }`; `404` se
+non esiste.
+
+### GET /sharelinks/{token}/qr
+
+Immagine PNG 300×300 del QR del link (`image/png`); `404` se non esiste.
 
 ### GET /devices
 
