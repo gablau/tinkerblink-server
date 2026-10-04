@@ -16,6 +16,12 @@ import cc.blynk.server.servers.hardware.HardwareAndHttpAPIServer;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.SHA256Util;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
+import com.google.zxing.Result;
+import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
+import com.google.zxing.common.HybridBinarizer;
+import com.google.zxing.qrcode.QRCodeReader;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.config.CookieSpecs;
 import org.apache.http.client.config.RequestConfig;
@@ -38,7 +44,10 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Map;
 
 import static cc.blynk.integration.TestUtil.invalidToken;
 import static cc.blynk.integration.TestUtil.ok;
@@ -307,6 +316,51 @@ public class AdminApiTest extends BaseTest {
         assertEquals(200, call(csrf(new HttpDelete(delete))).status);
         assertEquals(404, call(csrf(new HttpDelete(delete))).status);
         assertEquals(0, call(new HttpGet(api + "/assignments")).json().size());
+    }
+
+    @Test
+    public void personalShareLinks() throws Exception {
+        login();
+        String owner = getUserName();
+        String link = "{\"owner\":\"%s\",\"dashId\":%d,\"name\":\"%s\",\"control\":%b}";
+        assertEquals(400, call(json(new HttpPost(api + "/sharelinks"),
+                String.format(link, owner, 99, "Mamma", true))).status);
+        assertEquals(400, call(json(new HttpPost(api + "/sharelinks"),
+                String.format(link, owner, 1, " ", true))).status);
+        assertEquals(400, call(json(new HttpPost(api + "/sharelinks"),
+                String.format(link, "nobody@example.com", 1, "Mamma", true))).status);
+
+        Answer created = call(json(new HttpPost(api + "/sharelinks"),
+                String.format(link, owner, 1, "Mamma", false)));
+        assertEquals(200, created.status);
+        String token = created.json().get("token").asText();
+        assertEquals(32, token.length());
+        assertEquals("My Dashboard", created.json().get("projectName").asText());
+        assertEquals(1, call(new HttpGet(api + "/sharelinks")).json().size());
+
+        //the QR is the one of the original app
+        String expected = "blynk://token/projpriv/" + token + "?username=" + owner.replace("@", "%40")
+                + "&server=127.0.0.1&port=" + properties.getHttpsPort() + "&dashId=1&dashTitle=My%20Dashboard";
+        assertEquals(expected, created.json().get("url").asText());
+        HttpGet qrRequest = new HttpGet(api + "/sharelinks/" + token + "/qr");
+        try (CloseableHttpResponse response = httpclient.execute(qrRequest)) {
+            assertEquals("image/png", response.getFirstHeader("Content-Type").getValue());
+            BufferedImage image = ImageIO.read(response.getEntity().getContent());
+            Result qr = new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(
+                    new BufferedImageLuminanceSource(image))), Map.of(DecodeHintType.PURE_BARCODE, Boolean.TRUE));
+            assertEquals(expected, qr.getText());
+        }
+
+        //an app logged in with the link is disconnected by the revoke
+        TestAppClient shared = new TestAppClient(properties);
+        shared.start();
+        shared.send("shareLogin " + owner + " " + token + " Android 24");
+        shared.verifyResult(ok(1));
+        assertEquals(1, call(new HttpGet(api + "/sharelinks")).json().get(0).get("connected").asInt());
+        assertEquals(200, call(csrf(new HttpDelete(api + "/sharelinks/" + token))).status);
+        waitClosed(shared);
+        assertEquals(404, call(csrf(new HttpDelete(api + "/sharelinks/" + token))).status);
+        assertEquals(0, call(new HttpGet(api + "/sharelinks")).json().size());
     }
 
     @Test

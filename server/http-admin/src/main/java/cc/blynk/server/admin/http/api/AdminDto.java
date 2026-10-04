@@ -186,7 +186,41 @@ public final class AdminDto {
         }
     }
 
+    public static final class ShareLinkInfo {
+        public final String token;
+        public final String owner;
+        public final int dashId;
+        public final String projectName;
+        public final String name;
+        public final boolean control;
+        public final long createdAt;
+        //apps connected now with this link
+        public final int connected;
+        //text of the QR code, read by the app ("Login with QR")
+        public final String url;
+
+        ShareLinkInfo(String token, String owner, int dashId, String projectName, String name, boolean control,
+                      long createdAt, int connected, String url) {
+            this.token = token;
+            this.owner = owner;
+            this.dashId = dashId;
+            this.projectName = projectName;
+            this.name = name;
+            this.control = control;
+            this.createdAt = createdAt;
+            this.connected = connected;
+            this.url = url;
+        }
+    }
+
     //request bodies: filled by Jackson through the fields
+
+    public static final class ShareLinkRequest {
+        public String owner;
+        public int dashId;
+        public String name;
+        public boolean control;
+    }
 
     public static final class AssignmentRequest {
         public String viewer;

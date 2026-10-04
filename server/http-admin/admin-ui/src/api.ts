@@ -195,3 +195,23 @@ export const assignments = {
       `/assignments/${encodeURIComponent(viewer)}/${encodeURIComponent(owner)}/${dashId}`,
     ),
 };
+
+export interface ShareLinkInfo {
+  token: string;
+  owner: string;
+  dashId: number;
+  projectName: string | null;
+  name: string;
+  control: boolean;
+  createdAt: number;
+  connected: number;
+  url: string;
+}
+
+export const shareLinks = {
+  list: () => request<ShareLinkInfo[]>('GET', '/sharelinks'),
+  create: (owner: string, dashId: number, name: string, control: boolean) =>
+    request<ShareLinkInfo>('POST', '/sharelinks', { owner, dashId, name, control }),
+  remove: (token: string) => request<SessionInfo>('DELETE', `/sharelinks/${encodeURIComponent(token)}`),
+  qrUrl: (token: string) => `${ROOT}/api/sharelinks/${encodeURIComponent(token)}/qr`,
+};

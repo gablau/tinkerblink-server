@@ -21,6 +21,8 @@ import cc.blynk.server.admin.http.api.AdminDto.PasswordRequest;
 import cc.blynk.server.admin.http.api.AdminDto.ProjectInfo;
 import cc.blynk.server.admin.http.api.AdminDto.ServerStatus;
 import cc.blynk.server.admin.http.api.AdminDto.SessionInfo;
+import cc.blynk.server.admin.http.api.AdminDto.ShareLinkInfo;
+import cc.blynk.server.admin.http.api.AdminDto.ShareLinkRequest;
 import cc.blynk.server.admin.http.api.AdminDto.SuperAdminRequest;
 import cc.blynk.server.admin.http.api.AdminDto.UserSummary;
 import cc.blynk.server.core.dao.SessionDao;
@@ -28,12 +30,15 @@ import cc.blynk.server.core.dao.UserKey;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.auth.ProjectAssignment;
 import cc.blynk.server.core.model.auth.Session;
+import cc.blynk.server.core.model.auth.ShareLink;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.device.Status;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.JarUtil;
+import cc.blynk.utils.QRCodeUtil;
 import cc.blynk.utils.SHA256Util;
+import cc.blynk.utils.TokenGeneratorUtil;
 import cc.blynk.utils.http.MediaType;
 import cc.blynk.utils.properties.ServerProperties;
 import cc.blynk.utils.validators.BlynkEmailValidator;
@@ -52,6 +57,7 @@ import io.netty.util.ReferenceCountUtil;
 
 import java.lang.management.ManagementFactory;
 import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -78,6 +84,8 @@ public class AdminApiLogic extends BaseHttpHandler {
     public static final String CSRF_HEADER = "X-Requested-With";
     public static final String CSRF_VALUE = "blynk-admin";
     static final int MIN_PASSWORD_LENGTH = 8;
+    static final int MAX_LINK_NAME_LENGTH = 60;
+    private static final int QR_SIZE = 300;
 
     //property names whose values are secrets: admin.pass, server.ssl.key.pass, ntfy.password, ntfy.token...
     private static final Pattern SECRET_PROPERTY = Pattern.compile("(.*[._])?(pass|password|secret|token|apikey)");
@@ -240,6 +248,8 @@ public class AdminApiLogic extends BaseHttpHandler {
         }
         holder.reportingDiskDao.delete(user);
         holder.dbManager.deleteUser(userKey);
+        //his personal share links (their apps were closed with the session)
+        holder.shareLinks.removeOwner(user.email);
         //projects of this user assigned to others: their apps reconnect and reload the profile
         for (ProjectAssignment assignment : holder.projectAssignments.removeUser(user.email)) {
             if (assignment.owner.equals(user.email)) {
@@ -386,6 +396,100 @@ public class AdminApiLogic extends BaseHttpHandler {
 
         log.info("Admin {}: project {} of {} no longer assigned to {}.", admin(ctx).email, dashId, owner, viewer);
         return json(new SessionInfo(viewer));
+    }
+
+    @GET
+    @Path("/sharelinks")
+    public Response shareLinks() {
+        List<ShareLinkInfo> result = new ArrayList<>();
+        for (ShareLink link : holder.shareLinks.getAll()) {
+            result.add(shareLinkInfo(link));
+        }
+        result.sort(Comparator.comparing((ShareLinkInfo i) -> i.owner).thenComparingInt(i -> i.dashId)
+                .thenComparingLong(i -> i.createdAt));
+        return json(result);
+    }
+
+    @POST
+    @Consumes(value = MediaType.APPLICATION_JSON)
+    @Path("/sharelinks")
+    public Response createShareLink(@Context ChannelHandlerContext ctx, ShareLinkRequest request) {
+        User owner = request.owner == null ? null : findUser(request.owner);
+        if (owner == null) {
+            return badRequest("Utente non trovato.");
+        }
+        DashBoard dash = owner.profile.getDashById(request.dashId);
+        if (dash == null) {
+            return badRequest("Progetto non trovato.");
+        }
+        String name = request.name == null ? "" : request.name.trim();
+        if (name.isEmpty() || name.length() > MAX_LINK_NAME_LENGTH) {
+            return badRequest("Scrivi per chi è il link (al massimo " + MAX_LINK_NAME_LENGTH + " caratteri).");
+        }
+
+        ShareLink link = new ShareLink(TokenGeneratorUtil.generateNewToken(), owner.email, dash.id, name,
+                request.control, System.currentTimeMillis());
+        holder.shareLinks.add(link);
+
+        log.info("Admin {}: created share {}.", admin(ctx).email, link);
+        return json(shareLinkInfo(link));
+    }
+
+    @DELETE
+    @Path("/sharelinks/{token}")
+    public Response deleteShareLink(@Context ChannelHandlerContext ctx, @PathParam("token") String token) {
+        ShareLink link = holder.shareLinks.remove(token);
+        if (link == null) {
+            return notFound();
+        }
+        //the apps opened with the link are disconnected at once
+        Session session = holder.sessionDao.get(new UserKey(link.owner, AppNameUtil.BLYNK));
+        if (session != null) {
+            session.closeSharedAccess(link.token);
+        }
+
+        log.info("Admin {}: revoked share {}.", admin(ctx).email, link);
+        return json(new SessionInfo(link.owner));
+    }
+
+    @GET
+    @Path("/sharelinks/{token}/qr")
+    public Response shareLinkQr(@PathParam("token") String token) {
+        ShareLink link = holder.shareLinks.getByToken(token);
+        if (link == null) {
+            return notFound();
+        }
+        return Response.ok(QRCodeUtil.png(shareLinkUrl(link), QR_SIZE), "image/png");
+    }
+
+    /**
+     * Text of the QR of a shared project, as the original app writes it (Uri.Builder):
+     * blynk://token/projpriv/TOKEN?username=OWNER&amp;server=HOST&amp;port=PORT&amp;dashId=ID&amp;dashTitle=NAME
+     */
+    String shareLinkUrl(ShareLink link) {
+        User owner = holder.userDao.getByName(link.owner, AppNameUtil.BLYNK);
+        DashBoard dash = owner == null ? null : owner.profile.getDashById(link.dashId);
+        String title = dash == null || dash.name == null ? "" : dash.name;
+        return "blynk://token/projpriv/" + link.token
+                + "?username=" + encodeQueryValue(link.owner)
+                + "&server=" + encodeQueryValue(holder.props.getShareQrHost())
+                + "&port=" + holder.props.getShareQrPort()
+                + "&dashId=" + link.dashId
+                + "&dashTitle=" + encodeQueryValue(title);
+    }
+
+    //as android.net.Uri: spaces as %20
+    static String encodeQueryValue(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    private ShareLinkInfo shareLinkInfo(ShareLink link) {
+        User owner = holder.userDao.getByName(link.owner, AppNameUtil.BLYNK);
+        DashBoard dash = owner == null ? null : owner.profile.getDashById(link.dashId);
+        Session session = holder.sessionDao.get(new UserKey(link.owner, AppNameUtil.BLYNK));
+        return new ShareLinkInfo(link.token, link.owner, link.dashId, dash == null ? null : dash.name, link.name,
+                link.control, link.createdAt, session == null ? 0 : session.countSharedAccess(link.token),
+                shareLinkUrl(link));
     }
 
     @GET

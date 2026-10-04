@@ -1,15 +1,26 @@
 import { useState, type FormEvent } from 'react';
-import { api, assignments, type AssignmentInfo, type DeviceInfo, type ProjectInfo, type UserSummary } from '../api';
+import {
+  api,
+  assignments,
+  shareLinks,
+  type AssignmentInfo,
+  type DeviceInfo,
+  type ProjectInfo,
+  type ShareLinkInfo,
+  type UserSummary,
+} from '../api';
 import { Badge, Message, OnlineBadge, PageHeader, Status, When } from '../components';
 import { displayName, formatDate } from '../format';
 import { errorMessage, href, useApiCall, useLoad } from '../hooks';
 import { AssignedToUser, ProjectViewers } from './Assignments';
+import { ProjectShareLinks } from './ShareLinks';
 import { MIN_PASSWORD } from './UsersPage';
 
 export function UserPage({ email, adminEmail }: { email: string; adminEmail: string }) {
   const users = useLoad(api.users, []);
   const projects = useLoad(() => api.projects(email), [email]);
   const assigned = useLoad(assignments.list, []);
+  const links = useLoad(shareLinks.list, []);
   const user = users.data?.find((u) => u.email === email);
   const isSelf = email === adminEmail;
 
@@ -27,7 +38,7 @@ export function UserPage({ email, adminEmail }: { email: string; adminEmail: str
     <>
       <p className="breadcrumb"><a href={href({ page: 'users' })}>Utenti</a> ›</p>
       <PageHeader title={email}>
-        <button type="button" onClick={() => { users.reload(); projects.reload(); assigned.reload(); }}>
+        <button type="button" onClick={() => { users.reload(); projects.reload(); assigned.reload(); links.reload(); }}>
           Aggiorna
         </button>
       </PageHeader>
@@ -72,8 +83,8 @@ export function UserPage({ email, adminEmail }: { email: string; adminEmail: str
       <Status loading={projects.loading && !projects.data} error={projects.error} onRetry={projects.reload} />
       {projects.data?.length === 0 && <p className="muted">Nessun progetto.</p>}
       {projects.data?.map((p) => (
-        <Project key={p.id} email={email} project={p} assigned={assigned.data ?? []}
-                 onChanged={() => { projects.reload(); assigned.reload(); }} />
+        <Project key={p.id} email={email} project={p} assigned={assigned.data ?? []} links={links.data ?? []}
+                 onChanged={() => { projects.reload(); assigned.reload(); links.reload(); }} />
       ))}
     </>
   );
@@ -212,10 +223,11 @@ function DeleteUser({ email, isSelf }: { email: string; isSelf: boolean }) {
   );
 }
 
-function Project({ email, project, assigned, onChanged }: {
+function Project({ email, project, assigned, links, onChanged }: {
   email: string;
   project: ProjectInfo;
   assigned: AssignmentInfo[];
+  links: ShareLinkInfo[];
   onChanged: () => void;
 }) {
   return (
@@ -228,6 +240,7 @@ function Project({ email, project, assigned, onChanged }: {
         {project.isShared && <Badge kind="info">condiviso</Badge>}
       </div>
       <ProjectViewers owner={email} project={project} all={assigned} onChanged={onChanged} />
+      <ProjectShareLinks owner={email} project={project} all={links} onChanged={onChanged} />
       {project.devices.length === 0 ? (
         <p className="muted">Nessun device.</p>
       ) : (

@@ -504,3 +504,74 @@ form.assign h3 {
 .chip-mark {
   opacity: 0.75;
 }
+
+/* share links */
+
+.share-links {
+  margin-bottom: 0.75rem;
+}
+
+.share-links-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.share-link {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.share-link-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.share-link-row .row-actions {
+  margin-left: auto;
+}
+
+.qr-box {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+}
+
+.qr-box img {
+  background: #fff;
+  border-radius: 6px;
+  padding: 6px;
+}
+
+.qr-box > div {
+  flex: 1;
+  min-width: 240px;
+}
+
+.qr-box p {
+  margin-top: 0;
+}
+
+.link-url {
+  display: block;
+  font-size: 0.8rem;
+  margin: 0.5rem 0;
+}
+
+.actions.start {
+  justify-content: flex-start;
+}
+
+form.new-link {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
