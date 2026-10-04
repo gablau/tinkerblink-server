@@ -5,6 +5,7 @@ import cc.blynk.server.core.protocol.handlers.decoders.MessageDecoder;
 import cc.blynk.server.core.protocol.handlers.decoders.MobileMessageDecoder;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
 import cc.blynk.server.core.session.HardwareStateHolder;
+import cc.blynk.server.core.session.StateHolderBase;
 import cc.blynk.utils.ArrayUtil;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFutureListener;
@@ -296,6 +297,68 @@ public class Session {
                 channel.close();
             }
         }
+    }
+
+    /**
+     * Shared accesses opened with a personal share link on the project: they do not hold the project
+     * share token, so sendToSharedApps does not reach them.
+     */
+    public void sendToPersonalLinks(Channel sendingChannel, int dashId, short cmd, int msgId, String body) {
+        Set<Channel> targets = new HashSet<>();
+        for (Channel channel : appChannels) {
+            StateHolderBase state = getState(channel);
+            if (channel != sendingChannel && state != null && state.isPersonalLink() && state.isSameDash(dashId)) {
+                targets.add(channel);
+            }
+        }
+        if (!targets.isEmpty()) {
+            send(targets, cmd, msgId, body);
+        }
+    }
+
+    //shared accesses opened with the project share token (the QR of the app)
+    public void sendToProjectTokenShares(Channel sendingChannel, String sharedToken, short cmd, int msgId,
+                                         String body) {
+        if (sharedToken == null) {
+            return;
+        }
+        Set<Channel> targets = new HashSet<>();
+        for (Channel channel : appChannels) {
+            StateHolderBase state = getState(channel);
+            if (channel != sendingChannel && state != null && state.isSharedAccess() && !state.isPersonalLink()
+                    && state.contains(sharedToken)) {
+                targets.add(channel);
+            }
+        }
+        if (!targets.isEmpty()) {
+            send(targets, cmd, msgId, body);
+        }
+    }
+
+    public int countSharedAccess(String token) {
+        int count = 0;
+        for (Channel channel : appChannels) {
+            StateHolderBase state = getState(channel);
+            if (state != null && state.isPersonalLink() && state.contains(token)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    //a revoked personal share link: its apps are disconnected at once
+    public void closeSharedAccess(String token) {
+        for (Channel channel : appChannels) {
+            StateHolderBase state = getState(channel);
+            if (state != null && state.isPersonalLink() && state.contains(token)) {
+                channel.close();
+            }
+        }
+    }
+
+    private static StateHolderBase getState(Channel channel) {
+        BaseSimpleChannelInboundHandler appHandler = channel.pipeline().get(BaseSimpleChannelInboundHandler.class);
+        return appHandler == null ? null : appHandler.getState();
     }
 
     //app connections of the owner (password login), without the shared ones

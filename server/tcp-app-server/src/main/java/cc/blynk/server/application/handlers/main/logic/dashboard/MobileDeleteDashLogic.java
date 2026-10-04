@@ -5,6 +5,8 @@ import cc.blynk.server.application.handlers.main.auth.MobileStateHolder;
 import cc.blynk.server.core.dao.UserKey;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.auth.ProjectAssignment;
+import cc.blynk.server.core.model.auth.Session;
+import cc.blynk.server.core.model.auth.ShareLink;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
@@ -65,6 +67,12 @@ public final class MobileDeleteDashLogic {
         user.profile.dashBoards = ArrayUtil.remove(user.profile.dashBoards, index, DashBoard.class);
 
         //users the project was assigned to: their apps reconnect and reload the profile without it
+        Session session = holder.sessionDao.get(state.userKey);
+        for (ShareLink link : holder.shareLinks.removeProject(user.email, dashId)) {
+            if (session != null) {
+                session.closeSharedAccess(link.token);
+            }
+        }
         for (ProjectAssignment assignment : holder.projectAssignments.removeProject(user.email, dashId)) {
             holder.sessionDao.closeAppChannelsByUser(new UserKey(assignment.viewer, AppNameUtil.BLYNK));
         }

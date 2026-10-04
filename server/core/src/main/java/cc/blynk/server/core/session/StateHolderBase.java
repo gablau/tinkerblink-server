@@ -29,6 +29,11 @@ public abstract class StateHolderBase {
         return false;
     }
 
+    //shared access opened with a personal share link (ShareLink) instead of the project share token
+    public boolean isPersonalLink() {
+        return false;
+    }
+
     public abstract boolean isSameDash(int inDashId);
 
     public abstract boolean isSameDevice(int deviceId);

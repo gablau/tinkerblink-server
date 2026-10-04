@@ -5,9 +5,12 @@ import cc.blynk.server.core.dao.FileManager;
 import cc.blynk.server.core.dao.ProjectAssignmentDao;
 import cc.blynk.server.core.dao.ReportingDiskDao;
 import cc.blynk.server.core.dao.SessionDao;
+import cc.blynk.server.core.dao.ShareLinkDao;
 import cc.blynk.server.core.dao.UserDao;
 import cc.blynk.server.core.dao.UserKey;
 import cc.blynk.server.core.model.auth.ProjectAssignment;
+import cc.blynk.server.core.model.auth.Session;
+import cc.blynk.server.core.model.auth.ShareLink;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.protocol.exceptions.IllegalCommandException;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
@@ -41,6 +44,8 @@ public final class DeleteUserLogic {
 
     private final ProjectAssignmentDao projectAssignments;
 
+    private final ShareLinkDao shareLinks;
+
     public DeleteUserLogic(Holder holder) {
         this.userDao = holder.userDao;
         this.fileManager = holder.fileManager;
@@ -48,6 +53,7 @@ public final class DeleteUserLogic {
         this.dbManager = holder.dbManager;
         this.sessionDao = holder.sessionDao;
         this.projectAssignments = holder.projectAssignments;
+        this.shareLinks = holder.shareLinks;
     }
 
     public void messageReceived(ChannelHandlerContext ctx, User user, StringMessage msg) {
@@ -60,7 +66,13 @@ public final class DeleteUserLogic {
         fileManager.delete(user.email, user.appName);
         reportingDiskDao.delete(user);
         dbManager.deleteUser(userKey);
-        sessionDao.userSession.remove(userKey);
+        Session session = sessionDao.userSession.remove(userKey);
+        //personal share links of his projects stop working, and their apps are disconnected
+        for (ShareLink link : shareLinks.removeOwner(user.email)) {
+            if (session != null) {
+                session.closeSharedAccess(link.token);
+            }
+        }
         //projects of this user assigned to others: their apps reconnect and reload the profile without them
         for (ProjectAssignment assignment : projectAssignments.removeUser(user.email)) {
             if (assignment.owner.equals(user.email)) {

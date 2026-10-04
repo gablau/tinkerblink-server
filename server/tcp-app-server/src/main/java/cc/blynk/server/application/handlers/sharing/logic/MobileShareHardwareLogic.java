@@ -78,7 +78,8 @@ public class MobileShareHardwareLogic extends BaseProcessorHandler {
             targetId = Integer.parseInt(dashIdAndTargetIdString[1]);
         }
 
-        if (!dash.isShared) {
+        //a personal share link works with the project sharing switched off, but may be view only
+        if ((!state.personalLink && !dash.isShared) || !state.control) {
             log.debug("Dashboard is not shared. User : {}, {}", user.email, ctx.channel().remoteAddress());
             ctx.writeAndFlush(notAllowed(message.id), ctx.voidPromise());
             return;
@@ -148,8 +149,14 @@ public class MobileShareHardwareLogic extends BaseProcessorHandler {
                     }
                 }
 
-                //users the project is assigned to
+                //users the project is assigned to, the other personal links, and (from a personal link)
+                //the shared accesses opened with the project share token
                 session.sendToViewers(ctx.channel(), dashId, APP_SYNC, message.id, message.body);
+                session.sendToPersonalLinks(ctx.channel(), dashId, APP_SYNC, message.id, message.body);
+                if (state.personalLink) {
+                    session.sendToProjectTokenShares(ctx.channel(), dash.sharedToken, APP_SYNC, message.id,
+                            message.body);
+                }
 
                 if (session.sendMessageToHardware(dashId, HARDWARE, message.id, split[1], deviceIds)
                         && !dash.isNotificationsOff) {

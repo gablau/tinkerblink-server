@@ -11,9 +11,11 @@ import cc.blynk.server.common.handlers.UserNotLoggedHandler;
 import cc.blynk.server.core.dao.SharedTokenValue;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.auth.Session;
+import cc.blynk.server.core.model.auth.ShareLink;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.protocol.model.messages.appllication.sharing.ShareLoginMessage;
 import cc.blynk.server.internal.ReregisterChannelUtil;
+import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.StringUtils;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
@@ -76,22 +78,33 @@ public class MobileShareLoginHandler extends SimpleChannelInboundHandler<ShareLo
         }
 
         SharedTokenValue tokenValue = holder.tokenManager.getUserBySharedToken(token);
+        //not the project share token: maybe a personal share link from the admin panel
+        ShareLink link = tokenValue == null ? holder.shareLinks.getByToken(token) : null;
 
-        if (tokenValue == null || !tokenValue.user.email.equals(userName)) {
-            log.debug("Share token is invalid. User : {}, token {}, {}",
-                    userName, token, ip);
+        User user;
+        int dashId;
+        if (tokenValue != null) {
+            user = tokenValue.user;
+            dashId = tokenValue.dashId;
+        } else if (link != null) {
+            user = holder.userDao.getByName(link.owner, AppNameUtil.BLYNK);
+            dashId = link.dashId;
+        } else {
+            user = null;
+            dashId = -1;
+        }
+
+        if (user == null || !user.email.equals(userName)) {
+            log.debug("Share token is invalid. User : {}, {}", userName, ip);
             limiter.failed(ip, "share login");
             ctx.writeAndFlush(notAllowed(messageId), ctx.voidPromise());
             return;
         }
 
-        User user = tokenValue.user;
-        int dashId = tokenValue.dashId;
-
         DashBoard dash = user.profile.getDashById(dashId);
-        if (!dash.isShared) {
-            log.debug("Dashboard is not shared. User : {}, token {}, {}",
-                    userName, token, ip);
+        //a personal link works even with the project sharing switched off in the app
+        if (dash == null || (link == null && !dash.isShared)) {
+            log.debug("Dashboard is not shared. User : {}, {}", userName, ip);
             limiter.failed(ip, "share login");
             ctx.writeAndFlush(notAllowed(messageId), ctx.voidPromise());
             return;
@@ -99,7 +112,12 @@ public class MobileShareLoginHandler extends SimpleChannelInboundHandler<ShareLo
 
         limiter.succeeded(ip);
         cleanPipeline(ctx.pipeline());
-        MobileShareStateHolder mobileShareStateHolder = new MobileShareStateHolder(user, version, token, dashId);
+        MobileShareStateHolder mobileShareStateHolder = link == null
+                ? new MobileShareStateHolder(user, version, token, dashId)
+                : new MobileShareStateHolder(user, version, token, dashId, true, link.control);
+        if (link != null) {
+            log.info("{} opened by {}.", link, ip);
+        }
         ctx.pipeline().addLast("AAppSHareHandler", new MobileShareHandler(holder, mobileShareStateHolder));
 
         Session session = holder.sessionDao.getOrCreateSessionByUser(

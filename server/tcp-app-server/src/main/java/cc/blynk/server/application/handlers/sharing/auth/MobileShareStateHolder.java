@@ -14,11 +14,26 @@ public final class MobileShareStateHolder extends MobileStateHolder {
 
     public final String token;
     public final int dashId;
+    //opened with a personal share link, which may be view only
+    public final boolean personalLink;
+    public final boolean control;
 
     MobileShareStateHolder(User user, Version version, String token, int dashId) {
+        this(user, version, token, dashId, false, true);
+    }
+
+    MobileShareStateHolder(User user, Version version, String token, int dashId,
+                           boolean personalLink, boolean control) {
         super(user, version);
         this.token = token;
         this.dashId = dashId;
+        this.personalLink = personalLink;
+        this.control = control;
+    }
+
+    @Override
+    public boolean isPersonalLink() {
+        return personalLink;
     }
 
     @Override

@@ -23,7 +23,11 @@ public final class QRCodeUtil {
     }
 
     public static byte[] png(String text) {
-        return image(text, DEFAULT_SIZE, "png");
+        return png(text, DEFAULT_SIZE);
+    }
+
+    public static byte[] png(String text, int size) {
+        return image(text, size, "png");
     }
 
     public static byte[] jpg(String text) {

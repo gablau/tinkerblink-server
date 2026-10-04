@@ -141,6 +141,17 @@ public class ServerProperties extends BaseProperties {
         return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
+    //address and port the apps use to reach this server, written in the QR of the share links
+    public String getShareQrHost() {
+        String value = getProperty("share.qr.host");
+        return value == null || value.isBlank() ? host : value.trim();
+    }
+
+    public int getShareQrPort() {
+        String value = getProperty("share.qr.port");
+        return value == null || value.isBlank() ? getHttpsPort() : Integer.parseInt(value.trim());
+    }
+
     private String getHostProperty() {
         return getProperty("server.host");
     }

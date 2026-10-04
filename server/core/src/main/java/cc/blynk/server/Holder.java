@@ -7,6 +7,7 @@ import cc.blynk.server.core.dao.FileManager;
 import cc.blynk.server.core.dao.ProjectAssignmentDao;
 import cc.blynk.server.core.dao.ReportingDiskDao;
 import cc.blynk.server.core.dao.SessionDao;
+import cc.blynk.server.core.dao.ShareLinkDao;
 import cc.blynk.server.core.dao.TokenManager;
 import cc.blynk.server.core.dao.UserDao;
 import cc.blynk.server.core.dao.UserKey;
@@ -86,6 +87,8 @@ public class Holder {
 
     public final ProjectAssignmentDao projectAssignments;
 
+    public final ShareLinkDao shareLinks;
+
     public final ClientIp clientIp;
 
     public final WebhookNameResolver webhookNameResolver;
@@ -157,6 +160,7 @@ public class Holder {
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
         this.loginAttemptLimiter = new LoginAttemptLimiter(serverProperties);
         this.projectAssignments = new ProjectAssignmentDao(serverProperties.getDataFolder());
+        this.shareLinks = new ShareLinkDao(serverProperties.getDataFolder());
         this.clientIp = new ClientIp(serverProperties.getProperty("trusted.proxies"));
         this.webhookNameResolver = new WebhookNameResolver(serverProperties.getProperty("webhooks.allowed.hosts"));
     }
@@ -216,6 +220,7 @@ public class Holder {
         this.tokensPool = new TokensPool(serverProperties.getReportingFolder());
         this.loginAttemptLimiter = new LoginAttemptLimiter(serverProperties);
         this.projectAssignments = new ProjectAssignmentDao(serverProperties.getDataFolder());
+        this.shareLinks = new ShareLinkDao(serverProperties.getDataFolder());
         this.clientIp = new ClientIp(serverProperties.getProperty("trusted.proxies"));
         this.webhookNameResolver = new WebhookNameResolver(serverProperties.getProperty("webhooks.allowed.hosts"));
 
