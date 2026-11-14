@@ -42,6 +42,7 @@ What changed compared with 0.41.17 is listed in [CHANGELOG.md](CHANGELOG.md).
 - [HTTP API](#http-api)
 - [Protocol](#protocol)
 - [Tests](#tests)
+- [Use of AI](#use-of-ai)
 - [License and credits](#license-and-credits)
 
 ## Requirements
@@ -379,6 +380,25 @@ database separate from any production PostgreSQL.
   mvn test -pl server/core -am -Dtest=RealUserFileRoundTripTest -DfailIfNoTests=false \
       -Dblynk.real.data.dir=/path/to/copy
   ```
+
+## Use of AI
+
+The work on this fork (everything after the upstream history, see [CHANGELOG.md](CHANGELOG.md))
+was done with an AI coding assistant: **Claude** by Anthropic, used through
+**[Claude Code](https://claude.com/claude-code)**. The original server code comes from the Blynk
+team.
+
+- **The author** set the goals and the requirements, made the decisions (what to keep and what to
+  remove, security trade-offs, compatibility with the original app and the devices, admin panel
+  features), runs the server for a real home automation setup, tested the changes with the apps,
+  ESP8266 devices and Node-RED, and reviewed the results.
+- **Claude** analysed the upstream code and its security, and wrote most of the changes: the Java
+  and dependency updates, the removal of the cloud-only features, the security fixes, the new admin
+  panel and its API, project assignments and share links, the tests, the documentation and the
+  commit messages. It also ran the test suite and tried each change on test servers with copies
+  of real data.
+
+AI-written code can contain mistakes like any other code: bug reports are welcome.
 
 ## License and credits
 
