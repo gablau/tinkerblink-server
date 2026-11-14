@@ -139,6 +139,8 @@ Each removal keeps the related fields in the `.user` files readable.
   only on the LAN or on localhost, since device tokens travel in clear text there.
 - Webhooks can no longer reach loopback, private, link-local, CGNAT or multicast addresses,
   checked on the resolved addresses; exceptions in `webhooks.allowed.hosts`.
+- The HTTP client shared by webhooks and ntfy no longer keeps cookies: a cookie set by a webhook
+  target was sent back with the later calls of every user to that host.
 - Password reset links are built from `reset.password.url` with the email encoded (the old flow
   pointed to `blynk-cloud.com`, which no longer exists).
 - Temporary `.bin` files in the data folder are read with a class filter; files with unexpected

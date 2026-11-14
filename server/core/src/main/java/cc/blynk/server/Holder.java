@@ -127,13 +127,7 @@ public class Holder {
 
         this.transportTypeHolder = new TransportTypeHolder(serverProperties);
 
-        this.asyncHttpClient = new DefaultAsyncHttpClient(new DefaultAsyncHttpClientConfig.Builder()
-                .setUserAgent(null)
-                .setKeepAlive(true)
-                .setUseNativeTransport(Epoll.isAvailable())
-                .setUseOpenSsl(SslContextHolder.isOpenSslAvailable())
-                .build()
-        );
+        this.asyncHttpClient = newHttpClient();
 
         this.mailWrapper = new MailWrapper(mailProperties, serverProperties.productName);
         this.ntfyWrapper = new NtfyWrapper(serverProperties.getNtfyUrl(), serverProperties.getNtfyToken(),
@@ -197,13 +191,7 @@ public class Holder {
 
         this.eventorProcessor = new EventorProcessor(
                 ntfyWrapper, mailWrapper, blockingIOProcessor, stats);
-        this.asyncHttpClient = new DefaultAsyncHttpClient(new DefaultAsyncHttpClientConfig.Builder()
-                .setUserAgent(null)
-                .setKeepAlive(true)
-                .setUseNativeTransport(Epoll.isAvailable())
-                .setUseOpenSsl(SslContextHolder.isOpenSslAvailable())
-                .build()
-        );
+        this.asyncHttpClient = newHttpClient();
 
         this.timerWorker = new TimerWorker(userDao, sessionDao, ntfyWrapper);
         this.readingWidgetsWorker = new ReadingWidgetsWorker(sessionDao, userDao, props.getAllowWithoutActiveApp());
@@ -232,6 +220,21 @@ public class Holder {
         if (leakProperty == null) {
             System.setProperty("io.netty.leakDetection.level", "disabled");
         }
+    }
+
+    /**
+     * The HTTP client of webhooks and ntfy, shared by all users: no cookie store, otherwise a cookie
+     * set by a webhook target would be sent back with the later calls of every user to that host.
+     */
+    static DefaultAsyncHttpClient newHttpClient() {
+        return new DefaultAsyncHttpClient(new DefaultAsyncHttpClientConfig.Builder()
+                .setUserAgent(null)
+                .setKeepAlive(true)
+                .setCookieStore(null)
+                .setUseNativeTransport(Epoll.isAvailable())
+                .setUseOpenSsl(SslContextHolder.isOpenSslAvailable())
+                .build()
+        );
     }
 
     public void close() {
