@@ -2,19 +2,15 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <name>Blynk Server</name>
-    <url>https://www.blynk.cc/</url>
+    <name>Blynk Legacy Server</name>
+    <url>https://github.com/gablau/blynk-server</url>
     <description>
-        Blynk - platform with iOs and Android apps to control Arduino,
-        Raspberry Pi and similar micro-controllers boards over Internet.
+        Maintained fork of the Blynk Legacy server: relays messages between the Blynk Legacy
+        apps and Arduino, ESP8266, ESP32, Raspberry Pi and similar boards.
     </description>
-    <organization>
-        <name>Blynk Inc.</name>
-        <url>https://www.blynk.cc/</url>
-    </organization>
     <issueManagement>
         <system>github</system>
-        <url>https://github.com/blynkkk/blynk-server/issues</url>
+        <url>https://github.com/gablau/blynk-server/issues</url>
     </issueManagement>
 
     <groupId>cc.blynk</groupId>
@@ -23,16 +19,22 @@
     <packaging>pom</packaging>
 
     <scm>
-        <url>https://github.com/blynkkk/blynk-server.git</url>
-        <connection>scm:git:ssh://git@github.com/blynkkk/blynk-server.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/blynkkk/blynk-server.git</developerConnection>
-        <tag>v0.41.2-SNAPSHOT</tag>
+        <url>https://github.com/gablau/blynk-server</url>
+        <connection>scm:git:https://github.com/gablau/blynk-server.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/gablau/blynk-server.git</developerConnection>
+        <tag>HEAD</tag>
     </scm>
 
     <developers>
         <developer>
             <id>Dmitriy Dumanskiy</id>
-            <email>dmitriy@blynk.cc</email>
+            <name>Dmitriy Dumanskiy</name>
+            <organization>Blynk Inc. (original author)</organization>
+        </developer>
+        <developer>
+            <id>gablau</id>
+            <name>Gabriele Lauricella</name>
+            <url>https://github.com/gablau</url>
         </developer>
     </developers>
 
