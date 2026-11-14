@@ -166,6 +166,13 @@ public abstract class BaseClient {
 
     protected abstract ChannelInitializer<SocketChannel> getChannelInitializer();
 
+    /**
+     * Turns a line typed by the user into a message; clients can adapt commands to their protocol.
+     */
+    protected MessageBase parseUserInput(String line, int msgId) {
+        return produceMessageBaseOnUserInput(line, msgId);
+    }
+
     private void readUserInput(BufferedReader commandInputStream) throws IOException {
         String line;
         while ((line = commandInputStream.readLine()) != null) {
@@ -176,7 +183,7 @@ public abstract class BaseClient {
                 break;
             }
 
-            MessageBase msg = produceMessageBaseOnUserInput(line, (short) random.nextInt(Short.MAX_VALUE));
+            MessageBase msg = parseUserInput(line, (short) random.nextInt(Short.MAX_VALUE));
             if (msg == null) {
                 continue;
             }
