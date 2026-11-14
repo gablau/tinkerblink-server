@@ -1,152 +1,155 @@
-# Il server visto dalle app
+# The server as seen by the apps
 
-Cosa deve sapere chi sviluppa un'app per questo server (la nuova app in `blynkLegacyApp` o un
-altro client): le differenze rispetto al server Blynk 0.41.17 originale e le funzioni nuove.
-Il protocollo binario non cambia: comandi, formato dei messaggi e hash di login sono quelli di
-sempre, e l'app originale 2.27.34 funziona senza modifiche. Codici di risposta citati sotto:
+What developers of an app for this server need to know (the new app, blynkLegacyApp, or any other
+client): the differences from the original Blynk 0.41.17 server and the new features.
+The binary protocol does not change: commands, message format and login hash are the usual ones,
+and the original app 2.27.34 works unchanged. Response codes mentioned below:
 `5` USER_NOT_AUTHENTICATED, `6` NOT_ALLOWED, `9` INVALID_TOKEN, `200` OK.
 
-## Connessione
+## Connection
 
-| Porta | Uso |
+| Port | Use |
 |---|---|
-| 9443 | app (TLS sul protocollo binario), HTTPS, WebSocket `/dashws`, pannello admin `/admin` |
-| 8080 | device in chiaro, HTTP API, WebSocket: solo LAN, l'app non la usa |
+| 9443 | apps (TLS over the binary protocol), HTTPS, WebSocket `/dashws` (app protocol) and `/websockets` (devices), admin panel `/admin` |
+| 8080 | plain-text devices, HTTP API, device WebSocket `/websockets`: LAN only, the app does not use it |
 
-- TLS 1.2 e 1.3; il server preferisce ECDHE con AES-GCM. Accetta anche suite vecchie, che servono
-  agli ESP8266.
-- In produzione davanti c'è nginx con un certificato vero (Let's Encrypt), sulla 443.
-- Il server di prova usa un certificato firmato da una CA locale (vedi "Server di prova").
+- TLS 1.2 and 1.3; the server prefers ECDHE with AES-GCM. It also accepts older suites, which the
+  ESP8266 devices need.
+- In production nginx sits in front, with a real certificate (Let's Encrypt), on port 443.
+- The test server uses a certificate signed by a local CA (see "Local test server").
 
-## Account e login
+## Accounts and login
 
-- **Registrazione chiusa** di default: `REGISTER` risponde `6` NOT_ALLOWED. Gli account li crea
-  l'amministratore dal pannello admin. L'app deve mostrare un messaggio chiaro invece di un errore
-  generico.
-- **Password sbagliata**: `5` USER_NOT_AUTHENTICATED, come sempre.
-- **Troppi login sbagliati**: dopo `login.attempts.max` errori (default 5) in `login.block.minutes`
-  minuti (default 10) l'indirizzo IP viene bloccato per lo stesso tempo. Durante il blocco ogni
-  login da quell'IP, anche con la password giusta, risponde `6` NOT_ALLOWED. Vale anche per
-  `SHARE_LOGIN`. L'app non deve ritentare in automatico dopo un errore di password: si
-  bloccherebbe da sola.
-- **Login Facebook**: non esiste più, risponde `6` NOT_ALLOWED.
-- **Cambio password dal pannello admin**: il server chiude le connessioni delle app di quell'utente
-  (non quelle degli accessi condivisi). Al ricollegamento la vecchia password dà `5`: l'app deve
-  chiedere la nuova password invece di riprovare in silenzio.
-- **Utente cancellato**: le connessioni vengono chiuse e il login successivo risponde
-  USER_NOT_REGISTERED (`3`).
+- **Registration closed** by default: `REGISTER` answers `6` NOT_ALLOWED. Accounts are created by
+  the administrator from the admin panel. The app should show a clear message instead of a generic
+  error.
+- **Wrong password**: `5` USER_NOT_AUTHENTICATED, as always.
+- **Too many failed logins**: after `login.attempts.max` failures (default 5) within
+  `login.block.minutes` minutes (default 10) the IP address is blocked for the same time. While
+  blocked, every login from that IP, even with the right password, answers `6` NOT_ALLOWED. This
+  also applies to `SHARE_LOGIN`. The app must not retry automatically after a password error: it
+  would lock itself out.
+- **Facebook login**: no longer exists, answers `6` NOT_ALLOWED.
+- **Password changed from the admin panel**: the server closes the connections of that user's apps
+  (not those of shared accesses). On reconnection the old password gets `5`: the app should ask
+  for the new password instead of silently retrying.
+- **Deleted user**: connections are closed and the next login answers USER_NOT_REGISTERED (`3`).
 
-## Notifiche push
+## Push notifications
 
-- GCM/Firebase non c'è più. Le notifiche (widget Notification, Eventor, timer, HTTP API `/notify`,
-  device offline) vanno a un server **ntfy** privato, un topic per progetto: di default
-  `blynk_<id progetto>`, con titolo il nome del progetto. URL del server ntfy, credenziali e
-  formato del topic sono decisi dall'amministratore in `server.properties` (`ntfy.*`).
-- `ADD_PUSH_TOKEN` è ancora accettato (l'app originale lo manda), ma il token non viene usato.
+- GCM/Firebase is gone. Notifications (Notification widget, Eventor, timers, HTTP API `/notify`,
+  device offline) go to a private **ntfy** server, one topic per project: by default
+  `blynk_<project id>`, titled with the project name. The ntfy server URL, credentials and topic
+  format are set by the administrator in `server.properties` (`ntfy.*`).
+- `ADD_PUSH_TOKEN` is still accepted (the original app sends it), but the token is not used.
 
-## Funzioni tolte e risposte
+## Removed features and their answers
 
-| Comandi | Risposta |
+| Commands | Answer |
 |---|---|
-| `GET_ENERGY` | sempre `1000000`: l'energy non viene più controllata né consumata |
-| `REDEEM`, `ADD_ENERGY` (acquisti) | `6` NOT_ALLOWED |
-| app esportate: `CREATE_APP`, `UPDATE_APP`, `DELETE_APP`, `UPDATE_FACE`, `EMAIL_QR`, `GET_PROJECT_BY_TOKEN`, `ASSIGN_TOKEN` | `6` NOT_ALLOWED |
-| `LOAD_PROFILE_GZIPPED` con anteprima di un'app pubblicata | `6` NOT_ALLOWED |
-| `GET_SERVER` | risponde con questo stesso server (niente più multi-server) |
+| `GET_ENERGY` | always `1000000`: energy is no longer checked or consumed |
+| `REDEEM`, `ADD_ENERGY` (purchases) | `6` NOT_ALLOWED |
+| exported apps: `CREATE_APP`, `UPDATE_APP`, `DELETE_APP`, `UPDATE_FACE`, `EMAIL_QR`, `GET_PROJECT_BY_TOKEN`, `ASSIGN_TOKEN` | `6` NOT_ALLOWED |
+| `LOAD_PROFILE_GZIPPED` with the preview of a published app | `6` NOT_ALLOWED |
+| `GET_SERVER` | answers with this same server (no more multi-server) |
 
-Twitter, SMS e MQTT sono stati tolti dal lato device.
+Twitter, SMS and MQTT were removed on the device side.
 
-## Accesso condiviso (QR e `SHARE_LOGIN`)
+## Board types
 
-Funziona come prima, con due restrizioni di sicurezza:
+Besides the boards of the original app, the server knows 30 newer ones used by the new app (for
+example Arduino UNO R4 WiFi, Nano ESP32, ESP32-C3/C6/S3 SuperMini, LOLIN boards, Raspberry Pi
+5/500 and Pico 2 W). A board name the server does not know is stored as `Generic Board`.
 
-- `GET_DEVICES` restituisce i device **senza token**: con un token si comanda il device dall'HTTP
-  API senza login;
-- `DELETE_DEVICE_DATA` (cancellazione dello storico) risponde `6` NOT_ALLOWED.
+## Shared access (QR and `SHARE_LOGIN`)
 
-Oltre al token classico del progetto (quello di `GET_SHARE_TOKEN`), `SHARE_LOGIN` accetta i
-**link condivisi per persona** creati dal pannello admin. Il loro QR ha il formato dell'app
-originale:
+Works as before, with two security restrictions:
+
+- `GET_DEVICES` returns the devices **without tokens**: a token lets anyone control the device
+  through the HTTP API without logging in;
+- `DELETE_DEVICE_DATA` (history deletion) answers `6` NOT_ALLOWED.
+
+Besides the classic project token (the one from `GET_SHARE_TOKEN`), `SHARE_LOGIN` accepts the
+**personal share links** created from the admin panel. Their QR code uses the format of the
+original app:
 
 ```
-blynk://token/projpriv/<token>?username=<email proprietario>&server=<host>&port=<porta>&dashId=<id>&dashTitle=<nome>
+blynk://token/projpriv/<token>?username=<owner email>&server=<host>&port=<port>&dashId=<id>&dashTitle=<name>
 ```
 
-(valori codificati come `android.net.Uri`, spazi `%20`). L'app fa `SHARE_LOGIN` con
-`username` e il token, poi si collega come per qualsiasi accesso condiviso. Differenze:
+(values encoded as `android.net.Uri` does, spaces as `%20`). The app does `SHARE_LOGIN` with
+`username` and the token, then connects as for any shared access. Differences:
 
-- un link può essere in **solo visualizzazione**: `HARDWARE` risponde `6` NOT_ALLOWED;
-- funziona anche con lo sharing del progetto spento;
-- quando l'amministratore lo revoca il server chiude la connessione, e il `SHARE_LOGIN`
-  successivo risponde `6` NOT_ALLOWED: l'app deve dire che l'accesso non è più valido invece di
-  ritentare.
+- a link can be **view only**: `HARDWARE` answers `6` NOT_ALLOWED;
+- it works even with sharing of the project turned off;
+- when the administrator revokes it the server closes the connection, and the next `SHARE_LOGIN`
+  answers `6` NOT_ALLOWED: the app should say that the access is no longer valid instead of
+  retrying.
 
-## Progetti assegnati
+## Assigned projects
 
-L'amministratore può assegnare a un utente (lo spettatore) uno o più progetti di altri utenti.
-Lo spettatore li vede nella sua app, con il suo login, insieme ai suoi progetti. Dettagli lato
-pannello in [ADMIN-API.md](ADMIN-API.md).
+The administrator can assign to a user (the viewer) one or more projects of other users.
+The viewer sees them in their app, with their own login, together with their own projects. Panel
+side details in [ADMIN-API.md](ADMIN-API.md).
 
-### Come riconoscerli
+### How to recognize them
 
-Nel profilo (`LOAD_PROFILE_GZIPPED`, sia senza corpo sia con l'id del progetto) un progetto
-assegnato ha in più:
+In the profile (`LOAD_PROFILE_GZIPPED`, both without a body and with the project id) an assigned
+project also carries:
 
 ```json
 "assigned": { "owner": "mario@example.com", "control": true }
 ```
 
-ed è scritto come per l'accesso condiviso: device senza `token`, senza stato, IP, orari di
-connessione e informazioni hardware; niente `sharedToken`. L'app originale ignora `assigned`.
-Lo stato dei device si legge con `GET_DEVICES` (anche lì senza token) e con gli eventi
-`HARDWARE_CONNECTED` e `DEVICE_OFFLINE`.
+and is written as for shared access: devices without `token`, without status, IP, connection
+times and hardware info; no `sharedToken`. The original app ignores `assigned`.
+Device status is read with `GET_DEVICES` (there too without tokens) and with the
+`HARDWARE_CONNECTED` and `DEVICE_OFFLINE` events.
 
-### Cosa fa il server
+### What the server does
 
-| Comando sul progetto assegnato | `control: true` | `control: false` |
+| Command on the assigned project | `control: true` | `control: false` |
 |---|---|---|
-| `ACTIVATE_DASHBOARD` | attiva il progetto del proprietario, poi invia i valori (`APP_SYNC`) | OK, poi invia i valori; il progetto del proprietario non cambia |
-| `DEACTIVATE_DASHBOARD` | OK, nessun effetto per il proprietario | come a sinistra |
-| `APP_SYNC`, `GET_ENHANCED_GRAPH_DATA`, `GET_WIDGET`, `GET_DEVICES` (senza token), `LOAD_PROFILE_GZIPPED <id>` | come per un progetto proprio | come a sinistra |
-| `HARDWARE` (comandi dei widget) | arriva ai device, agli altri spettatori e alle app del proprietario | `6` NOT_ALLOWED |
-| `ADD_PUSH_TOKEN` | OK, nulla salvato | come a sinistra |
-| ogni altro comando sul progetto: modifica o cancellazione di progetto, widget, device, tag, report, impostazioni; token e sharing; `DELETE_DEVICE_DATA`, `DELETE_ENHANCED_GRAPH_DATA`, `EXPORT_GRAPH_DATA`, `EMAIL` | `6` NOT_ALLOWED | `6` NOT_ALLOWED |
+| `ACTIVATE_DASHBOARD` | activates the owner's project, then sends the values (`APP_SYNC`) | OK, then sends the values; the owner's project does not change |
+| `DEACTIVATE_DASHBOARD` | OK, no effect for the owner | same as on the left |
+| `APP_SYNC`, `GET_ENHANCED_GRAPH_DATA`, `GET_WIDGET`, `GET_DEVICES` (without tokens), `LOAD_PROFILE_GZIPPED <id>` | as for an own project | same as on the left |
+| `HARDWARE` (widget commands) | reaches the devices, the other viewers and the owner's apps | `6` NOT_ALLOWED |
+| `ADD_PUSH_TOKEN` | OK, nothing stored | same as on the left |
+| any other command on the project: changing or deleting project, widgets, devices, tags, reports, settings; tokens and sharing; `DELETE_DEVICE_DATA`, `DELETE_ENHANCED_GRAPH_DATA`, `EXPORT_GRAPH_DATA`, `EMAIL` | `6` NOT_ALLOWED | `6` NOT_ALLOWED |
 
-- Lo spettatore riceve in tempo reale gli aggiornamenti dei device (`HARDWARE` con
-  `<id progetto>-<id device>`), i comandi delle altre app (`APP_SYNC`) e gli eventi
-  `HARDWARE_CONNECTED` e `DEVICE_OFFLINE`, solo per i progetti assegnati a lui.
-- I comandi ai device funzionano solo se il progetto del proprietario è attivo: con `control` lo
-  attiva `ACTIVATE_DASHBOARD` dello spettatore.
-- `CREATE_DASH` con l'id di un progetto assegnato risponde `6`. Gli id sono numeri casuali, ma
-  l'app deve evitare di generarne uno già presente nel profilo, compresi gli assegnati.
-- Quando l'amministratore assegna, cambia permesso o revoca un progetto, o il proprietario lo
-  cancella, il server **chiude la connessione** dell'app dello spettatore. L'app deve
-  ricollegarsi e ricaricare il profilo, come dopo una caduta di rete.
+- The viewer receives in real time the device updates (`HARDWARE` with
+  `<project id>-<device id>`), the commands from the other apps (`APP_SYNC`) and the
+  `HARDWARE_CONNECTED` and `DEVICE_OFFLINE` events, only for the projects assigned to them.
+- Commands to devices work only if the owner's project is active: with `control`, the viewer's
+  `ACTIVATE_DASHBOARD` activates it.
+- `CREATE_DASH` with the id of an assigned project answers `6`. Ids are random numbers, but the app
+  should avoid generating one already present in the profile, assigned projects included.
+- When the administrator assigns, changes the permission of or revokes a project, or the owner
+  deletes it, the server **closes the connection** of the viewer's app. The app should reconnect
+  and reload the profile, as after a network drop.
 
-### Cosa dovrebbe fare la nuova app
+### What the new app should do
 
-- Mostrare i progetti con `assigned` come non modificabili: niente modifica né cancellazione del
-  progetto, dei widget e dei device, niente token, sharing o cancellazione dello storico;
-  eventualmente indicare il proprietario.
-- Con `control: false` mostrare i widget di comando disabilitati (o in sola lettura) e non mandare
-  `HARDWARE`.
-- Gestire `6` NOT_ALLOWED sui comandi rifiutati senza lasciare l'interfaccia in uno stato diverso
-  dal server (per esempio ripristinando il valore precedente del widget).
+- Show projects with `assigned` as read only: no editing or deleting of the project, widgets and
+  devices, no tokens, sharing or history deletion; possibly show the owner.
+- With `control: false` show the command widgets disabled (or read only) and not send `HARDWARE`.
+- Handle `6` NOT_ALLOWED on refused commands without leaving the interface in a state different
+  from the server (for example by restoring the widget's previous value).
 
-L'app originale non sa nulla di questo: mostra il pulsante di modifica, e le modifiche vengono
-rifiutate dal server e restano solo sul telefono fino al prossimo caricamento del profilo.
+The original app knows nothing about this: it shows the edit button, and the changes are refused
+by the server and stay only on the phone until the profile is loaded again.
 
-## Server di prova locale
+## Local test server
 
-Avvio e configurazione in [DEPLOY.md](DEPLOY.md) e in `CLAUDE.md`. Per collegare un emulatore:
+Startup and configuration in [DEPLOY.md](DEPLOY.md) and in `CLAUDE.md`. To connect an emulator:
 
-- indirizzo del PC visto dall'emulatore: `10.0.2.2` (Android Studio), `10.0.3.2` (Genymotion);
-  da un telefono vero l'IP del PC in LAN, con il server in ascolto su quell'indirizzo
-  (`listen.address`) e la porta aperta nel firewall;
-- certificato: il certificato autofirmato generato dal server non ha i nomi giusti, quindi per le
-  prove si usa un certificato con SAN `localhost`, `10.0.2.2` e l'IP del PC, firmato da una CA
-  locale (`server.ssl.cert` / `server.ssl.key`). Sull'emulatore si installa il certificato della
-  CA (Impostazioni → Sicurezza → Installa un certificato → Certificato CA);
-- Android, di default, non fa fidare le app dei certificati installati dall'utente: per la nuova
-  app serve una `network_security_config` che li accetti, almeno nelle build di debug. L'app
-  originale accetta qualsiasi certificato.
+- address of the PC as seen from the emulator: `10.0.2.2` (Android Studio), `10.0.3.2`
+  (Genymotion); from a real phone the PC's LAN IP, with the server listening on that address
+  (`listen.address`) and the port open in the firewall;
+- certificate: the self-signed certificate generated by the server does not have the right names,
+  so for testing use a certificate with SAN `localhost`, `10.0.2.2` and the PC's IP, signed by a
+  local CA (`server.ssl.cert` / `server.ssl.key`). On the emulator install the CA certificate
+  (Settings → Security → Install a certificate → CA certificate);
+- by default Android does not let apps trust user-installed certificates: the new app needs a
+  `network_security_config` that accepts them, at least in debug builds. The original app accepts
+  any certificate.

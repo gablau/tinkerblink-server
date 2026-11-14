@@ -1,46 +1,47 @@
-# API del pannello admin
+# Admin panel API
 
-API JSON usata dal nuovo pannello admin (fase 5, vedi [PIANO.md](PIANO.md)). Codice in
-`server/http-admin/src/main/java/cc/blynk/server/admin/http/api/` (`AdminApiLogic.java` per gli
-endpoint, `AdminDto.java` per i corpi JSON); test in `AdminApiTest` (integrazione) e
+JSON API used by the new admin panel (phase 5, see [PIANO.md](PIANO.md), in Italian). Code in
+`server/http-admin/src/main/java/cc/blynk/server/admin/http/api/` (`AdminApiLogic.java` for the
+endpoints, `AdminDto.java` for the JSON bodies); tests in `AdminApiTest` (integration) and
 `AdminApiLogicTest`.
 
-Il vecchio pannello ng-admin e le sue API (`/admin/users`, `/admin/stats`, `/admin/config`,
-`/admin/hardwareInfo`) sono stati tolti con la versione 0.50.0. Restano, fuori da questa API,
-il login e il logout del pannello e gli endpoint OTA (`/admin/ota/...`).
+The old ng-admin panel and its APIs (`/admin/users`, `/admin/stats`, `/admin/config`,
+`/admin/hardwareInfo`) were removed in version 0.50.0. Outside this API, only the panel login and
+logout and the OTA endpoints (`/admin/ota/...`) remain.
 
-## Dove risponde
+## Where it answers
 
-Sulla porta HTTPS (`https.port`, default 9443), con prefisso `admin.rootPath` (default `/admin`):
+On the HTTPS port (`https.port`, default 9443), under the `admin.rootPath` prefix (default
+`/admin`):
 
 ```
 https://<host>:9443/admin/api/...
 ```
 
-Valgono le stesse protezioni del pannello: risponde solo agli indirizzi in
-`allowed.administrator.ips` (default loopback e reti private; dietro nginx conta l'indirizzo
-vero, vedi `trusted.proxies`). Le altre connessioni vengono chiuse senza risposta.
+The same protections as the panel apply: it answers only to the addresses in
+`allowed.administrator.ips` (default loopback and private networks; behind nginx the real client
+address counts, see `trusted.proxies`). Other connections are closed without an answer.
 
-## Autenticazione
+## Authentication
 
-1. **Login**: `POST /admin/login`, form `application/x-www-form-urlencoded` con:
-   - `email`: email di un utente con `isSuperAdmin=true`;
-   - `password`: non la password in chiaro, ma lo stesso hash che manda l'app:
-     `Base64( SHA-256( password + SHA-256( lowercase(email) ) ) )`, dove gli SHA-256 sono byte
-     (non esadecimali) e la password è in UTF-8.
+1. **Login**: `POST /admin/login`, an `application/x-www-form-urlencoded` form with:
+   - `email`: email of a user with `isSuperAdmin=true`;
+   - `password`: not the plain password, but the same hash the app sends:
+     `Base64( SHA-256( password + SHA-256( lowercase(email) ) ) )`, where the SHA-256 values are
+     raw bytes (not hex) and the password is UTF-8.
 
-   La risposta è sempre un redirect `301` verso `/admin`, sia con credenziali giuste sia
-   sbagliate: il login è riuscito se c'è l'intestazione `Set-Cookie: session=...`. Il cookie è
-   `Secure; HttpOnly; SameSite=Strict` e dura `admin.session.hours` ore (default 12), anche
-   sul server.
-2. **Richieste API**: il browser rimanda il cookie `session` da solo. Senza sessione valida ogni
-   endpoint risponde `401`.
-3. **Logout**: `POST /admin/logout` invalida la sessione anche sul server.
+   The answer is always a `301` redirect to `/admin`, with right or wrong credentials alike: the
+   login succeeded if there is a `Set-Cookie: session=...` header. The cookie is
+   `Secure; HttpOnly; SameSite=Strict` and lasts `admin.session.hours` hours (default 12), on the
+   server too.
+2. **API requests**: the browser sends the `session` cookie back by itself. Without a valid
+   session every endpoint answers `401`.
+3. **Logout**: `POST /admin/logout` invalidates the session on the server too.
 
-I login sbagliati contano per il limite comune (`login.attempts.max` errori in
-`login.block.minutes` minuti bloccano l'indirizzo).
+Failed logins count towards the shared limit (`login.attempts.max` failures within
+`login.block.minutes` minutes block the address).
 
-Esempio di calcolo dell'hash in JavaScript (browser, Web Crypto):
+Computing the hash in JavaScript (browser, Web Crypto):
 
 ```js
 async function loginHash(email, password) {
@@ -55,44 +56,43 @@ async function loginHash(email, password) {
 }
 ```
 
-## Protezione CSRF
+## CSRF protection
 
-Tutte le richieste che modificano qualcosa (`POST`, `PUT`, `DELETE`) devono avere
-l'intestazione:
+Every request that changes something (`POST`, `PUT`, `DELETE`) must carry the header:
 
 ```
 X-Requested-With: blynk-admin
 ```
 
-Senza, la risposta è `403`. Un altro sito non può aggiungere un'intestazione personalizzata senza
-una richiesta preflight CORS, che il pannello non accetta; in più il cookie è `SameSite=Strict`.
+Without it the answer is `403`. Another site cannot add a custom header without a CORS preflight
+request, which the panel does not accept; on top of that the cookie is `SameSite=Strict`.
 
-## Formato
+## Format
 
-- Corpi in JSON UTF-8: richieste con `Content-Type: application/json`, risposte con
+- JSON bodies in UTF-8: requests with `Content-Type: application/json`, answers with
   `application/json;charset=utf-8`.
-- Tutti i campi delle risposte sono sempre presenti (anche `false`, `0` e `null`), a
-  differenza dei file `.user`.
-- Date e durate in millisecondi (epoch Unix per le date); `0` vuol dire "mai".
-- Le email nel percorso vanno codificate con `encodeURIComponent` (`@` → `%40`, `+` → `%2B`); il
-  server le converte in minuscolo. Un `+` non codificato viene comunque letto come `+`.
-- L'API lavora sugli utenti dell'app Blynk (`appName` = `Blynk`), gli unici che esistono dopo la
-  rimozione delle app esportate.
+- All fields of the answers are always present (including `false`, `0` and `null`), unlike in the
+  `.user` files.
+- Dates and durations in milliseconds (Unix epoch for dates); `0` means "never".
+- Emails in the path must be encoded with `encodeURIComponent` (`@` → `%40`, `+` → `%2B`); the
+  server converts them to lower case. An unencoded `+` is still read as `+`.
+- The API works on the users of the Blynk app (`appName` = `Blynk`), the only ones left after the
+  removal of exported apps.
 
-### Errori
+### Errors
 
-| Codice | Quando | Corpo |
+| Code | When | Body |
 |---|---|---|
-| 400 | dati non validi o operazione non permessa | testo in italiano da mostrare all'utente (`text/plain`) |
-| 401 | non autenticato | `Not logged in.` |
-| 403 | manca `X-Requested-With` | `Missing X-Requested-With header.` |
-| 404 | utente, progetto o device inesistente; percorso sconosciuto | vuoto |
-| 500 | errore inatteso | testo |
+| 400 | invalid data or operation not allowed | English message to show to the user (`text/plain`) |
+| 401 | not authenticated | `Not logged in.` |
+| 403 | `X-Requested-With` missing | `Missing X-Requested-With header.` |
+| 404 | user, project or device not found; unknown path | empty |
+| 500 | unexpected error | text |
 
-## Registro delle azioni
+## Action log
 
-Ogni modifica, e anche la sola visualizzazione di un token, scrive una riga in `blynk.log` con
-l'email dell'amministratore, mai con password o token:
+Every change, and even just showing a token, writes a line to `blynk.log` with the administrator's
+email, never with passwords or tokens:
 
 ```
 Admin admin@example.com: created user luca@example.com.
@@ -101,34 +101,35 @@ Admin admin@example.com: luca@example.com is now super admin.
 Admin admin@example.com: deleted user luca@example.com.
 Admin admin@example.com: shown the token of device 0 in project 1 of luca@example.com.
 Admin admin@example.com: new token for device 0 in project 1 of luca@example.com.
+Admin admin@example.com: chosen token for device 0 in project 1 of luca@example.com.
 ```
 
-## Endpoint
+## Endpoints
 
-Percorsi relativi a `/admin/api`.
+Paths relative to `/admin/api`.
 
-| Metodo | Percorso | Descrizione |
+| Method | Path | Description |
 |---|---|---|
-| GET | `/session` | amministratore collegato |
-| GET | `/users` | elenco utenti |
-| POST | `/users` | crea un utente |
-| PUT | `/users/{email}/password` | cambia la password |
-| PUT | `/users/{email}/superadmin` | dà o toglie i permessi di amministratore |
-| DELETE | `/users/{email}` | cancella un utente |
-| GET | `/users/{email}/projects` | progetti e device di un utente |
-| GET | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | mostra il token di un device |
-| POST | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | rigenera il token di un device |
-| PUT | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | dà al device un token scelto |
-| GET | `/assignments` | progetti assegnati ad altri utenti |
-| POST | `/assignments` | assegna un progetto (o cambia il permesso) |
-| DELETE | `/assignments/{viewer}/{owner}/{dashId}` | revoca un'assegnazione |
-| GET | `/sharelinks` | link condivisi per persona |
-| POST | `/sharelinks` | crea un link condiviso |
-| DELETE | `/sharelinks/{token}` | revoca un link condiviso |
-| GET | `/sharelinks/{token}/qr` | immagine PNG del QR del link |
-| GET | `/devices` | tutti i device di tutti gli utenti |
-| GET | `/status` | stato del server |
-| GET | `/config` | configurazione, con i segreti mascherati |
+| GET | `/session` | logged-in administrator |
+| GET | `/users` | list of users |
+| POST | `/users` | create a user |
+| PUT | `/users/{email}/password` | change the password |
+| PUT | `/users/{email}/superadmin` | grant or revoke admin rights |
+| DELETE | `/users/{email}` | delete a user |
+| GET | `/users/{email}/projects` | projects and devices of a user |
+| GET | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | show a device token |
+| POST | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | regenerate a device token |
+| PUT | `/users/{email}/projects/{dashId}/devices/{deviceId}/token` | give the device a chosen token |
+| GET | `/assignments` | projects assigned to other users |
+| POST | `/assignments` | assign a project (or change the permission) |
+| DELETE | `/assignments/{viewer}/{owner}/{dashId}` | revoke an assignment |
+| GET | `/sharelinks` | personal share links |
+| POST | `/sharelinks` | create a share link |
+| DELETE | `/sharelinks/{token}` | revoke a share link |
+| GET | `/sharelinks/{token}/qr` | PNG image of the link's QR code |
+| GET | `/devices` | all devices of all users |
+| GET | `/status` | server status |
+| GET | `/config` | configuration, with secrets masked |
 
 ### GET /session
 
@@ -136,11 +137,11 @@ Percorsi relativi a `/admin/api`.
 { "email": "admin@example.com" }
 ```
 
-Serve all'interfaccia per sapere chi è collegato (e per capire se la sessione è ancora valida).
+Lets the interface know who is logged in (and whether the session is still valid).
 
 ### GET /users
 
-Elenco ordinato per email.
+List sorted by email.
 
 ```json
 [
@@ -160,44 +161,45 @@ Elenco ordinato per email.
 ]
 ```
 
-| Campo | Significato |
+| Field | Meaning |
 |---|---|
-| `name` | nome facoltativo, `null` se non impostato |
-| `projects`, `devices`, `devicesOnline` | numero di progetti, di device e di device collegati ora |
-| `lastLoggedAt`, `lastLoggedIP` | ultimo login dall'app (`0` e `null` se mai) |
-| `lastModifiedTs` | ultima modifica del profilo |
-| `appsConnected` | app del proprietario collegate ora (esclusi gli accessi condivisi) |
+| `name` | optional name, `null` if not set |
+| `projects`, `devices`, `devicesOnline` | number of projects, of devices and of devices connected now |
+| `lastLoggedAt`, `lastLoggedIP` | last login from the app (`0` and `null` if never) |
+| `lastModifiedTs` | last change to the profile |
+| `appsConnected` | owner's apps connected now (shared accesses excluded) |
 
 ### POST /users
 
 ```json
-{ "email": "luca@example.com", "password": "una-password", "name": "Luca", "isSuperAdmin": false }
+{ "email": "luca@example.com", "password": "a-password", "name": "Luca", "isSuperAdmin": false }
 ```
 
-- `email` obbligatoria: spazi tolti, convertita in minuscolo, validata come nella registrazione
-  dall'app (serve un dominio vero: `utente@prova.local` viene rifiutato).
-- `password` obbligatoria, almeno 8 caratteri. Viaggia in chiaro dentro TLS; il server salva
-  lo stesso hash che calcola l'app, quindi l'utente entra subito dall'app con questa password.
-- `name` e `isSuperAdmin` facoltativi (default `null` e `false`).
+- `email` required: trimmed, converted to lower case, validated as in registration from the app
+  (it needs a real domain: `user@test.local` is rejected).
+- `password` required, at least 8 characters. It travels in plain text inside TLS; the server
+  stores the same hash the app computes, so the user can log in from the app right away with this
+  password.
+- `name` and `isSuperAdmin` optional (default `null` and `false`).
 
-Risposta: l'utente creato, nel formato di `GET /users`.
+Answer: the created user, in the `GET /users` format.
 
-Errori `400`: email non valida, password troppo corta, utente già esistente.
+`400` errors: invalid email, password too short, user already exists.
 
-Funziona anche con la registrazione chiusa (`allow.registration=false`): è il modo previsto per
-creare gli account.
+It works with registration closed too (`allow.registration=false`): it is the intended way to
+create accounts.
 
 ### PUT /users/{email}/password
 
 ```json
-{ "password": "nuova-password" }
+{ "password": "new-password" }
 ```
 
-Imposta la nuova password (almeno 8 caratteri). Le app del proprietario collegate vengono
-scollegate e devono rifare il login con la nuova password; gli accessi condivisi (link di
-sharing) restano collegati. Risposta: l'utente, nel formato di `GET /users`.
+Sets the new password (at least 8 characters). The owner's connected apps are disconnected and
+must log in again with the new password; shared accesses (sharing links) stay connected. Answer:
+the user, in the `GET /users` format.
 
-Errori: `400` password troppo corta, `404` utente inesistente.
+Errors: `400` password too short, `404` user not found.
 
 ### PUT /users/{email}/superadmin
 
@@ -205,30 +207,30 @@ Errori: `400` password troppo corta, `404` utente inesistente.
 { "isSuperAdmin": true }
 ```
 
-Un super admin può entrare nel pannello. Risposta: l'utente, nel formato di `GET /users`.
+A super admin can log in to the panel. Answer: the user, in the `GET /users` format.
 
-Errori: `400` se l'amministratore prova a togliere i permessi a se stesso (non resterebbe nessuno
-per rimetterli), `404` utente inesistente.
+Errors: `400` if the administrator tries to remove their own rights (nobody might be left to
+restore them), `404` user not found.
 
 ### DELETE /users/{email}
 
-Cancella l'utente:
+Deletes the user:
 
-- chiude tutte le sue connessioni (app, accessi condivisi, device);
-- invalida subito i token dei device e di sharing dei suoi progetti;
-- sposta il file `.user` nella cartella `deleted/` della cartella dati (recuperabile a mano);
-- cancella lo storico dei dati su disco e, con il database attivo, le sue righe;
-- revoca i link condivisi dei suoi progetti;
-- toglie le assegnazioni dei suoi progetti ad altri utenti (le loro app si ricollegano) e quelle
-  dei progetti assegnati a lui.
+- closes all their connections (apps, shared accesses, devices);
+- invalidates at once the device and sharing tokens of their projects;
+- moves the `.user` file to the `deleted/` folder of the data folder (recoverable by hand);
+- deletes the data history on disk and, with the database enabled, their rows;
+- revokes the share links of their projects;
+- removes the assignments of their projects to other users (those users' apps reconnect) and the
+  assignments of projects to them.
 
-Risposta:
+Answer:
 
 ```json
 { "email": "luca@example.com" }
 ```
 
-Errori: `400` se l'amministratore prova a cancellare se stesso, `404` utente inesistente.
+Errors: `400` if the administrator tries to delete themselves, `404` user not found.
 
 ### GET /users/{email}/projects
 
@@ -236,7 +238,7 @@ Errori: `400` se l'amministratore prova a cancellare se stesso, `404` utente ine
 [
   {
     "id": 1,
-    "name": "Irrigazione",
+    "name": "Irrigation",
     "createdAt": 1600000000000,
     "updatedAt": 1791000000000,
     "widgets": 24,
@@ -245,9 +247,9 @@ Errori: `400` se l'amministratore prova a cancellare se stesso, `404` utente ine
       {
         "owner": "luca@example.com",
         "projectId": 1,
-        "projectName": "Irrigazione",
+        "projectName": "Irrigation",
         "id": 0,
-        "name": "ESP8266 giardino",
+        "name": "Garden ESP8266",
         "boardType": "ESP8266",
         "connectionType": "WI_FI",
         "online": true,
@@ -264,20 +266,20 @@ Errori: `400` se l'amministratore prova a cancellare se stesso, `404` utente ine
 ]
 ```
 
-| Campo del progetto | Significato |
+| Project field | Meaning |
 |---|---|
-| `widgets` | numero di widget |
-| `isShared` | sharing attivo dall'app (token classico del progetto) |
+| `widgets` | number of widgets |
+| `isShared` | sharing enabled from the app (classic project token) |
 
-| Campo del device | Significato |
+| Device field | Meaning |
 |---|---|
-| `boardType` | nome della scheda come nell'app (`null` se non impostata) |
-| `connectionType` | `WI_FI`, `ETHERNET`, `USB`, `BLUETOOTH`, `BLE`, `GSM` o `null` |
-| `online` | collegato ora |
-| `connectTime`, `disconnectTime` | ultima connessione e ultima disconnessione |
-| `dataReceivedAt` | ultimo dato ricevuto |
-| `libraryVersion`, `firmwareVersion` | dal messaggio di info che il device manda al login (`null` se non l'ha mandato) |
-| `hasToken` | il device ha un token; il token si legge solo con l'endpoint apposito |
+| `boardType` | board name as in the app (`null` if not set) |
+| `connectionType` | `WI_FI`, `ETHERNET`, `USB`, `BLUETOOTH`, `BLE`, `GSM` or `null` |
+| `online` | connected now |
+| `connectTime`, `disconnectTime` | last connection and last disconnection |
+| `dataReceivedAt` | last data received |
+| `libraryVersion`, `firmwareVersion` | from the info message the device sends at login (`null` if it did not send it) |
+| `hasToken` | the device has a token; the token can only be read with its own endpoint |
 
 ### GET /users/{email}/projects/{dashId}/devices/{deviceId}/token
 
@@ -285,56 +287,68 @@ Errori: `400` se l'amministratore prova a cancellare se stesso, `404` utente ine
 { "token": "0123456789abcdef0123456789abcdef" }
 ```
 
-Mostra il token del device (`null` se non ne ha uno). L'azione viene registrata nel log.
-L'interfaccia deve chiamarlo solo quando l'utente chiede esplicitamente di vedere o copiare il
-token.
+Shows the device token (`null` if it has none). The action is logged. The interface should call it
+only when the user explicitly asks to see or copy the token.
 
-Errore `404`: utente, progetto o device inesistente.
+`404` error: user, project or device not found.
 
 ### POST /users/{email}/projects/{dashId}/devices/{deviceId}/token
 
-Nessun corpo. Genera un token nuovo, come "Refresh token" nell'app: il vecchio smette subito di
-funzionare e il device collegato viene scollegato (si ricollegherà solo con il firmware
-aggiornato al nuovo token).
+No body. Generates a new token, like "Refresh token" in the app: the old one stops working at once
+and the connected device is disconnected (it will reconnect only with firmware updated to the new
+token).
 
 ```json
 { "token": "fedcba9876543210fedcba9876543210" }
 ```
 
-Errore `404`: utente, progetto o device inesistente.
+`404` error: user, project or device not found.
 
-### Progetti assegnati ad altri utenti
+### PUT /users/{email}/projects/{dashId}/devices/{deviceId}/token
 
-Un progetto di un utente (il proprietario) può essere assegnato a un altro utente (lo spettatore):
-lo spettatore lo vede nella sua app, con il suo login, insieme ai suoi progetti. Funziona con l'app
-originale senza modifiche. Le assegnazioni stanno in `project_assignments.json` nella cartella
-dati; i file `.user` non cambiano (la 0.41.17 le ignora).
+```json
+{ "token": "the-token-already-in-the-firmware" }
+```
 
-Cosa può fare lo spettatore nell'app:
+Gives the device a chosen token: for example the token already programmed into a device's
+firmware, after the project was recreated, without reprogramming it. The old token stops working
+and the connected device is disconnected. 8 to 64 characters among letters, digits, `-` and `_`.
+Answer as for `POST` (the token). Errors: `400` invalid token or already used by another device,
+`404` user, project or device not found. Replaces `/admin/users/token/assign` and `/token/force`
+of the old panel.
 
-| | Solo visualizzazione | Controllo |
+### Projects assigned to other users
+
+A project of one user (the owner) can be assigned to another user (the viewer): the viewer sees it
+in their app, with their own login, together with their own projects. It works with the original
+app unchanged. Assignments are stored in `project_assignments.json` in the data folder; the
+`.user` files do not change (0.41.17 ignores the assignments).
+
+What the viewer can do in the app:
+
+| | View only | Control |
 |---|---|---|
-| vedere valori, grafici, storico, stato dei device | sì | sì |
-| ricevere gli aggiornamenti in tempo reale | sì | sì |
-| usare pulsanti, slider e gli altri comandi verso i device | no (`NOT_ALLOWED`) | sì |
-| modificare il progetto, i widget, i device, i report | no | no |
-| cancellare il progetto o lo storico, vedere o rigenerare i token | no | no |
+| see values, charts, history, device status | yes | yes |
+| receive real-time updates | yes | yes |
+| use buttons, sliders and the other commands to devices | no (`NOT_ALLOWED`) | yes |
+| edit the project, widgets, devices, reports | no | no |
+| delete the project or the history, see or regenerate tokens | no | no |
 
-Note per l'app:
+Notes for the app:
 
-- l'app originale non sa che il progetto non è suo: mostra comunque il pulsante di modifica; se lo
-  spettatore modifica qualcosa, il server risponde `NOT_ALLOWED` e la modifica resta solo sul
-  telefono fino al prossimo caricamento del profilo;
-- nel profilo (`LOAD_PROFILE_GZIPPED`) i progetti assegnati sono scritti come per l'accesso
-  condiviso (niente token, stato e IP dei device) e hanno in più
-  `"assigned": {"owner": "<email>", "control": true|false}`: l'app originale lo ignora, una nuova
-  app può usarlo per nascondere la modifica;
-- l'attivazione di un progetto assegnato con controllo attiva il progetto del proprietario (serve
-  perché i comandi arrivino ai device); la disattivazione non cambia nulla per il proprietario;
-- ogni assegnazione, cambio di permesso o revoca scollega le app dello spettatore, che si
-  ricollegano e ricaricano il profilo;
-- se il proprietario cancella il progetto o il suo account, le assegnazioni spariscono e le app
-  degli spettatori vengono scollegate allo stesso modo.
+- the original app does not know the project is not its own: it still shows the edit button; if
+  the viewer changes something, the server answers `NOT_ALLOWED` and the change stays only on the
+  phone until the profile is loaded again;
+- in the profile (`LOAD_PROFILE_GZIPPED`) assigned projects are written as for shared access (no
+  token, status or IP of the devices) and also carry
+  `"assigned": {"owner": "<email>", "control": true|false}`: the original app ignores it, a new
+  app can use it to hide editing;
+- activating an assigned project with control activates the owner's project (needed for commands
+  to reach the devices); deactivating it changes nothing for the owner;
+- every assignment, permission change or revocation disconnects the viewer's apps, which reconnect
+  and reload the profile;
+- if the owner deletes the project or their account, the assignments disappear and the viewers'
+  apps are disconnected in the same way.
 
 ### GET /assignments
 
@@ -344,16 +358,16 @@ Note per l'app:
     "viewer": "luca@example.com",
     "owner": "mario@example.com",
     "dashId": 873636177,
-    "projectName": "Irrigazione",
+    "projectName": "Irrigation",
     "control": false,
     "active": true
   }
 ]
 ```
 
-`active` è `false` quando l'assegnazione non ha effetto: proprietario o progetto cancellati, oppure
-lo spettatore ha un suo progetto (o un altro progetto assegnato) con lo stesso id. L'app identifica
-i progetti solo per id, quindi in caso di conflitto vince il progetto dello spettatore.
+`active` is `false` when the assignment has no effect: owner or project deleted, or the viewer has
+a project of their own (or another assigned project) with the same id. The app identifies projects
+only by id, so on a conflict the viewer's own project wins.
 
 ### POST /assignments
 
@@ -361,36 +375,39 @@ i progetti solo per id, quindi in caso di conflitto vince il progetto dello spet
 { "viewer": "luca@example.com", "owner": "mario@example.com", "dashId": 873636177, "control": false }
 ```
 
-Crea l'assegnazione o, se esiste già, ne cambia il permesso. Risposta: l'assegnazione nel formato
-di `GET /assignments`.
+Creates the assignment or, if it already exists, changes its permission. Answer: the assignment in
+the `GET /assignments` format.
 
-Errori `400`: utente inesistente, spettatore uguale al proprietario, progetto inesistente, id già
-usato da un progetto dello spettatore o da un altro progetto assegnato a lui.
+`400` errors: user not found, viewer equal to the owner, project not found, id already used by a
+project of the viewer or by another project assigned to them.
 
 ### DELETE /assignments/{viewer}/{owner}/{dashId}
 
-Revoca l'assegnazione. Risposta `{ "email": "<viewer>" }`; `404` se non esiste.
+Revokes the assignment. Answer `{ "email": "<viewer>" }`; `404` if it does not exist.
 
-### Link condivisi per persona
+### Personal share links
 
-Un link dà a una persona senza account l'accesso a un progetto, con il QR che l'app originale
-legge da "accesso con QR" (nella schermata di login). È l'accesso condiviso di sempre
-(`SHARE_LOGIN email-proprietario token`), ma ogni link ha il suo token e si revoca da solo:
+A link gives a person without an account access to a project, with the QR code that the original
+app reads from "QR login" (on the login screen). It is the usual shared access
+(`SHARE_LOGIN owner-email token`), but every link has its own token and is revoked on its own:
 
-- ha un nome (per chi è) e un permesso: `control` true (comandi ai device, come lo sharing
-  dell'app) o false (solo visualizzazione: i comandi rispondono `NOT_ALLOWED`);
-- funziona anche se lo sharing del progetto è spento nell'app: il token classico del progetto e i
-  link sono indipendenti;
-- la revoca chiude subito le app collegate con quel link; i link spariscono con il progetto o con
-  il proprietario;
-- come ogni accesso condiviso: niente token dei device, niente cancellazione dello storico, niente
-  modifiche al progetto;
-- salvati in `share_links.json` nella cartella dati; la 0.41.17 li ignora.
+- it has a name (who it is for) and a permission: `control` true (commands to devices, like
+  sharing from the app) or false (view only: commands answer `NOT_ALLOWED`);
+- it works even if sharing of the project is off in the app: the classic project token and the
+  links are independent;
+- revoking it closes at once the apps connected with that link; links disappear with the project
+  or with the owner;
+- like any shared access: no device tokens, no history deletion, no changes to the project;
+- stored in `share_links.json` in the data folder; 0.41.17 ignores them.
 
-Il QR contiene `blynk://token/projpriv/<token>?username=<proprietario>&server=<host>&port=<porta>`
-`&dashId=<id>&dashTitle=<nome progetto>`, con host e porta presi da `share.qr.host` e
-`share.qr.port` (vuoti: `server.host` e `https.port`): devono essere l'indirizzo con cui le app
-raggiungono il server da fuori.
+The QR code contains:
+
+```
+blynk://token/projpriv/<token>?username=<owner>&server=<host>&port=<port>&dashId=<id>&dashTitle=<project name>
+```
+
+with host and port taken from `share.qr.host` and `share.qr.port` (when empty: `server.host` and
+`https.port`): they must be the address the apps use to reach the server from outside.
 
 ### GET /sharelinks
 
@@ -400,53 +417,40 @@ raggiungono il server da fuori.
     "token": "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6",
     "owner": "mario@example.com",
     "dashId": 873636177,
-    "projectName": "Irrigazione",
-    "name": "Mamma",
+    "projectName": "Irrigation",
+    "name": "Mum",
     "control": true,
     "createdAt": 1791100000000,
     "connected": 1,
-    "url": "blynk://token/projpriv/a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6?username=mario%40example.com&server=iot.example.com&port=9443&dashId=873636177&dashTitle=Irrigazione"
+    "url": "blynk://token/projpriv/a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6?username=mario%40example.com&server=iot.example.com&port=9443&dashId=873636177&dashTitle=Irrigation"
   }
 ]
 ```
 
-`connected` è il numero di app collegate ora con il link; `url` è il testo del QR.
+`connected` is the number of apps connected now with the link; `url` is the text of the QR code.
 
 ### POST /sharelinks
 
 ```json
-{ "owner": "mario@example.com", "dashId": 873636177, "name": "Mamma", "control": true }
+{ "owner": "mario@example.com", "dashId": 873636177, "name": "Mum", "control": true }
 ```
 
-Crea il link con un token nuovo e risponde nel formato di `GET /sharelinks`. Errori `400`: utente o
-progetto inesistente, nome vuoto o più lungo di 60 caratteri.
+Creates the link with a new token and answers in the `GET /sharelinks` format. `400` errors: user
+or project not found, name empty or longer than 60 characters.
 
 ### DELETE /sharelinks/{token}
 
-Revoca il link e scollega le app che lo usano. Risposta `{ "email": "<proprietario>" }`; `404` se
-non esiste.
+Revokes the link and disconnects the apps using it. Answer `{ "email": "<owner>" }`; `404` if it
+does not exist.
 
 ### GET /sharelinks/{token}/qr
 
-Immagine PNG 300×300 del QR del link (`image/png`); `404` se non esiste.
-
-### PUT /users/{email}/projects/{dashId}/devices/{deviceId}/token
-
-```json
-{ "token": "il-token-gia-nel-firmware" }
-```
-
-Dà al device un token scelto: per esempio il token già programmato nel firmware di un device,
-dopo aver ricreato il progetto, senza riprogrammarlo. Il vecchio token smette di funzionare e il
-device collegato viene scollegato. Da 8 a 64 caratteri tra lettere, cifre, `-` e `_`. Risposta come
-`POST` (il token). Errori: `400` token non valido o già usato da un altro device, `404` utente,
-progetto o device inesistente. Sostituisce `/admin/users/token/assign` e `/token/force` del
-vecchio pannello.
+300×300 PNG image of the link's QR code (`image/png`); `404` if it does not exist.
 
 ### GET /devices
 
-Tutti i device di tutti gli utenti, nel formato dei device di `GET /users/{email}/projects`,
-ordinati per proprietario, progetto e id. Serve alla pagina "Device online".
+All devices of all users, in the device format of `GET /users/{email}/projects`, sorted by owner,
+project and id. Used by the panel's devices page (`#/devices`).
 
 ### GET /status
 
@@ -469,21 +473,21 @@ ordinati per proprietario, progetto e id. Serve alla pagina "Device online".
 }
 ```
 
-| Campo | Significato |
+| Field | Meaning |
 |---|---|
-| `memoryUsedBytes`, `memoryMaxBytes` | memoria usata dalla JVM e massimo (`-Xmx`) |
-| `appsConnected` | connessioni app aperte, compresi gli accessi condivisi |
-| `devicesConnected` | connessioni dei device aperte |
-| `nativeTls` | TLS con OpenSSL (BoringSSL): necessario per gli ESP8266 in TLS |
-| `nativeTransport` | trasporto epoll di Linux (su Windows e macOS `false`) |
-| `registrationAllowed` | valore di `allow.registration` |
-| `pushConfigured` | `ntfy.url` impostato |
-| `databaseEnabled` | valore di `enable.db` |
+| `memoryUsedBytes`, `memoryMaxBytes` | memory used by the JVM and maximum (`-Xmx`) |
+| `appsConnected` | open app connections, shared accesses included |
+| `devicesConnected` | open device connections |
+| `nativeTls` | TLS with OpenSSL (BoringSSL): required for ESP8266 devices over TLS |
+| `nativeTransport` | Linux epoll transport (`false` on Windows and macOS) |
+| `registrationAllowed` | value of `allow.registration` |
+| `pushConfigured` | `ntfy.url` is set |
+| `databaseEnabled` | value of `enable.db` |
 
 ### GET /config
 
-Proprietà effettive del server (`server.properties` del jar più i file e le opzioni di avvio),
-ordinate per nome. Sola lettura: il pannello non modifica più la configurazione.
+Effective server properties (`server.properties` from the jar plus the files and startup options),
+sorted by name. Read only: the panel no longer changes the configuration.
 
 ```json
 [
@@ -493,19 +497,19 @@ ordinate per nome. Sola lettura: il pannello non modifica più la configurazione
 ]
 ```
 
-Sono segrete, e mostrate come `********`, le proprietà il cui nome finisce con `pass`,
-`password`, `secret`, `token` o `apikey` (per esempio `admin.pass`, `server.ssl.key.pass`,
-`ntfy.password`, `ntfy.token`). Un segreto vuoto resta vuoto, così si vede che non è impostato.
-`mail.properties` e `db.properties` non vengono mostrati.
+Properties whose name is, or ends with a `.` or `_` followed by, `pass`, `password`, `secret`,
+`token` or `apikey` are secret and shown as `********` (for example `admin.pass`,
+`server.ssl.key.pass`, `ntfy.password`, `ntfy.token`). An empty secret stays empty, so you can see
+that it is not set. `mail.properties` and `db.properties` are not shown.
 
-## Esempio con curl
+## curl example
 
 ```bash
 A=https://127.0.0.1:9443/admin
-HASH=...   # hash di login calcolato come sopra
+HASH=...   # login hash computed as above
 curl -sk -c cookies.txt --data-urlencode email=admin@example.com --data-urlencode "password=$HASH" $A/login
 curl -sk -b cookies.txt $A/api/users
 curl -sk -b cookies.txt -X POST $A/api/users \
      -H 'X-Requested-With: blynk-admin' -H 'Content-Type: application/json' \
-     -d '{"email":"luca@example.com","password":"una-password","name":"Luca"}'
+     -d '{"email":"luca@example.com","password":"a-password","name":"Luca"}'
 ```

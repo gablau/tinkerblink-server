@@ -1,31 +1,33 @@
-# Passaggio in produzione
+# Moving to production
 
-Come sostituire la 0.41.17 di `iot.gablau.it` (Debian x86_64, dietro nginx, senza Postgres) con
-questo fork, senza perdere dati e con la possibilità di tornare indietro. Per Docker vedi
-[docker/README.md](../docker/README.md); i passi 1, 3, 5, 7 e 8 valgono anche lì.
+How to replace a 0.41.17 server (Debian x86_64, behind nginx, no Postgres; `blynk.example.com` in
+the examples) with this fork without losing data, keeping the option to roll back. For Docker see
+[docker/README.md](../docker/README.md); steps 1, 3, 5, 7 and 8 apply there too.
 
-I percorsi negli esempi (`/opt/blynk`, `/var/lib/blynk`) sono indicativi: usa quelli del server
-attuale.
+The paths in the examples (`/opt/blynk`, `/var/lib/blynk`) are only indicative: use those of your
+current server.
 
-## 1. Cosa cambia rispetto alla 0.41.17
+## 1. What changes from 0.41.17
 
-- **Serve Java 21.** Il jar nuovo non parte con Java 11.
-- **Formato dei dati invariato**: i file `.user` restano leggibili dalla 0.41.17, quindi si può
-  tornare indietro (passo 8).
-- **Registrazione chiusa** (`allow.registration=false`): l'app non può più creare account.
-- **Pannello admin solo da loopback e reti private**, cookie e sessioni più restrittivi.
-- **Login sbagliati limitati**: dopo 5 errori in 10 minuti l'indirizzo viene bloccato per 10 minuti.
-- **Notifiche push via ntfy** al posto di GCM (`ntfy.*`, facoltativo).
-- Tolti: Twitter, SMS, login Facebook, acquisti di energy, app esportate, MQTT, Let's Encrypt
-  automatico, multi-server. I comandi che l'app originale manda comunque continuano a rispondere.
+- **Java 21 is required.** The new jar does not start on Java 11.
+- **Data format unchanged**: the `.user` files stay readable by 0.41.17, so you can roll back
+  (step 8).
+- **Registration closed** (`allow.registration=false`): the app can no longer create accounts.
+  Create them from the Users page of the admin panel.
+- **Admin panel only from loopback and private networks**, stricter cookies and sessions.
+- **Failed logins limited**: after 5 failures within 10 minutes the address is blocked for 10
+  minutes.
+- **Push notifications via ntfy** instead of GCM (`ntfy.*`, optional).
+- Removed: Twitter, SMS, Facebook login, energy purchases, exported apps, MQTT, built-in Let's
+  Encrypt, multi-server. The commands the original app still sends keep getting an answer.
 
-Dettagli: [SICUREZZA.md](SICUREZZA.md) e [PIANO.md](PIANO.md).
+Details: [SICUREZZA.md](SICUREZZA.md) and [PIANO.md](PIANO.md) (both in Italian).
 
-## 2. Java 21 accanto a Java 11
+## 2. Java 21 next to Java 11
 
-Non serve togliere Java 11 né cambiare il `java` di default: il servizio usa il percorso completo.
-Da Debian 13 in poi basta `apt install openjdk-21-jre-headless`; su Debian 11 e 12 si usa il
-repository Adoptium (Temurin):
+There is no need to remove Java 11 or change the default `java`: the service uses the full path.
+From Debian 13 on, `apt install openjdk-21-jre-headless` is enough; on Debian 11 and 12 use the
+Adoptium (Temurin) repository:
 
 ```bash
 apt install -y wget apt-transport-https gpg
@@ -37,66 +39,67 @@ apt update && apt install -y temurin-21-jre
 /usr/lib/jvm/temurin-21-jre-amd64/bin/java -version
 ```
 
-Il TLS verso i device usa BoringSSL incluso nel jar, che funziona solo su una JVM a 64 bit: con
-x86_64 nessun problema.
+TLS towards the devices uses the BoringSSL bundled in the jar, which works only on a 64-bit JVM:
+no problem on x86_64.
 
 ## 3. Backup
 
-Con il server vecchio fermo per un attimo, o almeno subito dopo un salvataggio dei profili
-(`profile.save.worker.period`, di default ogni minuto):
+With the old server stopped for a moment, or at least right after a profile save
+(`profile.save.worker.period`, every minute by default):
 
 ```bash
 tar czf blynk-backup-$(date +%F).tgz \
-    /var/lib/blynk          `# cartella dati: .user, data/, *.bin` \
-    /opt/blynk              `# jar 0.41.17, server.properties, mail.properties, certificati`
+    /var/lib/blynk          `# data folder: .user, data/, *.bin` \
+    /opt/blynk              `# 0.41.17 jar, server.properties, mail.properties, certificates`
 ```
 
-I `.user` contengono l'hash della password, che basta per entrare: il backup va tenuto al sicuro
-come una password.
+The `.user` files contain the password hash, which is enough to log in: keep the backup as safe
+as a password.
 
-## 4. Configurazione
+## 4. Configuration
 
-Il server legge `server.properties` dalla cartella del jar (o da `-serverConfig`). Le proprietà
-che non conosce più (`hardware.mqtt.port`, `contact.email`, `force.port.80.for.redirect`, chiavi
-di Twitter e GCM) vengono ignorate: si possono lasciare o togliere.
+The server reads `server.properties` from the jar folder (or from `-serverConfig`). Properties it
+no longer knows (`hardware.mqtt.port`, `contact.email`, `force.port.80.for.redirect`, Twitter and
+GCM keys) are ignored: you can leave them or remove them.
 
-Da controllare nel file di produzione:
+To check in the production file:
 
-| Proprietà | Cosa fare |
+| Property | What to do |
 |---|---|
-| `restore.host` | sostituire con `reset.password.url=https://iot.gablau.it` (link delle mail di reset; serve `mail.properties`) |
-| `allowed.administrator.ips` | se il file attuale ha `0.0.0.0/0,::/0`, toglierla o mettere solo la LAN, per esempio `127.0.0.1,192.168.1.0/24` |
-| `trusted.proxies` | lasciare vuota se nginx gira sulla stessa macchina (loopback è sempre fidato), altrimenti l'indirizzo di nginx |
-| `http.listen.address` | indirizzo LAN del server, per tenere la 8080 (token in chiaro) fuori da Internet |
-| `allow.registration` | lasciare `false`; per creare un account mettere `true`, registrarsi dall'app, rimettere `false` |
-| `server.ssl.cert`, `server.ssl.key` | certificato vero della 9443 (per esempio quello di Let's Encrypt usato da nginx) |
-| `ntfy.url`, `ntfy.token` (o `ntfy.user` + `ntfy.password`) | facoltative: notifiche push sul server ntfy privato |
-| `tls.log.handshakes` | `true` per i primi giorni (vedi passo 7) |
-| `share.qr.host`, `share.qr.port` | indirizzo e porta con cui le app raggiungono il server da fuori, scritti nei QR dei link condivisi del pannello: `iot.gablau.it` e `9443` |
+| `restore.host` | replace with `reset.password.url=https://blynk.example.com` (links in the password reset mails; needs `mail.properties`) |
+| `allowed.administrator.ips` | if the current file has `0.0.0.0/0,::/0`, remove it or allow only the LAN, for instance `127.0.0.1,192.168.1.0/24` |
+| `trusted.proxies` | leave empty if nginx runs on the same machine (loopback is always trusted), otherwise the address of nginx |
+| `http.listen.address` | LAN address of the server, to keep port 8080 (tokens in clear) off the Internet |
+| `allow.registration` | leave `false` and create accounts from the admin panel; to let someone register from the app, set `true` temporarily, then back to `false` |
+| `server.ssl.cert`, `server.ssl.key` | real certificate for port 9443 (for instance the Let's Encrypt one used by nginx) |
+| `ntfy.url`, `ntfy.token` (or `ntfy.user` + `ntfy.password`) | optional: push notifications through your private ntfy server |
+| `tls.log.handshakes` | `true` for the first days (see step 7) |
+| `share.qr.host`, `share.qr.port` | host and port the apps use to reach the server from outside, written in the QR codes of the share links created in the admin panel: `blynk.example.com` and `9443` |
 
-Le altre nuove proprietà hanno default adatti: `login.attempts.max`, `login.block.minutes`,
+The other new properties have suitable defaults: `login.attempts.max`, `login.block.minutes`,
 `admin.session.hours`, `webhooks.allowed.hosts`, `http.cors.origins`, `tls.legacy.ciphers`,
-`notification.offline.body`, `ntfy.topic`, `ntfy.title`. Sono descritte nel `server.properties`
-dentro il jar (`server/core/src/main/resources/server.properties`).
+`notification.offline.body`, `ntfy.topic`, `ntfy.title`. They are described in the
+`server.properties` inside the jar (`server/core/src/main/resources/server.properties`).
 
-Se nella cartella di lavoro ci sono `fullchain.crt` e `privkey.pem` del vecchio client Let's
-Encrypt, hanno ancora la precedenza su `server.ssl.*` (con un avviso nel log), ma nessuno li rinnova
-più: meglio puntare `server.ssl.cert` e `server.ssl.key` ai file rinnovati da certbot.
+If the working folder contains `fullchain.crt` and `privkey.pem` from the old Let's Encrypt
+client, they still take precedence over `server.ssl.*` (with a warning in the log), but nothing
+renews them any more: better point `server.ssl.cert` and `server.ssl.key` to the files renewed by
+certbot.
 
 ## 5. nginx
 
-nginx deve passare l'indirizzo vero del client (per il limite ai login e per il filtro del
-pannello) e **non deve inoltrare `/admin`**: se lo facesse senza `X-Real-IP`, il server vedrebbe
-ogni richiesta arrivare da 127.0.0.1 e la considererebbe locale.
+nginx must pass the real client address (for the login limit and for the admin panel filter) and
+**must not forward `/admin`**: if it did so without `X-Real-IP`, the server would see every
+request coming from 127.0.0.1 and treat it as local.
 
 ```nginx
 location /admin { return 404; }
 
 location / {
     proxy_pass https://127.0.0.1:9443;
-    proxy_ssl_verify off;                     # certificato della 9443 verso localhost
+    proxy_ssl_verify off;                     # certificate of port 9443 towards localhost
     proxy_http_version 1.1;
-    proxy_set_header Upgrade $http_upgrade;   # WebSocket (/dashws per Node-RED e nuova app)
+    proxy_set_header Upgrade $http_upgrade;   # WebSocket (/websockets for Node-RED, /dashws for apps)
     proxy_set_header Connection "upgrade";
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -104,17 +107,17 @@ location / {
 }
 ```
 
-Adattalo alla configurazione attuale: conta che ci siano `X-Real-IP` e il blocco di `/admin`.
+Adapt it to your current configuration: what matters is `X-Real-IP` and the `/admin` block.
 
-Firewall: la 9443 resta aperta (app originale e device in TLS), la 8080 solo dalla LAN.
+Firewall: port 9443 stays open (original app and devices over TLS), port 8080 only from the LAN.
 
-## 6. Servizio systemd
+## 6. systemd service
 
-Utente dedicato, nessun privilegio, scrittura solo nelle cartelle che servono. Il jar è
-`server/launcher/target/server-<versione>.jar`, copiato come `/opt/blynk/server.jar`. La cartella del jar
-deve essere scrivibile: a ogni avvio il server vi estrae `static/` (pannello, favicon, pagine di
-reset) e cancella i file statici di versioni precedenti, compreso il vecchio pannello della 0.41.17;
-i firmware caricati per l'OTA (`static/ota/`) restano.
+Dedicated user, no privileges, write access only to the folders it needs. The jar is
+`server/launcher/target/server-0.50.0.jar`, copied as `/opt/blynk/server.jar`. The jar folder must
+be writable: at every start the server unpacks `static/` there (admin panel, favicon, password
+reset pages) and deletes the static files of older versions, including the old 0.41.17 panel; the
+firmware uploaded for OTA (`static/ota/`) is kept.
 
 ```ini
 # /etc/systemd/system/blynk.service
@@ -142,39 +145,39 @@ ReadWritePaths=/opt/blynk /var/lib/blynk
 WantedBy=multi-user.target
 ```
 
-Con `Restart=on-failure` un avvio fallito (certificato non valido, porta occupata) viene ritentato:
-il server ora esce con codice 1 invece di restare acceso senza porte.
+With `Restart=on-failure` a failed start (invalid certificate, port in use) is retried: the
+server now exits with code 1 instead of staying up with no open ports.
 
-`logs.folder` di default è `./logs`, cioè `/opt/blynk/logs`; i CSV esportati vanno nella cartella
-temporanea, privata grazie a `PrivateTmp`.
+`logs.folder` defaults to `./logs`, that is `/opt/blynk/logs`; exported CSV files go to the
+temporary folder, private thanks to `PrivateTmp`.
 
-## 7. Cambio e controlli
+## 7. Switch-over and checks
 
-1. **Prova generale** sulla stessa macchina, prima del cambio: copia della cartella dati, porte
-   diverse (per esempio `http.port=18080`, `https.port=19443`, `listen.address=127.0.0.1`), poi
-   le prove del passo successivo puntando l'app a quelle porte tramite un tunnel SSH.
-2. **Cambio**: fermare il servizio vecchio, avviare il nuovo, guardare il log:
+1. **Dry run** on the same machine, before the switch: a copy of the data folder, different
+   ports (for instance `http.port=18080`, `https.port=19443`, `listen.address=127.0.0.1`), then
+   the tests of the next item, pointing the app to those ports through an SSH tunnel.
+2. **Switch**: stop the old service, start the new one, check the log:
    ```bash
-   systemctl stop <servizio vecchio> && systemctl start blynk
+   systemctl stop <old service> && systemctl start blynk
    grep -E "openSSL|listening at|ERROR" /opt/blynk/logs/blynk.log
    ```
-   Devono comparire `Using native openSSL provider.` e le due righe `listening at` con gli indirizzi
-   attesi, nessun `ERROR`.
-3. **Prove**:
-   - app originale 2.27.34: login, tutti i progetti, un comando a un device, sharing in sola lettura;
-   - nuova app: login, progetti, notifiche ntfy se configurate;
-   - un ESP8266 in chiaro sulla 8080 e uno in TLS sulla 9443 si collegano e mandano dati;
-   - Node-RED (`wss` tramite nginx): i nodi passano a "connected";
-   - pannello admin dalla LAN sì, da fuori (rete mobile) no;
-   - HTTP API da fuori tramite nginx: `https://iot.gablau.it/<token>/isHardwareConnected`.
-4. **Primi giorni**: con `tls.log.handshakes=true` il log scrive versione e suite TLS di ogni
-   client (`TLS handshake from ...`): così si sa quali device usano ancora `AES128-SHA`. Poi
-   rimetterla a `false`.
+   You should see `Using native openSSL provider.` and the two `listening at` lines with the
+   expected addresses, and no `ERROR`.
+3. **Tests**:
+   - original app 2.27.34: login, all projects, a command to a device, read-only sharing;
+   - new app: login, projects, ntfy notifications if configured;
+   - an ESP8266 in clear on port 8080 and one over TLS on port 9443 connect and send data;
+   - Node-RED (`wss` through nginx): the nodes switch to "connected";
+   - admin panel: reachable from the LAN, not from outside (mobile network);
+   - HTTP API from outside through nginx: `https://blynk.example.com/<token>/isHardwareConnected`.
+4. **First days**: with `tls.log.handshakes=true` the log records the TLS version and suite of
+   every client (`TLS handshake from ...`), so you know which devices still use `AES128-SHA`.
+   Then set it back to `false`.
 
-### fail2ban (facoltativo)
+### fail2ban (optional)
 
-Il server blocca da solo un indirizzo dopo troppi login sbagliati, per `login.block.minutes`.
-fail2ban può bloccarlo più a lungo sul firewall. Le righe di `blynk.log` hanno solo l'ora:
+The server itself blocks an address after too many failed logins, for `login.block.minutes`.
+fail2ban can block it longer on the firewall. The lines of `blynk.log` carry only the time:
 
 ```ini
 # /etc/fail2ban/filter.d/blynk.conf
@@ -192,13 +195,13 @@ maxretry = 1
 bantime = 1d
 ```
 
-## 8. Tornare indietro
+## 8. Rolling back
 
 ```bash
-systemctl stop blynk && systemctl start <servizio vecchio>
+systemctl stop blynk && systemctl start <old service>
 ```
 
-La 0.41.17 legge i `.user` scritti dal nuovo server, comprese le modifiche fatte nel frattempo
-(il formato non è cambiato). Si ritrovano però le notifiche via GCM al posto di ntfy, la
-registrazione aperta e gli altri problemi di [SICUREZZA.md](SICUREZZA.md). In caso di dubbi sui
-dati, ripartire dal backup del passo 3.
+0.41.17 reads the `.user` files written by the new server, including the changes made in the
+meantime (the format has not changed). You do get back GCM notifications instead of ntfy, open
+registration and the other issues listed in [SICUREZZA.md](SICUREZZA.md) (in Italian). If in
+doubt about the data, start again from the backup of step 3.

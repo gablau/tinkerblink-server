@@ -17,6 +17,10 @@ Blynk transfers binary messages with the following structure:
 
 So, message is always "1 byte + 2 bytes + 2 bytes + messageBody.length".
 
+This is the device (hardware) framing. App connections use the same layout with a **4-byte**
+Length/Status field: "1 byte + 2 bytes + 4 bytes + messageBody.length". Parts of the body are
+separated by `\0`.
+
 ### Command field
 Unsigned byte.
 This is 1 byte field responsible for storing command code from client, like login, ping, etc. Codes:
@@ -24,7 +28,6 @@ This is 1 byte field responsible for storing command code from client, like logi
     RESPONSE = 0;  
     REGISTER = 1;              
     LOGIN = 2;                  
-    GET_TOKEN = 5; 
     PING = 6;      
     ACTIVATE_DASHBOARD = 7;
     DEACTIVATE_DASHBOARD = 8;
@@ -32,7 +35,7 @@ This is 1 byte field responsible for storing command code from client, like logi
     HARDWARE = 20;
     
     CREATE_DASH = 21;
-    SAVE_DASH = 22;
+    UPDATE_DASH = 22;
     DELETE_DASH = 23;
     
     LOAD_PROFILE_GZIPPED = 24;
@@ -41,7 +44,30 @@ This is 1 byte field responsible for storing command code from client, like logi
     UPDATE_WIDGET = 34;
     DELETE_WIDGET = 35;
 
-[Full list](https://github.com/blynkkk/blynk-server/blob/master/server/core/src/main/java/cc/blynk/server/core/protocol/enums/Command.java#L11) 
+    GET_DEVICES = 45;
+
+[Full list](../server/core/src/main/java/cc/blynk/server/core/protocol/enums/Command.java)
+
+Device tokens are read with `GET_DEVICES` (the old `GET_TOKEN` command no longer exists).
+
+### Commands of removed features
+
+This server removed some features of the original one, but the commands stay in the protocol and
+still get an answer:
+
+| Command | Answer |
+|---|---|
+| `REGISTER` while registration is closed (`allow.registration=false`, the default) | `NOT_ALLOWED` |
+| `LOGIN` with app name `facebook` | `NOT_ALLOWED` |
+| `GET_ENERGY` | always `1000000` (energy is no longer checked or spent) |
+| `ADD_ENERGY`, `REDEEM` | `NOT_ALLOWED` |
+| `CREATE_APP`, `UPDATE_APP`, `DELETE_APP`, `UPDATE_FACE`, `EMAIL_QR`, `GET_PROJECT_BY_TOKEN`, `ASSIGN_TOKEN` | `NOT_ALLOWED` |
+| `ADD_PUSH_TOKEN` | OK (stored, but push goes through ntfy) |
+| `GET_SERVER` | this server's host |
+| `TWEET`, `SMS` (from devices) | `NOT_ALLOWED` |
+
+Details, and the rules for shared access, assigned projects and share links, are in
+[APP-CLIENT.md](APP-CLIENT.md).
 
 ### Message Id field
 Unsigned short.
@@ -55,7 +81,7 @@ Length field is a 2 bytes field for defining body length. Could be 0 if body is 
 ## Response Codes
 
     OK = 200;
-    QUOTA_LIMIT_EXCEPTION = 1;
+    QUOTA_LIMIT = 1;
     ILLEGAL_COMMAND = 2;
     USER_NOT_REGISTERED = 3;
     USER_ALREADY_REGISTERED = 4;
@@ -65,26 +91,22 @@ Length field is a 2 bytes field for defining body length. Could be 0 if body is 
     NO_ACTIVE_DASHBOARD = 8;
     INVALID_TOKEN = 9;
     ILLEGAL_COMMAND_BODY = 11;
-    GET_GRAPH_DATA_EXCEPTION = 12;
-    
-    NOTIFICATION_INVALID_BODY_EXCEPTION = 13;
-    NOTIFICATION_NOT_AUTHORIZED_EXCEPTION = 14;
-    NOTIFICATION_EXCEPTION = 15;
-    
-    //reserved
-     BLYNK_TIMEOUT_EXCEPTION = 16;
-     
-    NO_DATA_EXCEPTION = 17;
-    DEVICE_WENT_OFFLINE = 18;
-    SERVER_EXCEPTION = 19;
-    NOT_SUPPORTED_VERSION = 20;
+
+    NOTIFICATION_INVALID_BODY = 13;
+    NOTIFICATION_NOT_AUTHORIZED = 14;
+    NOTIFICATION_ERROR = 15;
+
+    NO_DATA = 17;
+    SERVER_ERROR = 19;
+    ENERGY_LIMIT = 21;
+    FACEBOOK_USER_LOGIN_WITH_PASS = 22;
 
 Client sends commands to the server and gets response for every command sent.
-For commands (register, login, saveProfile, hardware) that doesn't request any data back - 'response' (command field 0x00) message is returned.
-For commands (loadProfile, getToken) that request data back - message will be returned with same command code. In case you sent 'loadProfile' you will receive 'loadProfile' command back with filled body.
+For commands (register, login, updateDash, hardware) that doesn't request any data back - 'response' (command field 0x00) message is returned.
+For commands (loadProfile, getDevices) that request data back - message will be returned with same command code. In case you sent 'loadProfile' you will receive 'loadProfile' command back with filled body.
 
-[Here is the class with all of the codes](https://github.com/blynkkk/blynk-server/blob/master/server/core/src/main/java/cc/blynk/server/core/protocol/enums/Response.java#L12).
-Response message structure:
+[Here is the class with all of the codes](../server/core/src/main/java/cc/blynk/server/core/protocol/enums/Response.java).
+Response message structure (the response code takes 4 bytes on app connections):
 
 | Command       | Message Id    | Response code   |
 |:-------------:|:-------------:|:---------------:|
@@ -93,54 +115,35 @@ Response message structure:
 
 ## Widget types
 
+Values of the `type` field of a widget:
+
     //controls
-    BUTTON,
-    SLIDER,
-    VERTICAL_SLIDER,
-    KNOB,
-    TIMER,
-    ROTARY_KNOB,
-    RGB,
-    TWO_WAY_ARROW,
-    FOUR_WAY_ARROW,
-    ONE_AXIS_JOYSTICK,
-    TWO_AXIS_JOYSTICK,
-    GAMEPAD,
-    KEYPAD,
+    BUTTON, STYLED_BUTTON, LINK_BUTTON, SWITCH, SEGMENTED_CONTROL,
+    SLIDER, VERTICAL_SLIDER, STEP, VERTICAL_STEP, RGB, TWO_AXIS_JOYSTICK,
+    TIMER, TEXT_INPUT, NUMBER_INPUT, TIME_INPUT, TERMINAL, QR,
 
-    //outputs
-    LED,
-    LOGGER, //history_graph
-    DIGIT4_DISPLAY, //same as NUMERICAL_DISPLAY
-    GAUGE,
-    LCD_DISPLAY,
-    GRAPH,
-    LEVEL_DISPLAY,
-    TERMINAL,
+    //displays
+    LED, DIGIT4_DISPLAY, LABELED_VALUE_DISPLAY, GAUGE, LCD,
+    LEVEL_DISPLAY, VERTICAL_LEVEL_DISPLAY, ENHANCED_GRAPH, VIDEO,
+    TABLE, IMAGE, MAP, TEXT,
 
-    //inputs
-    MICROPHONE,
-    GYROSCOPE,
-    ACCELEROMETER,
-    GPS,
+    //sensors
+    GPS_TRIGGER, GPS_STREAMING, LIGHT, PROXIMITY, TEMPERATURE,
+    ACCELEROMETER, GRAVITY, BAROMETER, HUMIDITY,
 
     //notifications
-    TWITTER,
-    EMAIL,
-    NOTIFICATION,
+    NOTIFICATION, EMAIL,
+    TWITTER, SMS,    //kept in projects, but they do nothing on this server
 
     //other
-    SD_CARD,
-    EVENTOR,
-    RCT,
-    BRIDGE,
-    BLUETOOTH,
+    RTC, BRIDGE, BLUETOOTH, BLUETOOTH_SERIAL, EVENTOR, WEBHOOK, REPORT,
+    PLAYER, DEVICE_SELECTOR, DEVICE_TILES,
 
     //UI
-    MENU
+    MENU, TABS
 
-
-[List is here](https://github.com/blynkkk/blynk-server/blob/master/server/core/src/main/java/cc/blynk/server/core/model/enums/WidgetType.java#L8).
+[List is here](../server/core/src/main/java/cc/blynk/server/core/model/widgets/Widget.java)
+(the `@JsonSubTypes` annotation).
 
 ## JSON structure
 
@@ -160,7 +163,6 @@ Response message structure:
                     {"id":5, "x":1, "y":1, "label":"Some Text", "type":"TIMER",          "pinType":"DIGITAL", "pin":5, "value":"1", "startTime":0},
                     {"id":6, "x":1, "y":1, "label":"Some Text", "type":"LED",            "pinType":"ANALOG", "pin":6, "frequency" : 100},
                     {"id":7, "x":1, "y":1, "label":"Some Text", "type":"DIGIT4_DISPLAY", "pinType":"ANALOG", "pin":7, "frequency" : 1000},
-                    {"id":8, "x":1, "y":1, "label":"Some Text", "type":"GRAPH",          "pinType":"ANALOG", "pin":8},
                     {"id":9, "x":1, "y":1, "type":"NOTIFICATION", "notifyWhenOffline":true, "androidTokens":{"uid":"token"}},
                     {"id":10, "x":1, "y":1, "token":"token", "secret":"secret", "type":"TWITTER"},
                     {"id":11, "x":1, "y":1, "type":"RTC", "pinType":"VIRTUAL", "pin":9},
@@ -192,16 +194,33 @@ Response message structure:
                         "frequency":1000
                     }
                  ],
-                 "boardType":"UNO"
+                 "devices" : [
+                    {"id":0, "name":"My Device", "boardType":"Arduino UNO", "connectionType":"WI_FI"}
+                 ]
                 }
             ]
     }
-    
+
+`androidTokens` (push tokens sent by the app) and the Twitter widget fields are still read and
+written, but not used: push notifications go through ntfy. An unknown `boardType` is stored as
+`Generic Board`.
+
 ## Hardware command description
-    
-Could be found [here](https://github.com/blynkkk/blynk-library/blob/master/docs/Implementing.md#hardwarebridge-command-body).
-    
+
+The body of `HARDWARE` and `BRIDGE` is a list of `\0`-separated strings: an operation and its
+arguments, for example `vw\0` `1\0` `1234` (shown below with spaces instead of `\0`):
+
+    dw 9 1        digital write
+    dr 9          digital read (the device answers dw 9 <val>)
+    aw 14 123     analog write
+    ar 14         analog read (the device answers aw 14 <val>)
+    vw 9 1234     virtual write (more values may follow)
+    vr 9          virtual read (the device answers vw 9 <values>)
+
+From the app, the body of `HARDWARE` starts with the target `<project id>-<target id>` (a device,
+tag or device selector id; `<project id>` alone means device 0), for example `1-0 vw 9 1234`.
+
 ## Command workflow
 
 For better understanding of how commands should be processed, please have a look in integration test 
-it is easy understand what is going on there. You may start from [this](https://github.com/blynkkk/blynk-server/blob/master/integration-tests/src/test/java/cc/blynk/integration/tcp/MainWorkflowTest.java#L78) test.
+it is easy understand what is going on there. You may start from [this](../integration-tests/src/test/java/cc/blynk/integration/tcp/MainWorkflowTest.java) test.

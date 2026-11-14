@@ -1,176 +1,185 @@
-# blynk-server: fork personale del server Blynk Legacy
+# blynk-server: personal fork of the Blynk Legacy server
 
-Fork `gablau/blynk-server` del server Blynk Legacy (l'upstream `blynkkk/blynk-server` non esiste
-più, ultimo commit di giugno 2022). Regge la domotica di casa: in produzione gira la 0.41.17 su
-`iot.gablau.it` (Debian x86_64, dietro nginx, senza Postgres). È in corso l'aggiornamento di
-sicurezza, Java e pulizia del codice: piano, decisioni e stato in [docs/PIANO.md](docs/PIANO.md),
-da leggere prima di lavorare.
+Fork `gablau/blynk-server` of the Blynk Legacy server (upstream `blynkkk/blynk-server` no longer
+exists, last commit June 2022). It runs the owner's home automation: production runs 0.41.17 on
+its public host (`blynk.example.com` in the docs; Debian x86_64, behind nginx, no Postgres). A
+security, Java and code cleanup upgrade is in progress: plan, decisions and status in
+[docs/PIANO.md](docs/PIANO.md) (Italian),
+to be read before working. What changed so far: [CHANGELOG.md](CHANGELOG.md).
 
-Progetto collegato: `C:\gitprivate\blynkLegacyApp` (nuova app Expo per questo server). I suoi
-`docs/protocollo.md` e `docs/PIANO.md` descrivono il protocollo visto dal client e le decisioni
-comuni (per esempio le notifiche via ntfy).
+Related project: `C:\gitprivate\blynkLegacyApp` (new Expo app for this server). Its
+`docs/protocollo.md` and `docs/PIANO.md` describe the protocol as seen by the client and the
+shared decisions (for example notifications via ntfy).
 
-Lingua di lavoro: italiano. Codice, commenti nel codice e messaggi di commit in inglese.
+Working language with the user: Italian. Code, code comments, documentation, admin panel texts
+and commit messages: English (`docs/PIANO.md` and `docs/SICUREZZA.md` stay in Italian for now).
 
-## Vincoli da non rompere
+## Constraints not to break
 
-- **Protocollo, formato dei file `.user` e hash di login non cambiano.** Devono continuare a
-  funzionare l'app originale Blynk Legacy 2.27.34, la nuova app, i device ESP8266 (libreria
-  0.6.1) e Node-RED (`node-red-contrib-blynk-ws`).
-- Quando si toglie una funzione, i comandi che l'app originale invia comunque (per esempio
-  `ADD_PUSH` al login, `GET_ENERGY`) restano e rispondono OK.
-- I campi del profilo non più usati restano leggibili: dopo ogni modifica al modello va
-  eseguito il test di round-trip sui file reali (vedi "Test").
-- Token dei device, hash delle password e URL con credenziali non vanno mai stampati né
-  committati. I file `.user` reali stanno fuori dal repo
-  (`C:\gitprivate\blynkLegacyApp\server-data\`): si lavora sempre su una copia.
+- **Protocol, `.user` file format and login hash don't change.** The original Blynk Legacy app
+  2.27.34, the new app, the ESP8266 devices (library 0.6.1) and Node-RED
+  (`node-red-contrib-blynk-ws`) must keep working.
+- When a feature is removed, the commands the original app still sends (for example `ADD_PUSH`
+  at login, `GET_ENERGY`) stay and answer OK.
+- Profile fields no longer used stay readable: after every model change run the round-trip test
+  on the real files (see "Tests").
+- Device tokens, password hashes and URLs with credentials must never be printed or committed.
+  The real `.user` files live outside the repo (`C:\gitprivate\blynkLegacyApp\server-data\`):
+  always work on a copy.
+- The version stays `0.50.0` until the new repo is online: don't bump it.
 
-## Regole di lavoro
+## Working rules
 
-- **Chiedere sempre prima di ogni commit**, mostrando file e messaggio proposto.
-- **Nessun push sul remote** finché l'utente non dice il contrario.
-- Messaggi di commit in inglese, senza riga `Co-Authored-By`.
-- Lavoro sul branch `modernization`; `master` resta com'era a monte.
-- Un commit per ogni passo, con build e test verdi.
+- **Always ask before every commit**, showing the files and the proposed message.
+- **No push to the remote** until the user says otherwise.
+- Commit messages in English, without a `Co-Authored-By` line.
+- Work on the `modernization` branch; `master` stays as it was upstream.
+- One commit per step, with build and tests green; update `CHANGELOG.md` for user-visible changes.
 
-## Struttura
+## Layout
 
 ```
-pom.xml                    parent Maven (versioni delle dipendenze), 0.50.0
+pom.xml                    Maven parent (dependency versions), 0.50.0
 server/
-  utils/                   proprietà (*.properties), hash, token, validatori, strutture dati
-  notifications/           email, push (ntfy: NtfyWrapper, configurato con ntfy.* in
-                           server.properties, un topic per progetto)
-  core/                    modello (User, Profile, DashBoard, widget), DAO, protocollo, Holder,
-                           DB opzionale (Postgres), reporting, worker
-  http-core/               mini framework HTTP su Netty (@Path, @GET…), file statici, upload
-  http-admin/              pannello admin: interfaccia React in admin-ui/, API /admin/api
-                           (AdminApiLogic), upload OTA
-  http-api/                HTTP API dei device (/{token}/get, update, notify…), reset password,
+  utils/                   properties (*.properties), hashing, tokens, validators, data structures
+  notifications/           email, push (ntfy: NtfyWrapper, configured with ntfy.* in
+                           server.properties, one topic per project)
+  core/                    model (User, Profile, DashBoard, widgets), DAOs, protocol, Holder,
+                           optional DB (Postgres), reporting, workers
+  http-core/               small HTTP framework on Netty (@Path, @GET…), static files, upload
+  http-admin/              admin panel: React UI in admin-ui/, API /admin/api
+                           (AdminApiLogic), OTA upload
+  http-api/                device HTTP API (/{token}/get, update, notify…), password reset,
                            WebSocket
-  tcp-app-server/          comandi dell'app (handlers/main/logic/**) e dello sharing
-  tcp-hardware-server/     comandi dei device (tweet e sms rispondono NOT_ALLOWED)
-  tcp-web-server/          vuoto
-  launcher/                ServerLauncher (main), i tre server Netty, worker periodici;
-                           produce il fat jar server-<versione>.jar
-client/                    client da riga di comando, usato dai test d'integrazione
-integration-tests/         test d'integrazione: avviano server veri su porte di test
-docs/PIANO.md              piano dell'aggiornamento, decisioni, stato delle fasi
-docs/SICUREZZA.md          analisi di sicurezza: punti S1–S14 con correzioni proposte
-docs/DEPLOY.md             passaggio in produzione dalla 0.41.17 e ritorno indietro
-docs/ADMIN-API.md          API JSON del nuovo pannello admin (/admin/api)
-docs/APP-CLIENT.md         il server visto dalle app: differenze, progetti assegnati, server di prova
-Dockerfile, docker-compose*.yml, docker/   immagine e compose (con o senza PostgreSQL),
-                           istruzioni in docker/README.md
-buildtools/                JDK 21 (Temurin 21.0.12), Maven 3.9.16, Postgres 14.5 di test;
-                           restano JDK 11 e Maven 3.8.6 del 2022, non più usati
-                           (esclusa da git)
+  tcp-app-server/          app commands (handlers/main/logic/**) and sharing
+  tcp-hardware-server/     device commands (tweet and sms answer NOT_ALLOWED)
+  tcp-web-server/          empty
+  launcher/                ServerLauncher (main), the three Netty servers, periodic workers;
+                           builds the fat jar server-<version>.jar
+client/                    command-line client, used by the integration tests
+integration-tests/         integration tests: start real servers on test ports
+CHANGELOG.md               changes since upstream 0.41.17
+docs/PIANO.md              upgrade plan, decisions, phase status (Italian)
+docs/SICUREZZA.md          security analysis: points S1–S14 with fixes (Italian)
+docs/DEPLOY.md             moving production from 0.41.17 and rolling back
+docs/ADMIN-API.md          JSON API of the new admin panel (/admin/api)
+docs/ADMIN-PANEL.md        tour of the admin panel; screenshots in docs/images/ (demo data only)
+docs/APP-CLIENT.md         the server as seen by apps: differences, assigned projects, test server
+Dockerfile, docker-compose*.yml, docker/   image and compose (with or without PostgreSQL),
+                           instructions in docker/README.md
+buildtools/                JDK 21 (Temurin 21.0.12), Maven 3.9.16, test Postgres 14.5;
+                           JDK 11 and Maven 3.8.6 from 2022 are still there, unused
+                           (excluded from git)
 ```
 
-Porte di default (`server/core/src/main/resources/server.properties`): **9443** app, HTTPS,
-WebSocket e pannello admin; **8080** HTTP API e hardware in chiaro (MQTT tolto). Indirizzi di
-ascolto separati: `listen.address` per la 9443, `http.listen.address` per la 8080 (solo LAN o
-localhost: i token dei device passano in chiaro).
+Default ports (`server/core/src/main/resources/server.properties`): **9443** app, HTTPS,
+WebSocket and admin panel; **8080** plain HTTP API and hardware (MQTT removed). Separate listen
+addresses: `listen.address` for 9443, `http.listen.address` for 8080 (LAN or localhost only:
+device tokens travel in clear text).
 
-Punti d'ingresso utili:
-- `server/core/.../server/Holder.java`: crea e collega tutti i servizi.
-- `server/launcher/.../servers/application/MobileAndHttpsServer.java` e
-  `servers/hardware/HardwareAndHttpAPIServer.java`: pipeline Netty delle porte 9443 e 8080.
-- `server/core/.../core/protocol/enums/Command.java`: codici dei comandi.
-- `server/core/.../core/model/serialization/JsonParser.java`: lettura e scrittura dei `.user`.
+Useful entry points:
+- `server/core/.../server/Holder.java`: creates and wires all services.
+- `server/launcher/.../servers/application/MobileAndHttpsServer.java` and
+  `servers/hardware/HardwareAndHttpAPIServer.java`: Netty pipelines of ports 9443 and 8080.
+- `server/core/.../core/protocol/enums/Command.java`: command codes.
+- `server/core/.../core/model/serialization/JsonParser.java`: reading and writing `.user` files.
 
 ## Build
 
-Si usano JDK e Maven di `buildtools/` (Maven non è nel PATH). Da Git Bash, nella radice:
+Use the JDK and Maven in `buildtools/` (Maven is not in the PATH). From Git Bash, in the root:
 
 ```bash
-source setenv.sh                  # JDK 21 e Maven di buildtools/ nel PATH della shell
-mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-<versione>.jar
+source setenv.sh                  # JDK 21 and Maven from buildtools/ in the shell PATH
+mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-<version>.jar
 ```
 
-- Il `pom.xml` compila con `release 21`: serve il JDK 21 sia per la build sia per far girare
-  il jar (il JDK 11 di `buildtools/` non basta più). `maven-enforcer` ferma la build con un JDK
-  più vecchio o con Maven prima della 3.9.
-- Vulnerabilità note delle librerie del jar: `scripts/check-vulnerabilities.sh` (database OSV,
-  serve Internet; codice di uscita 1 se ne trova).
-- Log: log4j2 con logger asincroni (disruptor 4); le librerie che usano SLF4J 2 (HikariCP,
-  async-http-client) passano da `log4j-slf4j2-impl`.
-- Checkstyle gira a ogni build (`checkstyle.xml`) e la fa fallire: righe fino a 120 caratteri,
-  file che finiscono con un a capo LF.
-- Avvio: `java -jar server-<versione>.jar -dataFolder <cartella>`.
-- **Pannello admin** (`server/http-admin/admin-ui/`, React + TypeScript + Vite, testi in
-  italiano): lo costruisce `mvn package`/`mvn test` con `frontend-maven-plugin` (Node 24 scaricato
-  in `server/http-admin/target/node`, archivio in `~/.m2`; prima volta serve Internet) dentro
-  `target/classes/static/panel`, servito come `/static/panel/` e aperto da `/admin`.
-  - `-DskipUi` salta la build del pannello nei cicli sul solo Java (il jar resta senza pannello);
-  - sviluppo dell'interfaccia: `cd server/http-admin/admin-ui && npm install && npm run dev`, con
-    un server locale sulla 9443 (o `BLYNK_SERVER=https://host:porta`); `npm run build` controlla
-    anche i tipi;
-  - niente script o stili inline: le pagine admin hanno una Content-Security-Policy rigida
-    (`AdminSecurityHeadersHandler`); API documentate in `docs/ADMIN-API.md`.
+- `pom.xml` compiles with `release 21`: JDK 21 is needed both to build and to run the jar (the
+  JDK 11 in `buildtools/` is no longer enough). `maven-enforcer` stops the build with an older
+  JDK or with Maven before 3.9.
+- Known vulnerabilities in the jar's libraries: `scripts/check-vulnerabilities.sh` (OSV database,
+  needs Internet; exit code 1 if it finds any).
+- Logging: log4j2 with asynchronous loggers (disruptor 4); libraries using SLF4J 2 (HikariCP,
+  async-http-client) go through `log4j-slf4j2-impl`.
+- Checkstyle runs on every build (`checkstyle.xml`) and fails it: lines up to 120 characters,
+  files ending with an LF newline.
+- Start: `java -jar server-<version>.jar -dataFolder <folder>`.
+- **Admin panel** (`server/http-admin/admin-ui/`, React + TypeScript + Vite, English texts):
+  built by `mvn package`/`mvn test` with `frontend-maven-plugin` (Node 24 downloaded into
+  `server/http-admin/target/node`, archive in `~/.m2`; Internet needed the first time) into
+  `target/classes/static/panel`, served as `/static/panel/` and opened from `/admin`.
+  - `-DskipUi` skips the panel build in Java-only loops (the jar is then without the panel);
+  - UI development: `cd server/http-admin/admin-ui && npm install && npm run dev`, with a local
+    server on 9443 (or `BLYNK_SERVER=https://host:port`); `npm run build` also checks types;
+  - no inline scripts or styles: admin pages have a strict Content-Security-Policy
+    (`AdminSecurityHeadersHandler`); API documented in `docs/ADMIN-API.md`.
 
 ## Docker
 
 ```bash
-docker compose up -d --build                                              # senza database
-docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build  # con PostgreSQL (.env con le password)
+docker compose up -d --build                                              # without database
+docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build  # with PostgreSQL (.env with the passwords)
 ```
 
-- Immagine multi-stage: build Maven 3.9 + JDK 21, runtime JRE 21, utente non root, dati in `/data`,
-  log in `/logs`. Configurazione: `docker/config/server.properties` + `config/override.d/*.properties`;
-  con `BLYNK_DB_HOST` l'entrypoint genera `db.properties` e attiva il database.
-- Per provarlo senza toccare i volumi veri: `-p <progetto di prova>`, porte con `BLYNK_HTTP_PORT` /
-  `BLYNK_HTTPS_PORT`, e un override che monta una copia dei `.user` su `/data`; alla fine `down -v`.
+- Multi-stage image: Maven 3.9 + JDK 21 build, JRE 21 runtime, non-root user, data in `/data`,
+  logs in `/logs`. Configuration: `docker/config/server.properties` + `config/override.d/*.properties`;
+  with `BLYNK_DB_HOST` the entrypoint generates `db.properties` and enables the database.
+- To try it without touching the real volumes: `-p <test project>`, ports with `BLYNK_HTTP_PORT` /
+  `BLYNK_HTTPS_PORT`, and an override that mounts a copy of the `.user` files on `/data`; at the
+  end `down -v`.
 
-## Test
+## Tests
 
 ```bash
-dbstart.cmd                       # Postgres di test sulla 55432 (serve ai test con il DB)
-mvn test                          # ~5,5 min: 811 test, 0 falliti, 35 saltati (JDK 21, 2026-10-03)
-mvn test -pl server/core -am -Dtest=NomeTest -DfailIfNoTests=false     # un solo test
+dbstart.cmd                       # test Postgres on 55432 (needed by the DB tests)
+mvn test                          # ~4.5 min: 816 tests, 0 failed, 26 skipped (JDK 21, 2026-11-14)
+mvn test -pl server/core -am -Dtest=TestName -DfailIfNoTests=false     # a single test
 dbstop.cmd
 ```
 
-- Cicli rapidi durante il lavoro (la suite completa resta obbligatoria prima di ogni commit).
-  Tempi misurati il 2026-10-03 con Maven 3.9.16 e JDK 21:
-  - `mvn -o test -pl '!integration-tests'`: tutto tranne i test d'integrazione, ~50 s
-    (~2 min la prima volta dopo una build completa);
-  - `mvn -o test -pl <modulo> -am`: solo il modulo toccato e quelli da cui dipende, ~30–40 s
-    per `server/core`;
-  - `mvn -o -T 1C package -DskipTests`: build in parallelo, ~36 s invece di ~46 s;
-  - `-o` evita i controlli sui repository remoti. Togliere `clean` non fa guadagnare tempo
-    (il fat jar viene comunque rigenerato), ma resta utile per non rifare tutto.
-- **Non lanciare `integration-tests` da solo con `-pl integration-tests`**: i moduli del
-  server vengono presi come jar da `~/.m2` invece che da `target/classes`, la cartella
-  `static/ota` cambia e `OTATest` fallisce con 404. Va eseguito dentro il reactor completo.
-- La configurazione dei test (`integration-tests/src/test/resources/server.properties`) apre la
-  registrazione e alza `login.attempts.max`: i test registrano utenti e provano password sbagliate
-  di continuo. I test che verificano registrazione chiusa e blocco dei login cambiano le proprietà
-  di `holder.props` al volo e le ripristinano in un `finally`.
-- Le asserzioni su timestamp in millisecondi vanno scritte in `double`
-  (`assertEquals((double) atteso, attuale, delta)`): con `long` e delta intero JUnit sceglie la
-  versione `float`, che a 1,8·10¹² ha una risoluzione di 131 s e fa fallire i test a caso.
-- Il Postgres di test (`buildtools/pgsql_data`, utente e password `test`) è distinto dal
-  Postgres di sistema sulla 5432: quello non va toccato.
-- **Round-trip dei file reali**: `RealUserFileRoundTripTest` carica e risalva ogni `.user`
-  della cartella indicata e riporta i percorsi JSON diversi, mai i valori. Senza la proprietà
-  viene saltato.
+- Fast loops while working (the full suite is still required before every commit). Times
+  measured on 2026-10-03 with Maven 3.9.16 and JDK 21:
+  - `mvn -o test -pl '!integration-tests'`: everything except integration tests, ~50 s
+    (~2 min the first time after a full build);
+  - `mvn -o test -pl <module> -am`: only the touched module and its dependencies, ~30–40 s
+    for `server/core`;
+  - `mvn -o -T 1C package -DskipTests`: parallel build, ~36 s instead of ~46 s;
+  - `-o` skips the checks on remote repositories. Dropping `clean` doesn't save time (the fat
+    jar is rebuilt anyway), but avoids redoing everything.
+- **Don't run `integration-tests` alone with `-pl integration-tests`**: the server modules are
+  then taken as jars from `~/.m2` instead of `target/classes`, the `static/ota` folder changes and
+  `OTATest` fails with 404. Run it inside the full reactor.
+- The integration tests use ports 9441, 10443 and 18080 (and 17080 for a second server): a local
+  test server must not listen on them while the suite runs, or almost every integration test
+  fails with `BindException`.
+- The test configuration (`integration-tests/src/test/resources/server.properties`) opens
+  registration and raises `login.attempts.max`: the tests register users and try wrong passwords
+  all the time. Tests that check closed registration and login blocking change the
+  `holder.props` properties on the fly and restore them in a `finally`.
+- Millisecond timestamp assertions must be written in `double`
+  (`assertEquals((double) expected, actual, delta)`): with `long` and an integer delta JUnit picks
+  the `float` overload, whose resolution at 1.8·10¹² is 131 s, and tests fail at random.
+- The test Postgres (`buildtools/pgsql_data`, user and password `test`) is separate from the
+  system Postgres on 5432: don't touch that one.
+- **Round-trip of the real files**: `RealUserFileRoundTripTest` loads and re-saves every `.user`
+  in the given folder and reports the JSON paths that differ, never the values. Skipped without
+  the property.
   ```bash
   mvn test -pl server/core -am -Dtest=RealUserFileRoundTripTest -DfailIfNoTests=false \
-      -Dblynk.real.data.dir=<cartella con una COPIA dei .user>
+      -Dblynk.real.data.dir=<folder with a COPY of the .user files>
   ```
-- I test d'integrazione scrivono log nella cartella del modulo (`blynk.log*`): non vanno
-  committati.
+- Integration tests write logs in the module folder (`blynk.log*`): don't commit them.
 
-## Insidie di questo ambiente (Windows + Git Bash)
+## Pitfalls of this environment (Windows + Git Bash)
 
-- Non modificare i sorgenti con script Python via heredoc: in passato hanno scritto byte NUL,
-  rovinato i caratteri non ASCII e convertito file LF in CRLF. Usare gli strumenti di modifica
-  dei file o `sed -i`, poi controllare con `git diff --stat` (i file del repo sono LF).
-- `pg_ctl start` lanciato dalla shell non restituisce il controllo finché il server è acceso:
-  avviarlo in background o con `dbstart.cmd`.
-- I log di Maven contengono caratteri non UTF-8: con `grep` serve `-a`.
-- Windows riserva intervalli di porte che cambiano nel tempo (Hyper-V/WinNAT): un test che fallisce
-  con `BindException: Address already in use` su una porta libera va controllato con
-  `netsh interface ipv4 show excludedportrange protocol=tcp`. Il 2026-10-03 l'intervallo
-  19026–19125 ha costretto a spostare il secondo server di test da 19080 a 17080.
+- Don't edit sources with Python scripts via heredoc: in the past they wrote NUL bytes, mangled
+  non-ASCII characters and turned LF files into CRLF. Use the file editing tools or `sed -i`,
+  then check with `git diff --stat` (repo files are LF).
+- `pg_ctl start` launched from the shell doesn't return while the server runs: start it in the
+  background or with `dbstart.cmd`.
+- Maven logs contain non-UTF-8 characters: `grep` needs `-a`.
+- `grep -P` fails with the default locale ("supports only unibyte and UTF-8 locales"): prefix the
+  command with `LC_ALL=C.UTF-8`.
+- Windows reserves port ranges that change over time (Hyper-V/WinNAT): a test failing with
+  `BindException: Address already in use` on a free port should be checked with
+  `netsh interface ipv4 show excludedportrange protocol=tcp`. On 2026-10-03 the range
+  19026–19125 forced moving the second test server from 19080 to 17080.
