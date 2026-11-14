@@ -94,6 +94,23 @@ user `BLYNK_DB_USER` instead of the `test` user hardcoded in the scripts. The se
 The scripts run only on an empty volume: to recreate the databases from scratch use
 `docker compose ... down -v` (**this deletes all database data**).
 
+The image is PostgreSQL 18. From version 18 the official image keeps the data in
+`/var/lib/postgresql/<major>/docker`, so the volume is mounted on `/var/lib/postgresql`. A new
+major version doesn't read the data of the previous one: to move existing data to a newer
+PostgreSQL (or from an older setup that used PostgreSQL 16 and `/var/lib/postgresql/data`), dump
+the two databases with the old container, start the new one on an empty volume (the scripts
+create the tables) and load the data:
+
+```bash
+DB="docker compose -f docker-compose.yml -f docker-compose.db.yml"
+$DB exec -T postgres pg_dump -U postgres --data-only blynk > blynk.sql
+$DB exec -T postgres pg_dump -U postgres --data-only blynk_reporting > blynk_reporting.sql
+# update the image, then start on an empty volume (down -v deletes the old one: keep the dumps!)
+$DB down -v && $DB up -d --build
+$DB exec -T postgres psql -U postgres -d blynk < blynk.sql
+$DB exec -T postgres psql -U postgres -d blynk_reporting < blynk_reporting.sql
+```
+
 ## Existing data
 
 To use the `.user` files of your current server, copy them into the volume before the first

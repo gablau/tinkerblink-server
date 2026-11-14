@@ -54,7 +54,7 @@ Changes since upstream 0.41.17 / 0.41.18-SNAPSHOT.
   Zero/Zero W/Zero 2 W. Unknown board names are still stored as `Generic Board`.
 - **Docker**: multi-stage `Dockerfile` (build with Maven + JDK 21, run on JRE 21 as a non-root
   user), `docker-compose.yml` without a database and `docker-compose.db.yml` that adds
-  PostgreSQL 16. See [docker/README.md](docker/README.md).
+  PostgreSQL 18. See [docker/README.md](docker/README.md).
 - New configuration properties: `allow.registration`, `login.attempts.max`, `login.block.minutes`,
   `trusted.proxies`, `admin.session.hours`, `webhooks.allowed.hosts`, `reset.password.url`,
   `http.listen.address`, `http.cors.origins`, `tls.legacy.ciphers`, `tls.log.handshakes`,
