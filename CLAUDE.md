@@ -37,7 +37,7 @@ and commit messages: English (only the local notes in `docs-dev/` are in Italian
 - **Always ask before every commit**, showing the files and the proposed message.
 - **No push to the remote** until the user says otherwise.
 - Commit messages in English, without a `Co-Authored-By` line.
-- Work on the `modernization` branch; `master` stays as it was upstream.
+- Work on `master` (the modernization was merged there for 0.50.0); release tags are `v<version>`.
 - One commit per step, with build and tests green; update `CHANGELOG.md` for user-visible changes.
 
 ## Layout

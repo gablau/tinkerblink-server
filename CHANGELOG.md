@@ -8,7 +8,7 @@ app 2.27.34, hardware libraries (tested with 0.6.1 on ESP8266) and `node-red-con
 working, and existing data folders load as they are. Commands that a removed feature used still
 get an answer, so old clients don't break.
 
-## 0.50.0 (unreleased)
+## 0.50.0 (2026-11-14)
 
 Changes since upstream 0.41.17 / 0.41.18-SNAPSHOT.
 
@@ -64,6 +64,10 @@ Changes since upstream 0.41.17 / 0.41.18-SNAPSHOT.
 - [docs/DEPLOY.md](docs/DEPLOY.md): how to move a running 0.41.17 server to this version and how to
   roll back. [docs/APP-CLIENT.md](docs/APP-CLIENT.md): what app developers need to know.
 - The version is shown in the jar name, in the startup log and on the panel's status page.
+- **Release binaries**: the server jar (`server-0.50.0.jar`, admin panel included) is attached to
+  the GitHub release with its SHA-256 checksum (`server-0.50.0.jar.sha256`); check the download
+  with `sha256sum -c server-0.50.0.jar.sha256`. To build them yourself, run
+  `mvn clean package`, which puts the jar in `server/launcher/target/`.
 
 ### Changed
 

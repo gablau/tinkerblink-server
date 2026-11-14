@@ -14,5 +14,8 @@ docker/certs
 node_modules
 server/http-admin/admin-ui/dist
 
+# release binaries (server jar and its checksum), attached to the GitHub release
+dist
+
 # local development notes (plan, security analysis): never committed
 docs-dev
