@@ -4,15 +4,19 @@ Fork `gablau/blynk-server` of the Blynk Legacy server (upstream `blynkkk/blynk-s
 exists, last commit June 2022). It runs the owner's home automation: production runs 0.41.17 on
 its public host (`blynk.example.com` in the docs; Debian x86_64, behind nginx, no Postgres). A
 security, Java and code cleanup upgrade is in progress: plan, decisions and status in
-[docs/PIANO.md](docs/PIANO.md) (Italian),
-to be read before working. What changed so far: [CHANGELOG.md](CHANGELOG.md).
+`docs-dev/PIANO.md` (Italian), to be read before working. What changed so far:
+[CHANGELOG.md](CHANGELOG.md).
+
+`docs-dev/` (`PIANO.md`, `SICUREZZA.md`) holds the owner's development notes: it is in
+`.gitignore` and must never be committed, and the published docs must not link to it. Keep
+updating those notes there, in Italian.
 
 Related project: `C:\gitprivate\blynkLegacyApp` (new Expo app for this server). Its
 `docs/protocollo.md` and `docs/PIANO.md` describe the protocol as seen by the client and the
 shared decisions (for example notifications via ntfy).
 
 Working language with the user: Italian. Code, code comments, documentation, admin panel texts
-and commit messages: English (`docs/PIANO.md` and `docs/SICUREZZA.md` stay in Italian for now).
+and commit messages: English (only the local notes in `docs-dev/` are in Italian).
 
 ## Constraints not to break
 
@@ -58,8 +62,8 @@ server/
 client/                    command-line client, used by the integration tests
 integration-tests/         integration tests: start real servers on test ports
 CHANGELOG.md               changes since upstream 0.41.17
-docs/PIANO.md              upgrade plan, decisions, phase status (Italian)
-docs/SICUREZZA.md          security analysis: points S1–S14 with fixes (Italian)
+docs-dev/                  local, not committed: PIANO.md (plan, decisions, status) and
+                           SICUREZZA.md (security analysis S1–S14), in Italian
 docs/DEPLOY.md             moving production from 0.41.17 and rolling back
 docs/ADMIN-API.md          JSON API of the new admin panel (/admin/api)
 docs/ADMIN-PANEL.md        tour of the admin panel; screenshots in docs/images/ (demo data only)

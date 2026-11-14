@@ -1,6 +1,6 @@
 # Admin panel API
 
-JSON API used by the new admin panel (phase 5, see [PIANO.md](PIANO.md), in Italian). Code in
+JSON API used by the new admin panel. Code in
 `server/http-admin/src/main/java/cc/blynk/server/admin/http/api/` (`AdminApiLogic.java` for the
 endpoints, `AdminDto.java` for the JSON bodies); tests in `AdminApiTest` (integration) and
 `AdminApiLogicTest`.

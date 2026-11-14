@@ -13,3 +13,6 @@ docker/certs
 # admin panel (server/http-admin/admin-ui)
 node_modules
 server/http-admin/admin-ui/dist
+
+# local development notes (plan, security analysis): never committed
+docs-dev

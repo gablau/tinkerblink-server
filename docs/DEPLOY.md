@@ -21,7 +21,7 @@ current server.
 - Removed: Twitter, SMS, Facebook login, energy purchases, exported apps, MQTT, built-in Let's
   Encrypt, multi-server. The commands the original app still sends keep getting an answer.
 
-Details: [SICUREZZA.md](SICUREZZA.md) and [PIANO.md](PIANO.md) (both in Italian).
+Details: [CHANGELOG.md](../CHANGELOG.md).
 
 ## 2. Java 21 next to Java 11
 
@@ -203,5 +203,6 @@ systemctl stop blynk && systemctl start <old service>
 
 0.41.17 reads the `.user` files written by the new server, including the changes made in the
 meantime (the format has not changed). You do get back GCM notifications instead of ntfy, open
-registration and the other issues listed in [SICUREZZA.md](SICUREZZA.md) (in Italian). If in
-doubt about the data, start again from the backup of step 3.
+registration and the security issues fixed since (see the Security section of
+[CHANGELOG.md](../CHANGELOG.md)). If in doubt about the data, start again from the backup of
+step 3.

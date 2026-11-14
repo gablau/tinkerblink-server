@@ -14,7 +14,7 @@ Run the commands from the repository root.
 
 | Port | Use |
 |---|---|
-| 8080 | Devices (plain hardware protocol), HTTP API, WebSocket. **LAN only**: do not expose it to the Internet (see `docs/SICUREZZA.md`, S7, in Italian) |
+| 8080 | Devices (plain hardware protocol), HTTP API, WebSocket. **LAN only**: do not expose it to the Internet: device tokens travel in clear text |
 | 9443 | App (TLS), HTTPS, WebSocket `/dashws`, admin panel `/admin` |
 
 Change the published ports with `BLYNK_HTTP_PORT` and `BLYNK_HTTPS_PORT` in the `.env` file.
@@ -67,7 +67,7 @@ real client address. Do not forward `/admin`.
 
 ESP8266 boards connecting over TLS to port 9443 use old suites (`AES128-SHA`), available only with
 the OpenSSL bundled in the jar for 64-bit systems (x86_64 or ARM 64): do not run the image on a
-32-bit system (see `docs/SICUREZZA.md`, S6, in Italian).
+32-bit system.
 
 Without certificates the server uses a self-signed one: the original app accepts it, the new app
 and browsers do not (put nginx with Let's Encrypt in front of port 9443, or mount the
