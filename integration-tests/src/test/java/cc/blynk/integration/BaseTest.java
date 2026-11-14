@@ -14,7 +14,6 @@ import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Paths;
-import java.util.Collections;
 import java.util.zip.InflaterInputStream;
 
 import static cc.blynk.integration.TestUtil.createDefaultHolder;
@@ -41,7 +40,7 @@ public abstract class BaseTest extends CounterBase {
 
     @BeforeClass
     public static void initProps() {
-        properties = new ServerProperties(Collections.emptyMap());
+        properties = TestUtil.testProperties();
         tcpHardPort = properties.getHttpPort();
     }
 

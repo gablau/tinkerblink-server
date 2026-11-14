@@ -1,5 +1,6 @@
 package cc.blynk.integration.model.tcp;
 
+import cc.blynk.integration.TestUtil;
 import cc.blynk.client.handlers.decoders.AppClientMessageDecoder;
 import cc.blynk.integration.model.SimpleClientHandler;
 import cc.blynk.server.core.model.DashBoard;
@@ -22,7 +23,6 @@ import io.netty.channel.socket.SocketChannel;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
-import java.util.Collections;
 import java.util.Random;
 import java.util.StringJoiner;
 
@@ -42,7 +42,7 @@ import static org.mockito.Mockito.verify;
 public class TestAppClient extends BaseTestAppClient {
 
     public TestAppClient(String host, int port) {
-        super(host, port, Mockito.mock(Random.class), new ServerProperties(Collections.emptyMap()));
+        super(host, port, Mockito.mock(Random.class), TestUtil.testProperties());
     }
 
     public TestAppClient(ServerProperties properties) {

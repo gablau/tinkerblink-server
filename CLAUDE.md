@@ -131,7 +131,7 @@ docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build  # w
 
 ```bash
 dbstart.cmd                       # test Postgres on 55432 (needed by the DB tests)
-mvn test                          # ~4.5 min: 817 tests, 0 failed, 26 skipped (JDK 21, 2026-11-14)
+mvn test                          # ~1.5 min: 817 tests, 0 failed, 26 skipped (JDK 21, 2026-11-14)
 mvn test -pl server/core -am -Dtest=TestName -DfailIfNoTests=false     # a single test
 dbstop.cmd
 ```
@@ -148,9 +148,21 @@ dbstop.cmd
 - **Don't run `integration-tests` alone with `-pl integration-tests`**: the server modules are
   then taken as jars from `~/.m2` instead of `target/classes`, the `static/ota` folder changes and
   `OTATest` fails with 404. Run it inside the full reactor.
-- The integration tests use ports 9441, 10443 and 18080 (and 17080 for a second server): a local
-  test server must not listen on them while the suite runs, or almost every integration test
-  fails with `BindException`.
+- **Integration tests run in parallel**: 6 JVMs (surefire forks, `-Dit.forks=N` to change it,
+  max 8; `-Dit.forks=1` runs them one by one, ~4 min). Each test class stays in one JVM, so a
+  long class is a bottleneck: `TimerTest` and `ReportingTest` were split for this
+  (`TimerTestBase`, `ReportingTestBase`). Timer tests start the timer worker with
+  `startTimerWorker()`, aligned to the second (see its comment), never with `ses.schedule...`.
+  What makes the forks independent:
+  - test properties always come from `TestUtil.testProperties()`, never from
+    `new ServerProperties(...)`: fork N shifts the ports by `(N-1)*100` (base 9441, 10443, 18080),
+    and URLs in assertions use `properties.getHttpPort()` / `getHttpsPort()`, never fixed numbers;
+  - every fork has its own `java.io.tmpdir` (`integration-tests/target/it-tmp/N`, created by
+    antrun): data folders, CSV exports (`ReportingTruncateWorker` empties that folder) and
+    native libraries don't collide;
+  - only `CloneWorkFlowTest` uses the test Postgres.
+- A local test server must not listen on the test ports (9441–9941, 10443–10943, 18080–18580 with
+  6 forks) while the suite runs, or the integration tests fail with `BindException`.
 - The test configuration (`integration-tests/src/test/resources/server.properties`) opens
   registration and raises `login.attempts.max`: the tests register users and try wrong passwords
   all the time. Tests that check closed registration and login blocking change the
@@ -182,4 +194,5 @@ dbstop.cmd
 - Windows reserves port ranges that change over time (Hyper-V/WinNAT): a test failing with
   `BindException: Address already in use` on a free port should be checked with
   `netsh interface ipv4 show excludedportrange protocol=tcp`. On 2026-10-03 the range
-  19026–19125 forced moving the second test server from 19080 to 17080.
+  19026–19125 forced moving a test port (on 2026-11-14 the reserved ranges included 28081–28580).
+  If a fork port falls in a reserved range, change `PORT_OFFSET_PER_FORK` in `TestUtil`.

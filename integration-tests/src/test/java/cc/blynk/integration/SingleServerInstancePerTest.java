@@ -11,7 +11,6 @@ import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 
-import java.util.Collections;
 
 import static cc.blynk.integration.TestUtil.createDefaultHolder;
 import static org.mockito.Mockito.reset;
@@ -29,7 +28,7 @@ public abstract class SingleServerInstancePerTest extends CounterBase {
 
     @BeforeClass
     public static void init() throws Exception {
-        properties = new ServerProperties(Collections.emptyMap());
+        properties = TestUtil.testProperties();
         properties.setProperty("data.folder", TestUtil.getDataFolder());
         holder = createDefaultHolder(properties, "no-db.properties");
         hardwareServer = new HardwareAndHttpAPIServer(holder).start();

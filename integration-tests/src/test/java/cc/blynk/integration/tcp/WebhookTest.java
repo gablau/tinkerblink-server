@@ -1,5 +1,6 @@
 package cc.blynk.integration.tcp;
 
+import cc.blynk.integration.TestUtil;
 import cc.blynk.integration.SingleServerInstancePerTest;
 import cc.blynk.server.core.model.enums.PinType;
 import cc.blynk.server.core.model.widgets.others.webhook.Header;
@@ -20,7 +21,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Future;
 
@@ -57,7 +57,7 @@ public class WebhookTest extends SingleServerInstancePerTest {
     @BeforeClass
     //shadow parent method by purpose
     public static void init() throws Exception {
-        properties = new ServerProperties(Collections.emptyMap());
+        properties = TestUtil.testProperties();
         properties.setProperty("data.folder", getRelativeDataFolder("/profiles"));
 
         holder = createHolderWithIOMock(properties, "no-db.properties");

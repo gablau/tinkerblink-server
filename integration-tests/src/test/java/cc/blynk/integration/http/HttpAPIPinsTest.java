@@ -23,7 +23,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.util.Collections;
 import java.util.List;
 
 import static cc.blynk.integration.BaseTest.getRelativeDataFolder;
@@ -44,7 +43,7 @@ public class HttpAPIPinsTest extends SingleServerInstancePerTest {
     @BeforeClass
     //shadow parent method by purpose
     public static void init() throws Exception {
-        properties = new ServerProperties(Collections.emptyMap());
+        properties = TestUtil.testProperties();
         properties.setProperty("data.folder", getRelativeDataFolder("/profiles"));
         holder = createHolderWithIOMock(properties, "no-db.properties");
         appServer = new MobileAndHttpsServer(holder).start();

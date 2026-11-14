@@ -23,7 +23,6 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Future;
 
@@ -61,7 +60,7 @@ public class HttpAPIPinsAsyncClientTest extends SingleServerInstancePerTest {
 
     @BeforeClass
     public static void init() throws Exception {
-        properties = new ServerProperties(Collections.emptyMap());
+        properties = TestUtil.testProperties();
         properties.setProperty("data.folder", getRelativeDataFolder("/profiles"));
         holder = createHolderWithIOMock(properties, "no-db.properties");
         hardwareServer = new HardwareAndHttpAPIServer(holder).start();

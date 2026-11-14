@@ -15,6 +15,7 @@
  */
 package cc.blynk.integration.model.websocket;
 
+import cc.blynk.integration.TestUtil;
 import cc.blynk.integration.model.tcp.BaseTestAppClient;
 import cc.blynk.server.Limits;
 import cc.blynk.server.core.protocol.handlers.decoders.WSMessageDecoder;
@@ -41,7 +42,6 @@ import io.netty.handler.ssl.SslProvider;
 import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 
 import java.net.URI;
-import java.util.Collections;
 import java.util.Random;
 
 public final class AppWebSocketClient extends BaseTestAppClient {
@@ -51,7 +51,7 @@ public final class AppWebSocketClient extends BaseTestAppClient {
     public int msgId = 0;
 
     public AppWebSocketClient(String host, int port, String path) throws Exception {
-        super(host, port, new Random(), new ServerProperties(Collections.emptyMap()));
+        super(host, port, new Random(), TestUtil.testProperties());
 
         URI uri = new URI("wss://" + host + ":" + port + path);
         this.sslCtx = SslContextBuilder.forClient()
@@ -84,7 +84,7 @@ public final class AppWebSocketClient extends BaseTestAppClient {
                         new HttpObjectAggregator(8192),
                         appHandler,
                         new WSMessageDecoder(new GlobalStats(),
-                                new Limits(new ServerProperties(Collections.emptyMap()))
+                                new Limits(TestUtil.testProperties())
                         )
                 );
             }

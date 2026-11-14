@@ -15,6 +15,7 @@
  */
 package cc.blynk.integration.model.websocket;
 
+import cc.blynk.integration.TestUtil;
 import cc.blynk.client.core.BaseClient;
 import cc.blynk.integration.model.SimpleClientHandler;
 import cc.blynk.server.Limits;
@@ -41,7 +42,6 @@ import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 import org.mockito.Mockito;
 
 import java.net.URI;
-import java.util.Collections;
 import java.util.Random;
 
 public final class WebSocketClient extends BaseClient {
@@ -92,7 +92,7 @@ public final class WebSocketClient extends BaseClient {
                         new HttpObjectAggregator(8192),
                         handler,
                         new MessageDecoder(new GlobalStats(),
-                                new Limits(new ServerProperties(Collections.emptyMap())))
+                                new Limits(TestUtil.testProperties()))
                 );
             }
         };

@@ -40,6 +40,7 @@ import java.nio.file.Files;
 import java.nio.file.attribute.FileAttribute;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
+import java.util.Collections;
 import java.util.List;
 
 import static cc.blynk.server.core.protocol.enums.Command.APP_SYNC;
@@ -69,6 +70,8 @@ import static org.mockito.Mockito.verify;
 
 public final class TestUtil {
 
+    private static final int PORT_OFFSET_PER_FORK = 100;
+    private static final String[] TEST_PORTS = {"hardware.ssl.port", "https.port", "http.port"};
     private static final ObjectReader profileReader = JsonParser.init().readerFor(Profile.class);
 
     private TestUtil() {
@@ -275,6 +278,20 @@ public final class TestUtil {
         hardClient.reset();
 
         return new ClientPair(appClient, hardClient, token);
+    }
+
+    /**
+     * Server properties of the tests (src/test/resources/server.properties). The test classes run in
+     * parallel JVMs (surefire forks): each fork shifts the ports by 100, so that their servers don't
+     * collide. The fork number comes from -Dblynk.test.fork (1 when run from the IDE).
+     */
+    public static ServerProperties testProperties() {
+        ServerProperties props = new ServerProperties(Collections.emptyMap());
+        int offset = (Integer.getInteger("blynk.test.fork", 1) - 1) * PORT_OFFSET_PER_FORK;
+        for (String port : TEST_PORTS) {
+            props.setProperty(port, String.valueOf(Integer.parseInt(props.getProperty(port)) + offset));
+        }
+        return props;
     }
 
     public static String getDataFolder() {

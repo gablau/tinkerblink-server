@@ -9,14 +9,51 @@
 
     <artifactId>integration-tests</artifactId>
 
+    <properties>
+        <!-- test classes run in this many JVMs at once (-Dit.forks=1 runs them one by one) -->
+        <it.forks>6</it.forks>
+        <it.tmp>${project.build.directory}/it-tmp</it.tmp>
+    </properties>
+
     <build>
         <plugins>
+            <!-- one temp folder per fork (CSV exports, data folders, native libraries): created
+                 before the tests, since the JVM doesn't create java.io.tmpdir -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>fork-temp-folders</id>
+                        <phase>process-test-classes</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${it.tmp}/1"/>
+                                <mkdir dir="${it.tmp}/2"/>
+                                <mkdir dir="${it.tmp}/3"/>
+                                <mkdir dir="${it.tmp}/4"/>
+                                <mkdir dir="${it.tmp}/5"/>
+                                <mkdir dir="${it.tmp}/6"/>
+                                <mkdir dir="${it.tmp}/7"/>
+                                <mkdir dir="${it.tmp}/8"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- each fork shifts the server ports by 100 (TestUtil.testProperties) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
-                    <argLine>-Dio.netty.leakDetection.level=paranoid</argLine>
+                    <forkCount>${it.forks}</forkCount>
+                    <reuseForks>true</reuseForks>
+                    <argLine>-Dio.netty.leakDetection.level=paranoid -Dblynk.test.fork=${surefire.forkNumber} -Djava.io.tmpdir=${it.tmp}/${surefire.forkNumber}</argLine>
                 </configuration>
             </plugin>
         </plugins>

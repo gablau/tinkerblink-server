@@ -54,7 +54,6 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -100,7 +99,7 @@ public class HttpAndTCPSameJVMTest extends SingleServerInstancePerTest {
     @BeforeClass
     //shadow parent method by purpose
     public static void init() throws Exception {
-        properties = new ServerProperties(Collections.emptyMap());
+        properties = TestUtil.testProperties();
         properties.setProperty("data.folder", getRelativeDataFolder("/profiles"));
         holder = createDefaultHolder(properties, "no-db.properties");
         hardwareServer = new HardwareAndHttpAPIServer(holder).start();
@@ -360,10 +359,10 @@ public class HttpAndTCPSameJVMTest extends SingleServerInstancePerTest {
             Result result = reader.decode(bitmap, Map.of(DecodeHintType.PURE_BARCODE, Boolean.TRUE));
             String resultString = result.getText();
             assertTrue(resultString.startsWith("blynk://token/clone/"));
-            assertTrue(resultString.endsWith("?server=127.0.0.1&port=10443"));
+            assertTrue(resultString.endsWith("?server=127.0.0.1&port=" + properties.getHttpsPort()));
             cloneToken = resultString.substring(
                     resultString.indexOf("blynk://token/clone/") + "blynk://token/clone/".length(),
-                    resultString.indexOf("?server=127.0.0.1&port=10443"));
+                    resultString.indexOf("?server=127.0.0.1&port=" + properties.getHttpsPort()));
             assertEquals(32, cloneToken.length());
         }
 
