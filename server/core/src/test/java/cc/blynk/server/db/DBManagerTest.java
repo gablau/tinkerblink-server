@@ -67,8 +67,6 @@ public class DBManagerTest {
     public void cleanAll() throws Exception {
         //clean everything just in case
         dbManager.executeSQL("DELETE FROM users");
-        dbManager.executeSQL("DELETE FROM purchase");
-        dbManager.executeSQL("DELETE FROM redeem");
     }
 
     @Test

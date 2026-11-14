@@ -115,6 +115,8 @@ Each removal keeps the related fields in the `.user` files readable.
   servers, user lookup on other servers, `force.port.80.for.redirect`.
 - `restore.host`, replaced by `reset.password.url`.
 - The old ng-admin panel (AngularJS 1.3, jQuery 2.2.2, Bootstrap 3, CryptoJS) and its APIs.
+- Unused tables in the database schema (`redeem`, `purchase`, `flashed_tokens`,
+  `forwarding_tokens`): new databases no longer have them; existing ones keep them, unused.
 - Unused files: the old Docker files, `.travis.yml`, `apiary.apib`, the `tools` module, OWASP
   dependency-check (replaced by the OSV script).
 
