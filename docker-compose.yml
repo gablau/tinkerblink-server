@@ -15,7 +15,7 @@ services:
       - "${BLYNK_HTTPS_PORT:-9443}:9443"
     environment:
       JAVA_OPTS: "${BLYNK_JAVA_OPTS:--Xmx256m}"
-      TZ: "${TZ:-Europe/Rome}"
+      TZ: "${TZ:-UTC}"
     volumes:
       - blynk-data:/data
       - blynk-logs:/logs

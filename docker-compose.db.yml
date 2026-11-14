@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
       BLYNK_DB_USER: "${BLYNK_DB_USER:-blynk}"
       BLYNK_DB_PASSWORD: "${BLYNK_DB_PASSWORD:?set BLYNK_DB_PASSWORD in .env}"
-      TZ: "${TZ:-Europe/Rome}"
+      TZ: "${TZ:-UTC}"
     volumes:
       - blynk-pgdata:/var/lib/postgresql/data
       - ./server/core/src/main/resources/create_schema.sql:/blynk-schema/create_schema.sql:ro
@@ -27,7 +27,8 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      BLYNK_DB_HOST: postgres
+      BLYNK_DB_HOST: "${BLYNK_DB_HOST:-postgres}"
+      BLYNK_DB_PORT: "${BLYNK_DB_PORT:-5432}"
       BLYNK_DB_USER: "${BLYNK_DB_USER:-blynk}"
       BLYNK_DB_PASSWORD: "${BLYNK_DB_PASSWORD:?set BLYNK_DB_PASSWORD in .env}"
 
