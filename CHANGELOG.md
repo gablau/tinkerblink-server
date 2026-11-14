@@ -1,0 +1,157 @@
+# Changelog
+
+This fork continues the Blynk Legacy server after the end of the upstream project
+(`blynkkk/blynk-server`, last commit June 2022, last release 0.41.17).
+
+The protocol, the `.user` file format and the login hash are unchanged: the original Blynk Legacy
+app 2.27.34, hardware libraries (tested with 0.6.1 on ESP8266) and `node-red-contrib-blynk-ws` keep
+working, and existing data folders load as they are. Commands that a removed feature used still
+get an answer, so old clients don't break.
+
+## 0.50.0 (unreleased)
+
+Changes since upstream 0.41.17 / 0.41.18-SNAPSHOT.
+
+### Requirements
+
+- **Java 21** is required to build and to run the server (the jar no longer starts on Java 11).
+- Maven 3.9 or newer to build; the build stops on older JDK or Maven versions.
+- The admin panel is built with Node 24, which Maven downloads on the first build (Internet
+  needed once). `-DskipUi` builds the jar without the panel.
+
+### Added
+
+- **New admin panel** at `/admin`, written in React + TypeScript and served from the jar. It
+  replaces the old ng-admin panel and covers:
+  - users: list, create, change password, grant or revoke admin rights, delete;
+  - a user's projects and devices, with device tokens shown only on request, copied, regenerated
+    or set to a chosen value;
+  - project assignments and personal share links (see below);
+  - devices online across all users, server status, read-only configuration with secrets masked.
+
+  The panel talks to a new JSON API under `/admin/api`, documented in
+  [docs/ADMIN-API.md](docs/ADMIN-API.md); a tour with screenshots is in
+  [docs/ADMIN-PANEL.md](docs/ADMIN-PANEL.md). Every change made from the panel is written to the
+  log.
+- **Project assignments**: one or more projects of a user can be assigned to another user, who
+  sees them in their own app next to their own projects. Each assignment allows either control of
+  the devices or view only; projects can never be edited or have their history deleted this way.
+  Works with the original app. Stored in `project_assignments.json` in the data folder; `.user`
+  files are not touched.
+- **Personal share links**: share links per person, each with its own name, token, permission
+  (control or view only) and QR code in the original app's format. Each link can be revoked on its
+  own, and that closes the apps connected with it. They work even when project sharing is off.
+  Stored in `share_links.json`; the address written in the QR comes from `share.qr.host` and
+  `share.qr.port`.
+- **Push notifications through [ntfy](https://ntfy.sh)** (self-hosted or public), one topic per
+  project. Configured with `ntfy.url`, `ntfy.token` or `ntfy.user` / `ntfy.password`,
+  `ntfy.topic` (default `blynk_{DASH_ID}`), `ntfy.title` (default `{DASH_NAME}`) and
+  `notification.offline.body`. Widget priority `normal` maps to ntfy priority 3 and `high` to 4.
+- **30 new board types**: Arduino GIGA R1 WiFi, MKR WiFi 1010, Nano 33 IoT, Nano ESP32, Nano Every,
+  Nano RP2040 Connect, UNO R4 Minima, UNO R4 WiFi, UNO WiFi Rev2; ESP32-C3, ESP32-C6 and ESP32-S3
+  SuperMini; LOLIN C3 Mini, C3 Pico, D1 mini Lite, D1 mini Pro, D32, D32 Pro, S2 Mini, S2 Pico, S3,
+  S3 Mini, S3 Mini Pro, S3 Pro; Raspberry Pi 3 A+/B+, 4 B/400, 5/500, Pico W, Pico 2 W and
+  Zero/Zero W/Zero 2 W. Unknown board names are still stored as `Generic Board`.
+- **Docker**: multi-stage `Dockerfile` (build with Maven + JDK 21, run on JRE 21 as a non-root
+  user), `docker-compose.yml` without a database and `docker-compose.db.yml` that adds
+  PostgreSQL 16. See [docker/README.md](docker/README.md).
+- New configuration properties: `allow.registration`, `login.attempts.max`, `login.block.minutes`,
+  `trusted.proxies`, `admin.session.hours`, `webhooks.allowed.hosts`, `reset.password.url`,
+  `http.listen.address`, `http.cors.origins`, `tls.legacy.ciphers`, `tls.log.handshakes`,
+  `share.qr.host`, `share.qr.port` and the `ntfy.*` properties above.
+- `scripts/check-vulnerabilities.sh`: checks the libraries in the jar and the admin panel's npm
+  packages against the OSV database.
+- [docs/DEPLOY.md](docs/DEPLOY.md): how to move a running 0.41.17 server to this version and how to
+  roll back. [docs/APP-CLIENT.md](docs/APP-CLIENT.md): what app developers need to know.
+- The version is shown in the jar name, in the startup log and on the panel's status page.
+
+### Changed
+
+- Compiled for Java 21. Dependencies updated to current releases: Netty 4.2 (with the new I/O
+  handler event loops), netty-tcnative, log4j2 (asynchronous loggers with disruptor 4, SLF4J 2
+  routed to log4j2), Jackson, async-http-client, PostgreSQL driver, HikariCP, Bouncy Castle
+  (`jdk18on`), Angus Mail (`jakarta.mail`) instead of `javax.mail`, ZXing instead of QRGen (the
+  jitpack repository is no longer needed), Mockito 5 and current Maven plugins.
+- JPMS `module-info.java` descriptors removed: the server runs as a fat jar on the class path.
+- Push notifications: one notification per project instead of one per registered phone; they no
+  longer depend on push tokens sent by the app (only the Notification widget is needed), and
+  logging out of the app doesn't stop them (the subscription lives in the ntfy app). Push tokens
+  sent by the app are still accepted and stored.
+- **App registration is closed by default** (`allow.registration=false`). Create users from the
+  admin panel, or open registration temporarily.
+- The admin panel only accepts loopback and private network addresses by default
+  (`allowed.administrator.ips`), checked against the real client address also behind a proxy.
+- Shared access (project share token): the device list no longer includes device tokens, and
+  deleting the data history is refused.
+- `ADD_PUSH_TOKEN` on an assigned project is accepted but not stored.
+- Static files of older versions that are no longer in the jar are deleted from `static/` at
+  startup (except `static/ota/`), so an old admin panel extracted by 0.41.17 doesn't stay online.
+- `GET_SERVER` always answers with this server's host.
+- Energy is unlimited: `GET_ENERGY` always returns 1000000 and nothing costs energy any more.
+  The `energy` field stays in the `.user` file.
+- The server exits with code 1 when startup fails (invalid certificate, port in use, bad
+  configuration) instead of staying up without listening ports.
+- At startup the log shows the address each port is bound to.
+
+### Removed
+
+Each removal keeps the related fields in the `.user` files readable.
+
+- **MQTT hardware server** (port 8440, `hardware.mqtt.port`).
+- **GCM/FCM push** (`gcm.properties`, which contained Blynk's FCM key): replaced by ntfy.
+- **Twitter** notifications (`twitter4j.properties`). The firmware `tweet` command answers
+  `NOT_ALLOWED`; the Twitter widget and the Eventor action are kept but do nothing.
+- **SMS** notifications (`sms.properties`, launcher option `-smsConfig`). The firmware `sms`
+  command answers `NOT_ALLOWED`; the SMS widget is kept.
+- **Facebook login**: logins with app name `facebook` answer `NOT_ALLOWED`.
+- **Energy purchases and redeem codes**: `ADD_ENERGY` and `REDEEM` answer `NOT_ALLOWED`.
+- **App publishing** (exported apps, "faces", provisioning QR by email, project copies on
+  registration, flashed tokens): the related commands answer `NOT_ALLOWED`. Read-only sharing,
+  Wi-Fi provisioning tokens and project cloning by QR are kept.
+- **Built-in Let's Encrypt client** (ACME challenges, automatic renewal, `contact.email`).
+  Certificates it left in the working folder (`fullchain.crt`, `privkey.pem`) are still used,
+  but no longer renewed; use a reverse proxy or set `server.ssl.cert` / `server.ssl.key`.
+- **Multi-server support**: device redirects (`CONNECT_REDIRECT`), token forwarding between
+  servers, user lookup on other servers, `force.port.80.for.redirect`.
+- `restore.host`, replaced by `reset.password.url`.
+- The old ng-admin panel (AngularJS 1.3, jQuery 2.2.2, Bootstrap 3, CryptoJS) and its APIs.
+- Unused files: the old Docker files, `.travis.yml`, `apiary.apib`, the `tools` module, OWASP
+  dependency-check (replaced by the OSV script).
+
+### Security
+
+- The admin password is no longer written to the log by the OTA upload, nor are configuration
+  file contents (which held ntfy credentials) when edited from the panel.
+- Failed logins are limited per client address on app login, sharing, admin panel and OTA upload
+  (`login.attempts.max`, `login.block.minutes`). Behind a proxy the real address is taken from
+  `X-Real-IP` / `X-Forwarded-For` only for addresses in `trusted.proxies`. Blocked addresses are
+  logged as `Login blocked for <ip>`, a stable line for fail2ban.
+- Admin sessions: `Secure; HttpOnly; SameSite=Strict` cookies, sessions that expire on the server
+  (`admin.session.hours`, default 12) and a logout that really ends them. Changes require the
+  `X-Requested-With` header (CSRF). Admin responses carry a strict Content-Security-Policy,
+  `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and,
+  for the API, `Cache-Control: no-store`.
+- Password hashes are compared in constant time.
+- TLS: the cipher suite list is fixed in the code and ordered by server preference (TLS 1.3, then
+  ECDHE with AES-GCM). The weak suites that ESP8266 devices need are still accepted
+  (`tls.legacy.ciphers=true`); `tls.log.handshakes=true` logs which suite each client picks.
+- The plain HTTP port (8080) can listen on its own address (`http.listen.address`), for example
+  only on the LAN or on localhost, since device tokens travel in clear text there.
+- Webhooks can no longer reach loopback, private, link-local, CGNAT or multicast addresses,
+  checked on the resolved addresses; exceptions in `webhooks.allowed.hosts`.
+- Password reset links are built from `reset.password.url` with the email encoded (the old flow
+  pointed to `blynk-cloud.com`, which no longer exists).
+- Temporary `.bin` files in the data folder are read with a class filter; files with unexpected
+  content are ignored and logged.
+- Static file paths must stay inside their folder (path traversal check on the normalized path).
+- CORS headers are sent only by the device HTTP API, as set by `http.cors.origins`.
+- Removed dead code tied to security: an unreachable `/upload` handler and a mutual-TLS
+  constructor that logged the key password.
+
+### Fixed
+
+- Admin panel forms failed when the browser added `;charset=UTF-8` to the form content type.
+- The command-line client in app mode (`-mode app`) can log in again: it uses TLS, the app
+  message framing and the password hash, like the app.
+- Flaky tests: timestamp assertions compared as `float`, a daily report test scheduled before its
+  data was ready, a QR code test image, a test server on a Windows-reserved port.
