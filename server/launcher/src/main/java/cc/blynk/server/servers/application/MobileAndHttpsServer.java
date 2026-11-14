@@ -110,7 +110,7 @@ public class MobileAndHttpsServer extends BaseServer {
         var adminApiLogic = new AdminApiLogic(holder, rootPath);
         var otaLogic = new OTALogic(holder, rootPath);
         var adminAuthHandler = new AdminAuthHandler(holder, rootPath);
-        var authCookieHandler = new AuthCookieHandler(holder.sessionDao);
+        var authCookieHandler = new AuthCookieHandler(holder.sessionDao, rootPath);
         //the new panel (admin-ui) shows its own login page when the API answers 401
         var cookieBasedUrlReWriterHandler =
                 new CookieBasedUrlReWriterHandler(rootPath, ADMIN_PANEL_PAGE, ADMIN_PANEL_PAGE);

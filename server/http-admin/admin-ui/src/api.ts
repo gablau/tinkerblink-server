@@ -85,7 +85,14 @@ export class ApiError extends Error {
   }
 }
 
-const ROOT = '/admin';
+// The server opens the panel at admin.rootPath (default /admin), and login, logout and the API
+// live under it. "npm run dev" serves the page from /static/panel/ and proxies /admin instead.
+function adminRoot(pathname: string): string {
+  const path = pathname.replace(/\/+$/, '');
+  return path === '' || path.startsWith('/static/') ? '/admin' : path;
+}
+
+const ROOT = adminRoot(window.location.pathname);
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};

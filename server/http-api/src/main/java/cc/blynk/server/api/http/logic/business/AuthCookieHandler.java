@@ -16,9 +16,11 @@ import io.netty.handler.codec.http.FullHttpRequest;
 public class AuthCookieHandler extends ChannelInboundHandlerAdapter {
 
     private final SessionDao sessionDao;
+    private final String logoutUri;
 
-    public AuthCookieHandler(SessionDao sessionDao) {
+    public AuthCookieHandler(SessionDao sessionDao, String adminRootPath) {
         this.sessionDao = sessionDao;
+        this.logoutUri = adminRootPath + "/logout";
     }
 
     @Override
@@ -26,7 +28,7 @@ public class AuthCookieHandler extends ChannelInboundHandlerAdapter {
         if (msg instanceof FullHttpRequest) {
             FullHttpRequest request = (FullHttpRequest) msg;
 
-            if (request.uri().equals("/admin/logout")) {
+            if (request.uri().equals(logoutUri)) {
                 //invalidate the session on the server, not only the cookie in the browser
                 sessionDao.deleteSessionFromCookie(request);
                 ctx.channel().attr(SessionDao.userAttributeKey).set(null);
