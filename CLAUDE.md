@@ -187,7 +187,12 @@ dbstop.cmd
   non-ASCII characters and turned LF files into CRLF. Use the file editing tools or `sed -i`,
   then check with `git diff --stat` (repo files are LF).
 - `pg_ctl start` launched from the shell doesn't return while the server runs: start it in the
-  background or with `dbstart.cmd`.
+  background or with `dbstart.cmd`. `dbinit.cmd`, `dbstart.cmd` and `dbstop.cmd` are local helpers
+  of this machine (absolute paths, `buildtools/`), excluded in `.git/info/exclude`; the Postgres
+  log goes to `buildtools/pgsql.log`.
+- The integration tests open and close many connections: the Windows TCP settings in the local
+  `TcpSettings.reg` (ephemeral ports up to 65534, `TcpTimedWaitDelay` 30 s) are applied on this
+  machine; on a new one, import it (as administrator) if the tests fail with `BindException`.
 - Maven logs contain non-UTF-8 characters: `grep` needs `-a`.
 - `grep -P` fails with the default locale ("supports only unibyte and UTF-8 locales"): prefix the
   command with `LC_ALL=C.UTF-8`.
