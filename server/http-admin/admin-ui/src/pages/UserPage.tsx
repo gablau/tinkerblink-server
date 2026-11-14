@@ -10,7 +10,7 @@ import {
   type UserSummary,
 } from '../api';
 import { Badge, Message, OnlineBadge, PageHeader, Status, When } from '../components';
-import { displayName, formatDate } from '../format';
+import { displayName, formatConnection, formatDate } from '../format';
 import { errorMessage, href, useApiCall, useLoad } from '../hooks';
 import { AssignedToUser, ProjectViewers } from './Assignments';
 import { ProjectShareLinks } from './ShareLinks';
@@ -28,18 +28,18 @@ export function UserPage({ email, adminEmail }: { email: string; adminEmail: str
     return (
       <>
         <PageHeader title={email} />
-        <Message kind="error">Utente non trovato.</Message>
-        <p><a href={href({ page: 'users' })}>Torna agli utenti</a></p>
+        <Message kind="error">User not found.</Message>
+        <p><a href={href({ page: 'users' })}>Back to users</a></p>
       </>
     );
   }
 
   return (
     <>
-      <p className="breadcrumb"><a href={href({ page: 'users' })}>Utenti</a> ›</p>
+      <p className="breadcrumb"><a href={href({ page: 'users' })}>Users</a> ›</p>
       <PageHeader title={email}>
         <button type="button" onClick={() => { users.reload(); projects.reload(); assigned.reload(); links.reload(); }}>
-          Aggiorna
+          Refresh
         </button>
       </PageHeader>
       <Status loading={users.loading && !users.data} error={users.error} onRetry={users.reload} />
@@ -48,18 +48,18 @@ export function UserPage({ email, adminEmail }: { email: string; adminEmail: str
         <>
           <section className="card">
             <dl className="facts">
-              <dt>Nome</dt>
+              <dt>Name</dt>
               <dd>{displayName(user) || '—'}</dd>
-              <dt>Permessi</dt>
-              <dd>{user.isSuperAdmin ? <Badge kind="admin">amministratore</Badge> : 'utente'}</dd>
-              <dt>Ultimo accesso dall'app</dt>
+              <dt>Role</dt>
+              <dd>{user.isSuperAdmin ? <Badge kind="admin">administrator</Badge> : 'user'}</dd>
+              <dt>Last login from the app</dt>
               <dd>
                 <When ts={user.lastLoggedAt} />
                 {user.lastLoggedIP && <span className="muted"> · {user.lastLoggedIP}</span>}
               </dd>
-              <dt>App collegate ora</dt>
+              <dt>Apps connected now</dt>
               <dd>{user.appsConnected}</dd>
-              <dt>Ultima modifica del profilo</dt>
+              <dt>Profile last modified</dt>
               <dd>{formatDate(user.lastModifiedTs)}</dd>
             </dl>
           </section>
@@ -67,7 +67,7 @@ export function UserPage({ email, adminEmail }: { email: string; adminEmail: str
           <div className="columns">
             <PasswordForm email={email} />
             <section className="card">
-              <h2>Permessi e cancellazione</h2>
+              <h2>Role and deletion</h2>
               <SuperAdminToggle user={user} isSelf={isSelf} onChanged={users.reload} />
               <DeleteUser email={email} isSelf={isSelf} />
             </section>
@@ -79,9 +79,9 @@ export function UserPage({ email, adminEmail }: { email: string; adminEmail: str
         </>
       )}
 
-      <h2>Progetti</h2>
+      <h2>Projects</h2>
       <Status loading={projects.loading && !projects.data} error={projects.error} onRetry={projects.reload} />
-      {projects.data?.length === 0 && <p className="muted">Nessun progetto.</p>}
+      {projects.data?.length === 0 && <p className="muted">No projects.</p>}
       {projects.data?.map((p) => (
         <Project key={p.id} email={email} project={p} assigned={assigned.data ?? []} links={links.data ?? []}
                  onChanged={() => { projects.reload(); assigned.reload(); links.reload(); }} />
@@ -100,7 +100,7 @@ function PasswordForm({ email }: { email: string }) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (password !== repeat) {
-      setResult({ kind: 'error', text: 'Le due password non coincidono.' });
+      setResult({ kind: 'error', text: 'The two passwords do not match.' });
       return;
     }
     setBusy(true);
@@ -108,7 +108,7 @@ function PasswordForm({ email }: { email: string }) {
       await run(() => api.changePassword(email, password));
       setPassword('');
       setRepeat('');
-      setResult({ kind: 'ok', text: 'Password cambiata. Le app collegate devono accedere di nuovo.' });
+      setResult({ kind: 'ok', text: 'Password changed. Connected apps must log in again.' });
     } catch (e) {
       setResult({ kind: 'error', text: errorMessage(e) });
     } finally {
@@ -118,21 +118,21 @@ function PasswordForm({ email }: { email: string }) {
 
   return (
     <form className="card form" onSubmit={submit}>
-      <h2>Cambia password</h2>
+      <h2>Change password</h2>
       <label>
-        Nuova password
+        New password
         <input type="password" autoComplete="new-password" required minLength={MIN_PASSWORD}
                value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
       <label>
-        Ripeti la password
+        Repeat password
         <input type="password" autoComplete="new-password" required minLength={MIN_PASSWORD}
                value={repeat} onChange={(e) => setRepeat(e.target.value)} />
       </label>
-      <p className="muted">Le app dell'utente vengono scollegate; gli accessi condivisi restano.</p>
+      <p className="muted">The user's apps are disconnected; shared access stays.</p>
       {result && <Message kind={result.kind}>{result.text}</Message>}
       <div className="actions">
-        <button type="submit" className="primary" disabled={busy}>Cambia password</button>
+        <button type="submit" className="primary" disabled={busy}>Change password</button>
       </div>
     </form>
   );
@@ -160,12 +160,12 @@ function SuperAdminToggle({ user, isSelf, onChanged }: { user: UserSummary; isSe
     <div className="row">
       <p>
         {user.isSuperAdmin
-          ? 'Può entrare in questo pannello e gestire tutti gli utenti.'
-          : 'Utente normale: non può entrare in questo pannello.'}
+          ? 'Can open this panel and manage all users.'
+          : 'Regular user: cannot open this panel.'}
       </p>
       <button type="button" onClick={toggle} disabled={busy || (isSelf && user.isSuperAdmin)}
-              title={isSelf ? 'Non puoi togliere i permessi a te stesso' : undefined}>
-        {user.isSuperAdmin ? 'Togli permessi di amministratore' : 'Rendi amministratore'}
+              title={isSelf ? 'You cannot remove your own administrator rights' : undefined}>
+        {user.isSuperAdmin ? 'Remove administrator rights' : 'Make administrator'}
       </button>
       {error && <Message kind="error">{error}</Message>}
     </div>
@@ -180,7 +180,7 @@ function DeleteUser({ email, isSelf }: { email: string; isSelf: boolean }) {
   const [busy, setBusy] = useState(false);
 
   if (isSelf) {
-    return <p className="muted">Non puoi cancellare il tuo utente.</p>;
+    return <p className="muted">You cannot delete your own user.</p>;
   }
 
   async function remove(event: FormEvent) {
@@ -198,25 +198,25 @@ function DeleteUser({ email, isSelf }: { email: string; isSelf: boolean }) {
   if (!open) {
     return (
       <div className="row">
-        <button type="button" className="danger" onClick={() => setOpen(true)}>Cancella utente…</button>
+        <button type="button" className="danger" onClick={() => setOpen(true)}>Delete user…</button>
       </div>
     );
   }
   return (
     <form className="danger-zone" onSubmit={remove}>
       <p>
-        Vengono chiuse tutte le connessioni, i token dei device e dei link condivisi smettono di funzionare e
-        lo storico dei dati viene cancellato. Il file del profilo finisce nella cartella <code>deleted</code>.
+        All connections are closed, the tokens of the devices and of the share links stop working and
+        the data history is deleted. The profile file is moved to the <code>deleted</code> folder.
       </p>
       <label>
-        Scrivi l'email per confermare
+        Type the email to confirm
         <input value={confirm} onChange={(e) => setConfirm(e.target.value)} autoFocus />
       </label>
       {error && <Message kind="error">{error}</Message>}
       <div className="actions">
-        <button type="button" onClick={() => setOpen(false)} disabled={busy}>Annulla</button>
+        <button type="button" onClick={() => setOpen(false)} disabled={busy}>Cancel</button>
         <button type="submit" className="danger" disabled={busy || confirm.trim().toLowerCase() !== email}>
-          Cancella definitivamente
+          Delete permanently
         </button>
       </div>
     </form>
@@ -233,26 +233,26 @@ function Project({ email, project, assigned, links, onChanged }: {
   return (
     <section className="card">
       <div className="project-title">
-        <h3>{project.name || `Progetto ${project.id}`}</h3>
+        <h3>{project.name || `Project ${project.id}`}</h3>
         <span className="muted">
-          id {project.id} · {project.widgets} widget · aggiornato {formatDate(project.updatedAt)}
+          id {project.id} · {project.widgets} widgets · updated {formatDate(project.updatedAt)}
         </span>
-        {project.isShared && <Badge kind="info">condiviso</Badge>}
+        {project.isShared && <Badge kind="info">shared</Badge>}
       </div>
       <ProjectViewers owner={email} project={project} all={assigned} onChanged={onChanged} />
       <ProjectShareLinks owner={email} project={project} all={links} onChanged={onChanged} />
       {project.devices.length === 0 ? (
-        <p className="muted">Nessun device.</p>
+        <p className="muted">No devices.</p>
       ) : (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Device</th>
-                <th>Stato</th>
-                <th>Ultimo contatto</th>
+                <th>Status</th>
+                <th>Last contact</th>
                 <th>IP</th>
-                <th>Libreria / firmware</th>
+                <th>Library / firmware</th>
                 <th>Token</th>
               </tr>
             </thead>
@@ -261,7 +261,7 @@ function Project({ email, project, assigned, links, onChanged }: {
                 <tr key={d.id}>
                   <td>
                     {d.name || `Device ${d.id}`}
-                    <div className="muted small">{[d.boardType, d.connectionType].filter(Boolean).join(' · ')}</div>
+                    <div className="muted small">{[d.boardType, formatConnection(d.connectionType)].filter(Boolean).join(' · ')}</div>
                   </td>
                   <td><OnlineBadge online={d.online} /></td>
                   <td><When ts={lastContact(d)} /></td>
@@ -299,9 +299,9 @@ function DeviceToken({ email, device, onChanged }: { email: string; device: Devi
 
   async function refresh() {
     const ok = window.confirm(
-      `Generare un nuovo token per "${device.name || device.id}"?\n` +
-        'Il token attuale smette subito di funzionare e il device viene scollegato: ' +
-        'andrà aggiornato anche il firmware.',
+      `Generate a new token for "${device.name || device.id}"?\n` +
+        'The current token stops working at once and the device is disconnected: ' +
+        'the firmware will need the new token too.',
     );
     if (!ok) {
       return;
@@ -317,9 +317,10 @@ function DeviceToken({ email, device, onChanged }: { email: string; device: Devi
 
   async function choose() {
     const value = window.prompt(
-      `Token da dare a "${device.name || device.id}" (da 8 a 64 caratteri: lettere, cifre, - e _).
+      `Token for "${device.name || device.id}" (8 to 64 characters: letters, digits, - and _).
 `
-        + 'Serve per esempio a rimettere il token già programmato nel firmware. Il token attuale smette di funzionare.',
+        + 'Useful, for example, to restore the token already flashed in the firmware. '
+        + 'The current token stops working.',
     );
     if (!value) {
       return;
@@ -344,16 +345,16 @@ function DeviceToken({ email, device, onChanged }: { email: string; device: Devi
   return (
     <div className="token">
       {token === undefined ? (
-        <button type="button" className="small" onClick={show} disabled={!device.hasToken}>Mostra</button>
+        <button type="button" className="small" onClick={show} disabled={!device.hasToken}>Show</button>
       ) : (
         <>
-          <code>{token ?? 'nessun token'}</code>
-          {token && <button type="button" className="small" onClick={copy}>{copied ? 'Copiato' : 'Copia'}</button>}
-          <button type="button" className="small" onClick={() => setToken(undefined)}>Nascondi</button>
+          <code>{token ?? 'no token'}</code>
+          {token && <button type="button" className="small" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>}
+          <button type="button" className="small" onClick={() => setToken(undefined)}>Hide</button>
         </>
       )}
-      <button type="button" className="small" onClick={refresh}>Rigenera</button>
-      <button type="button" className="small" onClick={choose}>Imposta…</button>
+      <button type="button" className="small" onClick={refresh}>Regenerate</button>
+      <button type="button" className="small" onClick={choose}>Set…</button>
       {error && <span className="error-text">{error}</span>}
     </div>
   );

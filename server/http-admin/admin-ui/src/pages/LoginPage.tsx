@@ -25,7 +25,7 @@ export function LoginPage({ onLogin }: { onLogin: (session: SessionInfo) => void
     <main className="login">
       <form className="card" onSubmit={submit}>
         <h1>Blynk</h1>
-        <p className="muted">Amministrazione del server</p>
+        <p className="muted">Server administration</p>
         <label>
           Email
           <input type="email" autoComplete="username" required value={email}
@@ -38,7 +38,7 @@ export function LoginPage({ onLogin }: { onLogin: (session: SessionInfo) => void
         </label>
         {error && <Message kind="error">{error}</Message>}
         <button type="submit" className="primary" disabled={busy}>
-          {busy ? 'Accesso…' : 'Accedi'}
+          {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
     </main>

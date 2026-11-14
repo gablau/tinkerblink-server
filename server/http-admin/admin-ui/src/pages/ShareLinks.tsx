@@ -21,7 +21,7 @@ export function ProjectShareLinks({ owner, project, all, onChanged }: {
   const [error, setError] = useState<string>();
 
   async function revoke(link: ShareLinkInfo) {
-    if (!window.confirm(`Revocare il link "${link.name}"? Chi lo usa viene scollegato subito.`)) {
+    if (!window.confirm(`Revoke the link "${link.name}"? Anyone using it is disconnected at once.`)) {
       return;
     }
     setError(undefined);
@@ -36,9 +36,9 @@ export function ProjectShareLinks({ owner, project, all, onChanged }: {
   return (
     <div className="share-links">
       <div className="share-links-head">
-        <span className="muted">Link condivisi{links.length === 0 ? ': nessuno' : ''}</span>
+        <span className="muted">Share links{links.length === 0 ? ': none' : ''}</span>
         {!creating && (
-          <button type="button" className="small" onClick={() => setCreating(true)}>Nuovo link…</button>
+          <button type="button" className="small" onClick={() => setCreating(true)}>New link…</button>
         )}
       </div>
       {creating && (
@@ -54,17 +54,17 @@ export function ProjectShareLinks({ owner, project, all, onChanged }: {
         <div key={link.token} className="share-link">
           <div className="share-link-row">
             <strong>{link.name}</strong>
-            <Badge kind={link.control ? 'info' : 'off'}>{link.control ? 'controllo' : 'solo visualizzazione'}</Badge>
+            <Badge kind={link.control ? 'info' : 'off'}>{link.control ? 'control' : 'view only'}</Badge>
             <span className="muted small">
-              creato {formatDate(link.createdAt)}
-              {link.connected > 0 && ` · ${link.connected} app collegate ora`}
+              created {formatDate(link.createdAt)}
+              {link.connected > 0 && ` · ${link.connected} apps connected now`}
             </span>
             <span className="row-actions">
               <button type="button" className="small"
                       onClick={() => setShown(shown === link.token ? undefined : link.token)}>
-                {shown === link.token ? 'Nascondi QR' : 'Mostra QR'}
+                {shown === link.token ? 'Hide QR' : 'Show QR'}
               </button>
-              <button type="button" className="small danger" onClick={() => revoke(link)}>Revoca</button>
+              <button type="button" className="small danger" onClick={() => revoke(link)}>Revoke</button>
             </span>
           </div>
           {shown === link.token && <LinkQr link={link} />}
@@ -86,18 +86,18 @@ function LinkQr({ link }: { link: ShareLinkInfo }) {
 
   return (
     <div className="qr-box">
-      <img src={shareLinks.qrUrl(link.token)} alt={`QR del link "${link.name}"`} width={220} height={220} />
+      <img src={shareLinks.qrUrl(link.token)} alt={`QR code of the link "${link.name}"`} width={220} height={220} />
       <div>
         <p>
-          Nell'app Blynk, nella schermata di accesso, scegli <strong>accesso con QR</strong> e inquadra il codice:
-          si apre il progetto <strong>{link.projectName ?? link.dashId}</strong> senza bisogno di un account.
+          In the Blynk app, on the login screen, choose <strong>login with QR</strong> and scan the code:
+          the project <strong>{link.projectName ?? link.dashId}</strong> opens without an account.
         </p>
         <p className="muted small">
-          Chi ha il QR può usarlo finché non lo revochi: mandalo solo alla persona interessata.
+          Anyone with the QR code can use it until you revoke it: send it only to the person it is for.
         </p>
         <code className="link-url">{link.url}</code>
         <div className="actions start">
-          <button type="button" className="small" onClick={copy}>{copied ? 'Copiato' : 'Copia il link'}</button>
+          <button type="button" className="small" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
         </div>
       </div>
     </div>
@@ -131,18 +131,18 @@ function NewLinkForm({ owner, project, onCancel, onCreated }: {
   return (
     <form className="form new-link" onSubmit={submit}>
       <label>
-        Per chi è il link
+        Who the link is for
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoFocus
-               placeholder="Es. Mamma, telefono di Luca" />
+               placeholder="E.g. Mum, Luca's phone" />
       </label>
       <label className="check">
         <input type="checkbox" checked={control} onChange={(e) => setControl(e.target.checked)} />
-        Controllo (può usare pulsanti e comandi dei device)
+        Control (can use the buttons and commands of the devices)
       </label>
       {error && <Message kind="error">{error}</Message>}
       <div className="actions start">
-        <button type="button" className="small" onClick={onCancel} disabled={busy}>Annulla</button>
-        <button type="submit" className="small primary" disabled={busy}>Crea link e QR</button>
+        <button type="button" className="small" onClick={onCancel} disabled={busy}>Cancel</button>
+        <button type="submit" className="small primary" disabled={busy}>Create link and QR code</button>
       </div>
     </form>
   );

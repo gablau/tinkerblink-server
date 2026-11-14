@@ -57,7 +57,7 @@ public class NtfyWrapperTest {
     public void publishesJsonToTheProjectTopic() throws Exception {
         NtfyWrapper ntfy = new NtfyWrapper(url, "tk_secret", null, null, "blynk_{DASH_ID}", "{DASH_NAME}", "Blynk", httpClient);
 
-        ntfy.send(1648420504, "Casa è calda", Priority.normal, "Temperatura 31° 🔥");
+        ntfy.send(1648420504, "Café is too warm", Priority.normal, "Temperature 31° 🔥");
 
         ReceivedRequest request = requests.poll(5, TimeUnit.SECONDS);
         assertEquals("POST", request.method);
@@ -65,8 +65,8 @@ public class NtfyWrapperTest {
         assertEquals("Bearer tk_secret", request.authorization);
         JsonNode json = MAPPER.readTree(request.body);
         assertEquals("blynk_1648420504", json.get("topic").asText());
-        assertEquals("Casa è calda", json.get("title").asText());
-        assertEquals("Temperatura 31° 🔥", json.get("message").asText());
+        assertEquals("Café is too warm", json.get("title").asText());
+        assertEquals("Temperature 31° 🔥", json.get("message").asText());
         assertEquals(3, json.get("priority").asInt());
     }
 

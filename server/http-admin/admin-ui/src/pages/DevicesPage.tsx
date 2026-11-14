@@ -21,17 +21,17 @@ export function DevicesPage() {
 
   return (
     <>
-      <PageHeader title="Device">
-        <button type="button" onClick={devices.reload}>Aggiorna</button>
+      <PageHeader title="Devices">
+        <button type="button" onClick={devices.reload}>Refresh</button>
       </PageHeader>
       <div className="filters">
-        <input type="search" placeholder="Cerca per utente, progetto, device, IP…" value={search}
+        <input type="search" placeholder="Search by user, project, device, IP…" value={search}
                onChange={(e) => setSearch(e.target.value)} />
         <label className="check">
           <input type="checkbox" checked={onlyOnline} onChange={(e) => setOnlyOnline(e.target.checked)} />
-          Solo online
+          Online only
         </label>
-        {devices.data && <span className="muted">{online} online su {devices.data.length}</span>}
+        {devices.data && <span className="muted">{online} online of {devices.data.length}</span>}
       </div>
       <Status loading={devices.loading && !devices.data} error={devices.error} onRetry={devices.reload} />
       {devices.data && (
@@ -40,12 +40,12 @@ export function DevicesPage() {
             <thead>
               <tr>
                 <th>Device</th>
-                <th>Progetto</th>
-                <th>Utente</th>
-                <th>Stato</th>
-                <th>Ultimo contatto</th>
+                <th>Project</th>
+                <th>User</th>
+                <th>Status</th>
+                <th>Last contact</th>
                 <th>IP</th>
-                <th>Libreria</th>
+                <th>Library</th>
               </tr>
             </thead>
             <tbody>
@@ -55,7 +55,7 @@ export function DevicesPage() {
                     {d.name || `Device ${d.id}`}
                     <div className="muted small">{d.boardType ?? ''}</div>
                   </td>
-                  <td>{d.projectName || `Progetto ${d.projectId}`}</td>
+                  <td>{d.projectName || `Project ${d.projectId}`}</td>
                   <td><a href={href({ page: 'user', email: d.owner })}>{d.owner}</a></td>
                   <td><OnlineBadge online={d.online} /></td>
                   <td><When ts={lastContact(d)} /></td>
@@ -65,7 +65,7 @@ export function DevicesPage() {
               ))}
             </tbody>
           </table>
-          {shown.length === 0 && <p className="muted">Nessun device.</p>}
+          {shown.length === 0 && <p className="muted">No devices.</p>}
         </div>
       )}
     </>

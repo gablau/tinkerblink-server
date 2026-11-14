@@ -149,14 +149,14 @@ public class AdminApiLogic extends BaseHttpHandler {
     public Response createUser(@Context ChannelHandlerContext ctx, CreateUserRequest request) {
         String email = request.email == null ? "" : request.email.trim().toLowerCase(Locale.ROOT);
         if (BlynkEmailValidator.isNotValidEmail(email)) {
-            return badRequest("Indirizzo email non valido.");
+            return badRequest("Invalid email address.");
         }
         String passwordError = checkPassword(request.password);
         if (passwordError != null) {
             return badRequest(passwordError);
         }
         if (holder.userDao.isUserExists(email, AppNameUtil.BLYNK)) {
-            return badRequest("Esiste già un utente con questa email.");
+            return badRequest("A user with this email already exists.");
         }
 
         //same hash the app sends at login
@@ -211,7 +211,7 @@ public class AdminApiLogic extends BaseHttpHandler {
         }
         User admin = admin(ctx);
         if (!request.isSuperAdmin && user.email.equals(admin.email)) {
-            return badRequest("Non puoi togliere a te stesso i permessi di amministratore.");
+            return badRequest("You cannot remove your own admin rights.");
         }
 
         user.isSuperAdmin = request.isSuperAdmin;
@@ -231,7 +231,7 @@ public class AdminApiLogic extends BaseHttpHandler {
         }
         User admin = admin(ctx);
         if (user.email.equals(admin.email)) {
-            return badRequest("Non puoi cancellare il tuo utente.");
+            return badRequest("You cannot delete your own user.");
         }
 
         UserKey userKey = new UserKey(user);
@@ -344,13 +344,13 @@ public class AdminApiLogic extends BaseHttpHandler {
         }
         String token = request.token == null ? "" : request.token.trim();
         if (!DEVICE_TOKEN.matcher(token).matches()) {
-            return badRequest("Token non valido: da 8 a 64 caratteri tra lettere, cifre, '-' e '_'.");
+            return badRequest("Invalid token: 8 to 64 letters, digits, '-' or '_'.");
         }
         if (token.equals(device.token)) {
             return json(new DeviceToken(token));
         }
         if (holder.tokenManager.getTokenValueByToken(token) != null) {
-            return badRequest("Questo token è già usato da un altro device.");
+            return badRequest("This token is already used by another device.");
         }
 
         holder.tokenManager.assignToken(user, dash, device, token);
@@ -395,22 +395,22 @@ public class AdminApiLogic extends BaseHttpHandler {
         User viewer = request.viewer == null ? null : findUser(request.viewer);
         User owner = request.owner == null ? null : findUser(request.owner);
         if (viewer == null || owner == null) {
-            return badRequest("Utente non trovato.");
+            return badRequest("User not found.");
         }
         if (viewer == owner) {
-            return badRequest("Un utente vede già i suoi progetti.");
+            return badRequest("A user already sees their own projects.");
         }
         DashBoard dash = owner.profile.getDashById(request.dashId);
         if (dash == null) {
-            return badRequest("Progetto non trovato.");
+            return badRequest("Project not found.");
         }
         //the app identifies the projects only by id
         if (viewer.profile.getDashById(request.dashId) != null) {
-            return badRequest("L'utente ha già un suo progetto con lo stesso id: non si può assegnare.");
+            return badRequest("The user already owns a project with the same id: it cannot be assigned.");
         }
         for (ProjectAssignment a : holder.projectAssignments.getAll()) {
             if (a.viewer.equals(viewer.email) && a.dashId == request.dashId && !a.owner.equals(owner.email)) {
-                return badRequest("All'utente è già assegnato un altro progetto con lo stesso id.");
+                return badRequest("Another project with the same id is already assigned to the user.");
             }
         }
 
@@ -459,15 +459,15 @@ public class AdminApiLogic extends BaseHttpHandler {
     public Response createShareLink(@Context ChannelHandlerContext ctx, ShareLinkRequest request) {
         User owner = request.owner == null ? null : findUser(request.owner);
         if (owner == null) {
-            return badRequest("Utente non trovato.");
+            return badRequest("User not found.");
         }
         DashBoard dash = owner.profile.getDashById(request.dashId);
         if (dash == null) {
-            return badRequest("Progetto non trovato.");
+            return badRequest("Project not found.");
         }
         String name = request.name == null ? "" : request.name.trim();
         if (name.isEmpty() || name.length() > MAX_LINK_NAME_LENGTH) {
-            return badRequest("Scrivi per chi è il link (al massimo " + MAX_LINK_NAME_LENGTH + " caratteri).");
+            return badRequest("Enter who the link is for (at most " + MAX_LINK_NAME_LENGTH + " characters).");
         }
 
         ShareLink link = new ShareLink(TokenGeneratorUtil.generateNewToken(), owner.email, dash.id, name,
@@ -602,7 +602,7 @@ public class AdminApiLogic extends BaseHttpHandler {
 
     static String checkPassword(String password) {
         if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
-            return "La password deve avere almeno " + MIN_PASSWORD_LENGTH + " caratteri.";
+            return "The password must be at least " + MIN_PASSWORD_LENGTH + " characters long.";
         }
         return null;
     }

@@ -10,10 +10,10 @@ import { UserPage } from './pages/UserPage';
 import { UsersPage } from './pages/UsersPage';
 
 const MENU: { route: Route; label: string; active: Route['page'][] }[] = [
-  { route: { page: 'users' }, label: 'Utenti', active: ['users', 'user'] },
-  { route: { page: 'devices' }, label: 'Device', active: ['devices'] },
-  { route: { page: 'status' }, label: 'Stato', active: ['status'] },
-  { route: { page: 'config' }, label: 'Configurazione', active: ['config'] },
+  { route: { page: 'users' }, label: 'Users', active: ['users', 'user'] },
+  { route: { page: 'devices' }, label: 'Devices', active: ['devices'] },
+  { route: { page: 'status' }, label: 'Status', active: ['status'] },
+  { route: { page: 'config' }, label: 'Configuration', active: ['config'] },
 ];
 
 export function App() {
@@ -52,7 +52,7 @@ export function App() {
   return (
     <SessionContext.Provider value={context}>
       <header className="topbar">
-        <span className="brand">Blynk · amministrazione</span>
+        <span className="brand">Blynk · administration</span>
         <nav>
           {MENU.map((item) => (
             <a key={item.label} href={href(item.route)}
@@ -63,7 +63,7 @@ export function App() {
         </nav>
         <span className="who">
           {session.email}
-          <button type="button" className="link" onClick={signOut}>Esci</button>
+          <button type="button" className="link" onClick={signOut}>Log out</button>
         </span>
       </header>
       <main className="content">

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { ApiError } from './api';
 
-// Routes live in the hash (#/utenti/luca%40example.com): the server only serves one page.
+// Routes live in the hash (#/users/luca%40example.com): the server only serves one page.
 export type Route =
   | { page: 'users' }
   | { page: 'user'; email: string }
@@ -12,13 +12,13 @@ export type Route =
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   switch (parts[0]) {
-    case 'utenti':
+    case 'users':
       return parts[1] ? { page: 'user', email: decodeURIComponent(parts[1]) } : { page: 'users' };
-    case 'device':
+    case 'devices':
       return { page: 'devices' };
-    case 'stato':
+    case 'status':
       return { page: 'status' };
-    case 'configurazione':
+    case 'config':
       return { page: 'config' };
     default:
       return { page: 'users' };
@@ -28,15 +28,15 @@ export function parseRoute(hash: string): Route {
 export function href(route: Route): string {
   switch (route.page) {
     case 'users':
-      return '#/utenti';
+      return '#/users';
     case 'user':
-      return `#/utenti/${encodeURIComponent(route.email)}`;
+      return `#/users/${encodeURIComponent(route.email)}`;
     case 'devices':
-      return '#/device';
+      return '#/devices';
     case 'status':
-      return '#/stato';
+      return '#/status';
     case 'config':
-      return '#/configurazione';
+      return '#/config';
   }
 }
 

@@ -13,8 +13,8 @@ export function StatusPage() {
 
   return (
     <>
-      <PageHeader title="Stato del server">
-        <button type="button" onClick={status.reload}>Aggiorna</button>
+      <PageHeader title="Server status">
+        <button type="button" onClick={status.reload}>Refresh</button>
       </PageHeader>
       <Status loading={status.loading && !s} error={status.error} onRetry={status.reload} />
       {s && (
@@ -22,43 +22,43 @@ export function StatusPage() {
           <section className="card">
             <h2>Server</h2>
             <dl className="facts">
-              <dt>Versione</dt>
+              <dt>Version</dt>
               <dd>{s.version}</dd>
               <dt>Java</dt>
               <dd>{s.javaVersion}</dd>
-              <dt>Avviato</dt>
-              <dd>{formatDate(s.startedAt)} ({formatDuration(s.uptimeMillis)} fa)</dd>
-              <dt>Memoria</dt>
-              <dd>{formatBytes(s.memoryUsedBytes)} su {formatBytes(s.memoryMaxBytes)}</dd>
+              <dt>Started</dt>
+              <dd>{formatDate(s.startedAt)} ({formatDuration(s.uptimeMillis)} ago)</dd>
+              <dt>Memory</dt>
+              <dd>{formatBytes(s.memoryUsedBytes)} of {formatBytes(s.memoryMaxBytes)}</dd>
             </dl>
           </section>
           <section className="card">
-            <h2>Connessioni</h2>
+            <h2>Connections</h2>
             <dl className="facts">
-              <dt>Utenti</dt>
+              <dt>Users</dt>
               <dd>{s.users}</dd>
-              <dt>App collegate</dt>
+              <dt>Apps connected</dt>
               <dd>{s.appsConnected}</dd>
-              <dt>Device collegati</dt>
+              <dt>Devices connected</dt>
               <dd>{s.devicesConnected}</dd>
             </dl>
           </section>
           <section className="card">
-            <h2>Configurazione</h2>
+            <h2>Configuration</h2>
             <dl className="facts">
-              <dt>TLS nativo (OpenSSL)</dt>
+              <dt>Native TLS (OpenSSL)</dt>
               <dd>
-                <YesNo value={s.nativeTls} yes="attivo" no="non disponibile" />
-                {!s.nativeTls && <div className="muted small">Gli ESP8266 in TLS non possono collegarsi.</div>}
+                <YesNo value={s.nativeTls} yes="active" no="not available" />
+                {!s.nativeTls && <div className="muted small">ESP8266 devices using TLS cannot connect.</div>}
               </dd>
-              <dt>Trasporto nativo (epoll)</dt>
-              <dd><YesNo value={s.nativeTransport} yes="attivo" no="no (NIO)" /></dd>
-              <dt>Registrazione dall'app</dt>
-              <dd><YesNo value={!s.registrationAllowed} yes="chiusa" no="aperta" /></dd>
-              <dt>Notifiche push (ntfy)</dt>
-              <dd><YesNo value={s.pushConfigured} yes="configurate" no="non configurate" /></dd>
+              <dt>Native transport (epoll)</dt>
+              <dd><YesNo value={s.nativeTransport} yes="active" no="no (NIO)" /></dd>
+              <dt>Registration from the app</dt>
+              <dd><YesNo value={!s.registrationAllowed} yes="closed" no="open" /></dd>
+              <dt>Push notifications (ntfy)</dt>
+              <dd><YesNo value={s.pushConfigured} yes="configured" no="not configured" /></dd>
               <dt>Database</dt>
-              <dd>{s.databaseEnabled ? 'PostgreSQL' : 'solo file'}</dd>
+              <dd>{s.databaseEnabled ? 'PostgreSQL' : 'files only'}</dd>
             </dl>
           </section>
         </div>

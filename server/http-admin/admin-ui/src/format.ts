@@ -1,13 +1,14 @@
-const dateTime = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
-const relative = new Intl.RelativeTimeFormat('it-IT', { numeric: 'auto' });
+// en-GB: English text with day/month order and a 24-hour clock
+const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short' });
+const relative = new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' });
 
 export function formatDate(ts: number): string {
-  return ts > 0 ? dateTime.format(new Date(ts)) : 'mai';
+  return ts > 0 ? dateTime.format(new Date(ts)) : 'never';
 }
 
 export function formatAgo(ts: number, now = Date.now()): string {
   if (ts <= 0) {
-    return 'mai';
+    return 'never';
   }
   const seconds = Math.round((ts - now) / 1000);
   const steps: [number, Intl.RelativeTimeFormatUnit][] = [
@@ -33,7 +34,7 @@ export function formatDuration(millis: number): string {
   const hours = Math.floor((minutes % 1440) / 60);
   const parts = [];
   if (days > 0) {
-    parts.push(`${days} g`);
+    parts.push(`${days} d`);
   }
   if (days > 0 || hours > 0) {
     parts.push(`${hours} h`);
@@ -50,4 +51,18 @@ export function formatBytes(bytes: number): string {
 // users registered from the app get their email as name: show it only when it says something more
 export function displayName(user: { name: string | null; email: string }): string {
   return user.name && user.name !== user.email ? user.name : '';
+}
+
+const CONNECTION_LABELS: Record<string, string> = {
+  ETHERNET: 'Ethernet',
+  WI_FI: 'Wi-Fi',
+  USB: 'USB',
+  BLUETOOTH: 'Bluetooth',
+  BLE: 'BLE',
+  GSM: 'GSM',
+};
+
+/** Connection type as the app shows it (the API returns the enum name, e.g. WI_FI). */
+export function formatConnection(type: string | null): string | null {
+  return type ? CONNECTION_LABELS[type] ?? type : null;
 }

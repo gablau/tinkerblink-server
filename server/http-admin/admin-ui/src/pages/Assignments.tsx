@@ -4,11 +4,11 @@ import { Badge, Message } from '../components';
 import { errorMessage, href, useApiCall } from '../hooks';
 
 function AccessBadge({ control }: { control: boolean }) {
-  return <Badge kind={control ? 'info' : 'off'}>{control ? 'controllo' : 'solo visualizzazione'}</Badge>;
+  return <Badge kind={control ? 'info' : 'off'}>{control ? 'control' : 'view only'}</Badge>;
 }
 
 function projectLabel(a: AssignmentInfo): string {
-  return a.projectName || `Progetto ${a.dashId}`;
+  return a.projectName || `Project ${a.dashId}`;
 }
 
 /**
@@ -36,22 +36,22 @@ export function AssignedToUser({ email, all, users, onChanged }: {
 
   return (
     <section className="card">
-      <h2>Progetti di altri utenti assegnati</h2>
+      <h2>Assigned projects of other users</h2>
       <p className="muted">
-        L'utente li vede nella sua app insieme ai suoi progetti, senza poterli modificare. Con "controllo" può
-        usare pulsanti e comandi; con "solo visualizzazione" vede valori e grafici. Ogni modifica scollega la sua
-        app, che si ricollega e ricarica i progetti.
+        The user sees them in the app next to their own projects, without being able to edit them. With "control"
+        they can use buttons and commands; with "view only" they see values and charts. Every change disconnects
+        their app, which reconnects and reloads the projects.
       </p>
       {mine.length === 0 ? (
-        <p className="muted">Nessun progetto assegnato.</p>
+        <p className="muted">No assigned projects.</p>
       ) : (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Progetto</th>
-                <th>Proprietario</th>
-                <th>Permesso</th>
+                <th>Project</th>
+                <th>Owner</th>
+                <th>Access</th>
                 <th />
               </tr>
             </thead>
@@ -62,7 +62,7 @@ export function AssignedToUser({ email, all, users, onChanged }: {
                     {projectLabel(a)}
                     {!a.active && (
                       <div className="error-text">
-                        Non visibile: progetto cancellato o id uguale a un progetto dell'utente.
+                        Not visible: project deleted, or same id as one of the user's projects.
                       </div>
                     )}
                   </td>
@@ -71,11 +71,11 @@ export function AssignedToUser({ email, all, users, onChanged }: {
                   <td className="row-actions">
                     <button type="button" className="small"
                             onClick={() => change(() => assignments.assign(a.viewer, a.owner, a.dashId, !a.control))}>
-                      {a.control ? 'Solo visualizzazione' : 'Dai il controllo'}
+                      {a.control ? 'View only' : 'Give control'}
                     </button>
                     <button type="button" className="small danger"
                             onClick={() => change(() => assignments.remove(a.viewer, a.owner, a.dashId))}>
-                      Revoca
+                      Revoke
                     </button>
                   </td>
                 </tr>
@@ -140,34 +140,34 @@ function AssignForm({ viewer, users, assigned, onAssigned }: {
   }
 
   if (users.length === 0) {
-    return <p className="muted">Nessun altro utente con progetti da assegnare.</p>;
+    return <p className="muted">No other users with projects to assign.</p>;
   }
   return (
     <form className="form assign" onSubmit={submit}>
-      <h3>Assegna un progetto</h3>
+      <h3>Assign a project</h3>
       <div className="grid">
         <label>
-          Utente proprietario
+          Owner
           <select value={owner} onChange={(e) => setOwner(e.target.value)} required>
-            <option value="">Scegli…</option>
+            <option value="">Choose…</option>
             {users.map((u) => <option key={u.email} value={u.email}>{u.email}</option>)}
           </select>
         </label>
         <label>
-          Progetto
+          Project
           <select value={dashId} onChange={(e) => setDashId(e.target.value)} required disabled={!projects}>
-            <option value="">{owner && !projects ? 'Caricamento…' : 'Scegli…'}</option>
-            {available.map((p) => <option key={p.id} value={p.id}>{p.name || `Progetto ${p.id}`}</option>)}
+            <option value="">{owner && !projects ? 'Loading…' : 'Choose…'}</option>
+            {available.map((p) => <option key={p.id} value={p.id}>{p.name || `Project ${p.id}`}</option>)}
           </select>
         </label>
       </div>
       <label className="check">
         <input type="checkbox" checked={control} onChange={(e) => setControl(e.target.checked)} />
-        Controllo (può usare pulsanti e comandi dei device)
+        Control (can use the buttons and commands of the devices)
       </label>
       {error && <Message kind="error">{error}</Message>}
       <div className="actions">
-        <button type="submit" className="primary" disabled={busy || !dashId}>Assegna</button>
+        <button type="submit" className="primary" disabled={busy || !dashId}>Assign</button>
       </div>
     </form>
   );
@@ -190,7 +190,7 @@ export function ProjectViewers({ owner, project, all, onChanged }: {
   }
 
   async function revoke(a: AssignmentInfo) {
-    if (!window.confirm(`Revocare a ${a.viewer} l'accesso a "${projectLabel(a)}"?`)) {
+    if (!window.confirm(`Revoke the access of ${a.viewer} to "${projectLabel(a)}"?`)) {
       return;
     }
     setError(undefined);
@@ -204,11 +204,11 @@ export function ProjectViewers({ owner, project, all, onChanged }: {
 
   return (
     <div className="viewers">
-      <span className="muted">Assegnato a:</span>
+      <span className="muted">Assigned to:</span>
       {viewers.map((a) => (
         <span key={a.viewer} className="viewer">
           <a href={href({ page: 'user', email: a.viewer })}>{a.viewer}</a> <AccessBadge control={a.control} />
-          <button type="button" className="link" onClick={() => revoke(a)}>revoca</button>
+          <button type="button" className="link" onClick={() => revoke(a)}>revoke</button>
         </span>
       ))}
       {error && <span className="error-text">{error}</span>}

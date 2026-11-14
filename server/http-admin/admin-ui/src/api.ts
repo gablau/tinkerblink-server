@@ -111,11 +111,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 function defaultMessage(status: number): string {
   switch (status) {
     case 401:
-      return 'Sessione scaduta: accedi di nuovo.';
+      return 'Session expired: please log in again.';
     case 404:
-      return 'Elemento non trovato (forse è stato cancellato).';
+      return 'Not found (it may have been deleted).';
     default:
-      return `Errore del server (${status}).`;
+      return `Server error (${status}).`;
   }
 }
 
@@ -154,7 +154,7 @@ export async function login(email: string, password: string): Promise<SessionInf
     return await api.session();
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) {
-      throw new ApiError(401, 'Email o password errate, oppure utente senza permessi di amministratore.');
+      throw new ApiError(401, 'Wrong email or password, or the user is not an administrator.');
     }
     throw e;
   }

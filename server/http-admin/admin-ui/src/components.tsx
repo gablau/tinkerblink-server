@@ -8,13 +8,13 @@ export function Status({ loading, error, onRetry }: { loading?: boolean; error?:
         {error}
         {onRetry && (
           <button type="button" className="link" onClick={onRetry}>
-            Riprova
+            Retry
           </button>
         )}
       </p>
     );
   }
-  return loading ? <p className="muted">Caricamento…</p> : null;
+  return loading ? <p className="muted">Loading…</p> : null;
 }
 
 export function Message({ kind, children }: { kind: 'error' | 'ok'; children: ReactNode }) {
