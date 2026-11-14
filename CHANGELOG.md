@@ -69,8 +69,8 @@ Changes since upstream 0.41.17 / 0.41.18-SNAPSHOT.
 
 - Compiled for Java 21. Dependencies updated to current releases: Netty 4.2 (with the new I/O
   handler event loops), netty-tcnative, log4j2 (asynchronous loggers with disruptor 4, SLF4J 2
-  routed to log4j2), Jackson, async-http-client, PostgreSQL driver, HikariCP, Bouncy Castle
-  (`jdk18on`), Angus Mail (`jakarta.mail`) instead of `javax.mail`, ZXing instead of QRGen (the
+  routed to log4j2), Jackson, async-http-client 3 (built on Netty 4.2), PostgreSQL driver,
+  HikariCP, Bouncy Castle (`jdk18on`), Angus Mail (`jakarta.mail`) instead of `javax.mail`, ZXing instead of QRGen (the
   jitpack repository is no longer needed), Mockito 5 and current Maven plugins.
 - JPMS `module-info.java` descriptors removed: the server runs as a fat jar on the class path.
 - Push notifications: one notification per project instead of one per registered phone; they no
