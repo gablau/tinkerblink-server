@@ -53,7 +53,6 @@ server/
                            WebSocket
   tcp-app-server/          app commands (handlers/main/logic/**) and sharing
   tcp-hardware-server/     device commands (tweet and sms answer NOT_ALLOWED)
-  tcp-web-server/          empty
   launcher/                ServerLauncher (main), the three Netty servers, periodic workers;
                            builds the fat jar server-<version>.jar
 client/                    command-line client, used by the integration tests

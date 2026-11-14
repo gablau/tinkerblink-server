@@ -4,8 +4,6 @@ buildtools
 **/target
 **/*.log
 **/*.log.*
-logfile
-info test.txt
 docs
 docker/override.d
 docker/certs

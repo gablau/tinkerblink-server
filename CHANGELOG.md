@@ -118,7 +118,9 @@ Each removal keeps the related fields in the `.user` files readable.
 - Unused tables in the database schema (`redeem`, `purchase`, `flashed_tokens`,
   `forwarding_tokens`): new databases no longer have them; existing ones keep them, unused.
 - Unused files: the old Docker files, `.travis.yml`, `apiary.apib`, the `tools` module, OWASP
-  dependency-check (replaced by the OSV script).
+  dependency-check (replaced by the OSV script), the empty `tcp-web-server` module, `build.sh`,
+  old scripts and screenshots, an outdated WebSocket example and a stray SQL file that dropped the
+  reporting tables.
 
 ### Security
 
