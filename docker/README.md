@@ -1,4 +1,4 @@
-# Blynk server with Docker
+# TinkerBlink Server with Docker
 
 The image is built from the repository sources (Maven 3.9 + JDK 21) and runs on the JRE 21 as a
 non-root user. Two variants:

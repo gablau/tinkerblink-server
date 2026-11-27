@@ -1,12 +1,28 @@
 # Changelog
 
-This fork continues the Blynk Legacy server after the end of the upstream project
-(`blynkkk/blynk-server`, last commit June 2022, last release 0.41.17).
+TinkerBlink Server continues the Blynk Legacy server after the end of the upstream project
+(`blynkkk/blynk-server`, last commit June 2022, last release 0.41.17). Up to 0.50.0 it was
+published as `gablau/blynk-server`.
 
 The protocol, the `.user` file format and the login hash are unchanged: the original Blynk Legacy
 app 2.27.34, hardware libraries (tested with 0.6.1 on ESP8266) and `node-red-contrib-blynk-ws` keep
 working, and existing data folders load as they are. Commands that a removed feature used still
 get an answer, so old clients don't break.
+
+## Unreleased
+
+### Changed
+
+- **Renamed to TinkerBlink Server**: repository `gablau/tinkerblink-server`, admin panel, startup
+  messages and the `pom.xml` metadata. Protocol, data formats, Java packages, configuration
+  properties and the `BLYNK_*` Docker variables are unchanged.
+- **The main log file is now `logs/server.log`** (archived as `logs/archive/server.<date>.log.zip`)
+  instead of `logs/blynk.log`: update fail2ban, logrotate or monitoring rules that read it.
+- The mails sent by the server (device token, welcome, template ID) and the password reset page no
+  longer carry the Blynk branding and links to the Blynk sites, which no longer exist.
+- `/` on port 8080 (and on 9443 outside the local region) redirects to the project page instead of
+  `www.blynk.cc`.
+- The Windows start script is now `scripts/win/StartServer.cmd`.
 
 ## 0.50.0 (2026-11-14)
 

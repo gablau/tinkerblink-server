@@ -33,8 +33,8 @@
             </Policies>
         </RollingFile>
 
-        <RollingFile name="userLog" fileName="${sys:logs.folder}/blynk.log"
-                     filePattern="${sys:logs.folder}/archive/blynk.%d{yyyy-MM-dd}.log.zip">
+        <RollingFile name="userLog" fileName="${sys:logs.folder}/server.log"
+                     filePattern="${sys:logs.folder}/archive/server.%d{yyyy-MM-dd}.log.zip">
             <PatternLayout>
                 <pattern>%d{HH:mm:ss.SSS} %-5level- %msg%n</pattern>
             </PatternLayout>

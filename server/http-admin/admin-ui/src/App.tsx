@@ -52,7 +52,7 @@ export function App() {
   return (
     <SessionContext.Provider value={context}>
       <header className="topbar">
-        <span className="brand">Blynk · administration</span>
+        <span className="brand">TinkerBlink · administration</span>
         <nav>
           {MENU.map((item) => (
             <a key={item.label} href={href(item.route)}

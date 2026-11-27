@@ -2,15 +2,15 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <name>Blynk Legacy Server</name>
-    <url>https://github.com/gablau/blynk-server</url>
+    <name>TinkerBlink Server</name>
+    <url>https://github.com/gablau/tinkerblink-server</url>
     <description>
-        Maintained fork of the Blynk Legacy server: relays messages between the Blynk Legacy
-        apps and Arduino, ESP8266, ESP32, Raspberry Pi and similar boards.
+        Maintained fork of the Blynk Legacy server: relays messages between the apps compatible
+        with Blynk Legacy and Arduino, ESP8266, ESP32, Raspberry Pi and similar boards.
     </description>
     <issueManagement>
         <system>github</system>
-        <url>https://github.com/gablau/blynk-server/issues</url>
+        <url>https://github.com/gablau/tinkerblink-server/issues</url>
     </issueManagement>
 
     <groupId>cc.blynk</groupId>
@@ -19,9 +19,9 @@
     <packaging>pom</packaging>
 
     <scm>
-        <url>https://github.com/gablau/blynk-server</url>
-        <connection>scm:git:https://github.com/gablau/blynk-server.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/gablau/blynk-server.git</developerConnection>
+        <url>https://github.com/gablau/tinkerblink-server</url>
+        <connection>scm:git:https://github.com/gablau/tinkerblink-server.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/gablau/tinkerblink-server.git</developerConnection>
         <tag>HEAD</tag>
     </scm>
 

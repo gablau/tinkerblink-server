@@ -1,4 +1,4 @@
-# Blynk legacy server without database (user profiles in /data, like the plain jar).
+# TinkerBlink Server without database (user profiles in /data, like the plain jar).
 #   docker compose up -d --build
 # With PostgreSQL: docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build
 # Details in docker/README.md.
@@ -7,7 +7,7 @@ name: blynk
 services:
   blynk:
     build: .
-    image: blynk-server:local
+    image: tinkerblink-server:local
     restart: unless-stopped
     ports:
       # plain port: set BLYNK_HTTP_BIND to the LAN address of the host (or 127.0.0.1) to keep it off the Internet

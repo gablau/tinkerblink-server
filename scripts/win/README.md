@@ -1,4 +1,4 @@
-# StartBlynkServer.cmd
+# StartServer.cmd
 
 This batch file allows you to run local server in simpler way. Placing it alongside the server file allows you to:
 

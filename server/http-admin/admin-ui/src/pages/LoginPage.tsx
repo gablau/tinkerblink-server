@@ -24,7 +24,7 @@ export function LoginPage({ onLogin }: { onLogin: (session: SessionInfo) => void
   return (
     <main className="login">
       <form className="card" onSubmit={submit}>
-        <h1>Blynk</h1>
+        <h1>TinkerBlink</h1>
         <p className="muted">Server administration</p>
         <label>
           Email

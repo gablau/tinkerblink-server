@@ -91,7 +91,7 @@ request, which the panel does not accept; on top of that the cookie is `SameSite
 
 ## Action log
 
-Every change, and even just showing a token, writes a line to `blynk.log` with the administrator's
+Every change, and even just showing a token, writes a line to `server.log` with the administrator's
 email, never with passwords or tokens:
 
 ```

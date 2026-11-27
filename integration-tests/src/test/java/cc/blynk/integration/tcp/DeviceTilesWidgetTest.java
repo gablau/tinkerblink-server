@@ -1535,7 +1535,7 @@ public class DeviceTilesWidgetTest extends SingleServerInstancePerTest {
 
         String expectedBody = "Template ID for {template_name} is: {template_id}.<br>\n" +
                 "<br>\n" +
-                "This ID should be added in <a href=\"https://github.com/blynkkk/blynk-library/blob/master/examples/Export_Demo/Template_ESP32/Settings.h\">Settings.h</a>. Simply change this line\n" +
+                "Put this ID in the settings of your device sketch, in this line:\n" +
                 "<br>\n" +
                 "<p>\n" +
                 "    <i>\n" +
@@ -1547,11 +1547,8 @@ public class DeviceTilesWidgetTest extends SingleServerInstancePerTest {
                 "<br>\n" +
                 "--<br>\n" +
                 "<br>\n" +
-                "Blynk Team<br>\n" +
-                "<br>\n" +
-                "<a href=\"https://www.blynk.io\">blynk.io</a>\n" +
-                "<br>\n" +
-                "<a href=\"https://www.blynk.cc\">blynk.cc</a>\n";
+                "Sent by TinkerBlink Server<br>\n" +
+                "<a href=\"https://github.com/gablau/tinkerblink-server\">github.com/gablau/tinkerblink-server</a>\n";
 
         expectedBody = expectedBody
                         .replace("{template_name}", "My New Template")

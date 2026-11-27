@@ -89,7 +89,7 @@ function LinkQr({ link }: { link: ShareLinkInfo }) {
       <img src={shareLinks.qrUrl(link.token)} alt={`QR code of the link "${link.name}"`} width={220} height={220} />
       <div>
         <p>
-          In the Blynk app, on the login screen, choose <strong>login with QR</strong> and scan the code:
+          In the Blynk Legacy app, on the login screen, choose <strong>login with QR</strong> and scan the code:
           the project <strong>{link.projectName ?? link.dashId}</strong> opens without an account.
         </p>
         <p className="muted small">

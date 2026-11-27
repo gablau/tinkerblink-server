@@ -1,4 +1,7 @@
-# Blynk Legacy server (maintained fork)
+# TinkerBlink Server
+
+A self-hosted server compatible with Blynk Legacy: a maintained fork of the open source Blynk
+Legacy server.
 
 Blynk Legacy is the first generation of the [Blynk](https://blynk.io) platform: a mobile app where
 you build a control panel for Arduino, ESP8266, ESP32, Raspberry Pi and similar boards by dragging
@@ -21,6 +24,9 @@ Compatibility is the main goal:
   break.
 
 What changed compared with 0.41.17 is listed in [CHANGELOG.md](CHANGELOG.md).
+
+TinkerBlink is an independent project, not affiliated with or endorsed by Blynk Inc. "Blynk" is a
+trademark of Blynk Inc. and is used here only to describe compatibility.
 
 ## Contents
 
@@ -90,7 +96,7 @@ Launcher options:
 | `-restore` | load the users from the PostgreSQL database instead of the `.user` files |
 
 If startup fails (invalid certificate, port in use, bad configuration) the server exits with code
-1. On Windows, [scripts/win/StartBlynkServer.cmd](scripts/win/README.md) starts the newest
+1. On Windows, [scripts/win/StartServer.cmd](scripts/win/README.md) starts the newest
 `server*.jar` in its folder.
 
 ## Ports
@@ -402,8 +408,9 @@ AI-written code can contain mistakes like any other code: bug reports are welcom
 
 ## License and credits
 
-Blynk server is released under the [GNU General Public License v3](license.txt).
+TinkerBlink Server is released under the [GNU General Public License v3](license.txt), like the
+server it comes from.
 
-The server was created by Dmitriy Dumanskiy and the Blynk team (Blynk Inc.); this fork keeps their
-code and history. Thanks to all the contributors of the original project and of the legacy Blynk
+The original Blynk server was created by Dmitriy Dumanskiy and the Blynk team (Blynk Inc.); this
+fork keeps their code and history. Thanks to all the contributors of the original project and of the legacy Blynk
 libraries.

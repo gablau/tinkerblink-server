@@ -1,7 +1,7 @@
 # Contributing
 
 Bug reports, test reports and pull requests are welcome. Please open them on
-[GitHub](https://github.com/gablau/blynk-server).
+[GitHub](https://github.com/gablau/tinkerblink-server).
 
 ## Reporting a bug
 
@@ -14,7 +14,7 @@ Please include:
 * the client involved: original Blynk app (version), another app, hardware library (version and
   board) or Node-RED (`node-red-contrib-blynk-ws` version);
 * what you were trying to do and the simplest steps to reproduce it;
-* the relevant part of the log (`logs/blynk.log`) and of your configuration.
+* the relevant part of the log (`logs/server.log`) and of your configuration.
 
 **Remove secrets first**: device tokens, password hashes, `admin.pass`, ntfy and mail credentials
 and real email addresses must not appear in a public issue.

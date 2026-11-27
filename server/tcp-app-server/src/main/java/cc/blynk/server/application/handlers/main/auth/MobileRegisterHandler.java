@@ -103,7 +103,7 @@ public class MobileRegisterHandler extends SimpleChannelInboundHandler<RegisterM
         if (AppNameUtil.BLYNK.equals(appName)) {
             blockingIOProcessor.execute(() -> {
                 try {
-                    mailWrapper.sendHtml(email, "Get started with Blynk", emailBody);
+                    mailWrapper.sendHtml(email, "Welcome to TinkerBlink Server", emailBody);
                 } catch (Exception e) {
                     log.warn("Error sending greeting email for {}.", email);
                 }

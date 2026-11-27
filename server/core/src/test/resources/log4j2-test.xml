@@ -6,8 +6,8 @@
             <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level - %msg%n"/>
         </Console>
 
-        <RollingFile name="LogFile" fileName="./blynk.log"
-                     filePattern="./blynk.log.%d{yyyy-MM-dd}">
+        <RollingFile name="LogFile" fileName="./server.log"
+                     filePattern="./server.log.%d{yyyy-MM-dd}">
             <PatternLayout>
                 <pattern>%d{HH:mm:ss.SSS} %-5level - %msg%n</pattern>
             </PatternLayout>

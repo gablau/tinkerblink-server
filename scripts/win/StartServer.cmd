@@ -1,6 +1,6 @@
 @echo off
 echo **************************
-echo Starting Blynk Server
+echo Starting TinkerBlink Server
 echo Script created by
 echo Waleed El-Badry
 echo waleed.elbadry@must.edu.eg

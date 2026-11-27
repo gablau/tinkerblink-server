@@ -1,4 +1,4 @@
-# Blynk legacy server: build from source with Maven, run on the Java 21 JRE.
+# TinkerBlink Server (Blynk Legacy compatible): build from source with Maven, run on the Java 21 JRE.
 # See docker/README.md for usage (with or without PostgreSQL).
 
 FROM maven:3.9-eclipse-temurin-21 AS build

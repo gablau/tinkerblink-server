@@ -1,6 +1,6 @@
 # The server as seen by the apps
 
-What developers of an app for this server need to know (the new app, blynkLegacyApp, or any other
+What developers of an app for this server need to know (the TinkerBlink app, or any other
 client): the differences from the original Blynk 0.41.17 server and the new features.
 The binary protocol does not change: commands, message format and login hash are the usual ones,
 and the original app 2.27.34 works unchanged. Response codes mentioned below:

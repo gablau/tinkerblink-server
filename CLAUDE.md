@@ -1,7 +1,10 @@
-# blynk-server: personal fork of the Blynk Legacy server
+# TinkerBlink Server: personal fork of the Blynk Legacy server
 
-Fork `gablau/blynk-server` of the Blynk Legacy server (upstream `blynkkk/blynk-server` no longer
-exists, last commit June 2022). It runs the owner's home automation: production runs 0.41.17 on
+TinkerBlink Server (`gablau/tinkerblink-server`, published as `gablau/blynk-server` up to 0.50.0)
+is a fork of the Blynk Legacy server (upstream `blynkkk/blynk-server` no longer exists, last
+commit June 2022). The product name is TinkerBlink, like the app; "Blynk" stays only where it
+describes compatibility or is part of the protocol, the data or the configuration (Java packages
+`cc.blynk.*`, app name `Blynk` at login, `BLYNK_*` variables, `ntfy.topic=blynk_{DASH_ID}`). It runs the owner's home automation: production runs 0.41.17 on
 its public host (`blynk.example.com` in the docs; Debian x86_64, behind nginx, no Postgres). A
 security, Java and code cleanup upgrade is in progress: plan, decisions and status in
 `docs-dev/PIANO.md` (Italian), to be read before working. What changed so far:
@@ -30,12 +33,12 @@ and commit messages: English (only the local notes in `docs-dev/` are in Italian
 - Device tokens, password hashes and URLs with credentials must never be printed or committed.
   The real `.user` files live outside the repo (`C:\gitprivate\blynkLegacyApp\server-data\`):
   always work on a copy.
-- The version stays `0.50.0` until the new repo is online: don't bump it.
+- The version changes only when the user asks to prepare a release (0.50.0 released on 2026-11-14).
 
 ## Working rules
 
 - **Always ask before every commit**, showing the files and the proposed message.
-- **No push to the remote** until the user says otherwise.
+- **Push to the remote only when the user asks.**
 - Commit messages in English, without a `Co-Authored-By` line.
 - Work on `master` (the modernization was merged there for 0.50.0); release tags are `v<version>`.
 - One commit per step, with build and tests green; update `CHANGELOG.md` for user-visible changes.
@@ -182,7 +185,7 @@ dbstop.cmd
   mvn test -pl server/core -am -Dtest=RealUserFileRoundTripTest -DfailIfNoTests=false \
       -Dblynk.real.data.dir=<folder with a COPY of the .user files>
   ```
-- Integration tests write logs in the module folder (`blynk.log*`): don't commit them.
+- Tests write logs in the module folder (`server.log*`, older runs `blynk.log*`): don't commit them.
 
 ## Pitfalls of this environment (Windows + Git Bash)
 

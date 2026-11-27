@@ -68,7 +68,7 @@ public final class ServerLauncher {
                 System.exit(1);
             }
         } catch (Exception e) {
-            System.out.println("Error starting Blynk server: " + e.getMessage());
+            System.out.println("Error starting TinkerBlink Server: " + e.getMessage());
             e.printStackTrace();
             System.exit(1);
         }
@@ -104,7 +104,7 @@ public final class ServerLauncher {
             JobLauncher.start(holder, servers);
 
             System.out.println();
-            System.out.println("Blynk Server " + JarUtil.getServerVersion() + " successfully started.");
+            System.out.println("TinkerBlink Server " + JarUtil.getServerVersion() + " successfully started.");
             String path = new File(System.getProperty("logs.folder")).getAbsolutePath().replace("/./", "/");
             System.out.println("All server output is stored in folder '" + path + "' file.");
 
@@ -146,7 +146,7 @@ public final class ServerLauncher {
             System.out.println("Server ports are busy. Most probably server already launched. See "
                     + new File(System.getProperty("logs.folder")).getAbsolutePath() + " for more info.");
         } catch (Exception e) {
-            System.out.println("Error starting Blynk server: " + e.getMessage() + ". Stopping.");
+            System.out.println("Error starting TinkerBlink Server: " + e.getMessage() + ". Stopping.");
         }
 
         return false;

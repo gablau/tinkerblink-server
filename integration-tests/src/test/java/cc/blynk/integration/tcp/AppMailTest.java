@@ -32,6 +32,14 @@ import static org.mockito.Mockito.verify;
 @RunWith(MockitoJUnitRunner.class)
 public class AppMailTest extends SingleServerInstancePerTest {
 
+    // single_token_mail_body.txt, appended after the tokens
+    private static final String TOKEN_MAIL_FOOTER = "\n" +
+            "Put the token in your device sketch, for example:\n" +
+            "Blynk.begin(auth, ssid, pass, \"your_server\", 8080);\n" +
+            "-\n" +
+            "Sent by TinkerBlink Server\n" +
+            "https://github.com/gablau/tinkerblink-server\n";
+
     @Test
     public void testSendEmail() throws Exception {
         TestAppClient appClient = new TestAppClient(properties);
@@ -69,20 +77,7 @@ public class AppMailTest extends SingleServerInstancePerTest {
 
         appClient.send("email 1");
 
-        String expectedBody = String.format("Auth Token : %s\n" +
-                "\n" +
-                "Happy Blynking!\n" +
-                "-\n" +
-                "Getting Started Guide -> https://www.blynk.cc/getting-started\n" +
-                "Documentation -> http://docs.blynk.cc/\n" +
-                "Sketch generator -> https://examples.blynk.cc/\n" +
-                "\n" +
-                "Latest Blynk library -> https://github.com/blynkkk/blynk-library/releases/download/v0.6.1/Blynk_Release_v0.6.1.zip\n" +
-                "Latest Blynk server -> https://github.com/blynkkk/blynk-server/releases/download/v0.41.16/server-0.41.16.jar\n" +
-                "-\n" +
-                "https://www.blynk.cc\n" +
-                "twitter.com/blynk_app\n" +
-                "www.facebook.com/blynkapp\n", devices[0].token);
+        String expectedBody = String.format("Auth Token : %s\n" + TOKEN_MAIL_FOOTER, devices[0].token);
 
         verify(holder.mailWrapper, timeout(1000)).sendText(eq(getUserName()), eq("Auth Token for My Dashboard project and device My Device"), eq(expectedBody));
     }
@@ -111,19 +106,7 @@ public class AppMailTest extends SingleServerInstancePerTest {
 
         String expectedBody = String.format("Auth Token for device 'My Device' : %s\n" +
                 "Auth Token for device 'My Device2' : %s\n" +
-                "\n" +
-                "Happy Blynking!\n" +
-                "-\n" +
-                "Getting Started Guide -> https://www.blynk.cc/getting-started\n" +
-                "Documentation -> http://docs.blynk.cc/\n" +
-                "Sketch generator -> https://examples.blynk.cc/\n" +
-                "\n" +
-                "Latest Blynk library -> https://github.com/blynkkk/blynk-library/releases/download/v0.6.1/Blynk_Release_v0.6.1.zip\n" +
-                "Latest Blynk server -> https://github.com/blynkkk/blynk-server/releases/download/v0.41.16/server-0.41.16.jar\n" +
-                "-\n" +
-                "https://www.blynk.cc\n" +
-                "twitter.com/blynk_app\n" +
-                "www.facebook.com/blynkapp\n", devices[0].token, devices[1].token);
+                TOKEN_MAIL_FOOTER, devices[0].token, devices[1].token);
 
         verify(holder.mailWrapper, timeout(1000)).sendText(eq(getUserName()), eq("Auth Tokens for My Dashboard project and 2 devices"), eq(expectedBody));
     }

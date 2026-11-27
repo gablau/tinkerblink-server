@@ -1,7 +1,7 @@
 # Moving to production
 
-How to replace a 0.41.17 server (Debian x86_64, behind nginx, no Postgres; `blynk.example.com` in
-the examples) with this fork without losing data, keeping the option to roll back. For Docker see
+How to replace a Blynk 0.41.17 server (Debian x86_64, behind nginx, no Postgres; `blynk.example.com`
+in the examples) with TinkerBlink Server without losing data, keeping the option to roll back. For Docker see
 [docker/README.md](../docker/README.md); steps 1, 3, 5, 7 and 8 apply there too.
 
 The paths in the examples (`/opt/blynk`, `/var/lib/blynk`) are only indicative: use those of your
@@ -18,6 +18,8 @@ current server.
 - **Failed logins limited**: after 5 failures within 10 minutes the address is blocked for 10
   minutes.
 - **Push notifications via ntfy** instead of GCM (`ntfy.*`, optional).
+- **The main log is `logs/server.log`** instead of `logs/blynk.log`: update fail2ban, logrotate or
+  monitoring rules that read it.
 - Removed: Twitter, SMS, Facebook login, energy purchases, exported apps, MQTT, built-in Let's
   Encrypt, multi-server. The commands the original app still sends keep getting an answer.
 
@@ -122,7 +124,7 @@ firmware uploaded for OTA (`static/ota/`) is kept.
 ```ini
 # /etc/systemd/system/blynk.service
 [Unit]
-Description=Blynk server
+Description=TinkerBlink Server
 After=network-online.target
 Wants=network-online.target
 
@@ -159,7 +161,7 @@ temporary folder, private thanks to `PrivateTmp`.
 2. **Switch**: stop the old service, start the new one, check the log:
    ```bash
    systemctl stop <old service> && systemctl start blynk
-   grep -E "openSSL|listening at|ERROR" /opt/blynk/logs/blynk.log
+   grep -E "openSSL|listening at|ERROR" /opt/blynk/logs/server.log
    ```
    You should see `Using native openSSL provider.` and the two `listening at` lines with the
    expected addresses, and no `ERROR`.
@@ -177,7 +179,7 @@ temporary folder, private thanks to `PrivateTmp`.
 ### fail2ban (optional)
 
 The server itself blocks an address after too many failed logins, for `login.block.minutes`.
-fail2ban can block it longer on the firewall. The lines of `blynk.log` carry only the time:
+fail2ban can block it longer on the firewall. The lines of `server.log` carry only the time:
 
 ```ini
 # /etc/fail2ban/filter.d/blynk.conf
@@ -189,7 +191,7 @@ failregex = WARN\s*- Login blocked for <HOST> for
 [blynk]
 enabled = true
 filter = blynk
-logpath = /opt/blynk/logs/blynk.log
+logpath = /opt/blynk/logs/server.log
 port = 9443,443
 maxretry = 1
 bantime = 1d
