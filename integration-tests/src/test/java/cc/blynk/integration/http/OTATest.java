@@ -91,7 +91,7 @@ public class OTATest extends BaseTest {
         String pass = "admin";
         User user = new User();
         user.isSuperAdmin = true;
-        user.email = "admin@blynk.cc";
+        user.email = "admin@example.com";
         user.pass = SHA256Util.makeHash(pass, user.email);
         holder.userDao.add(user);
 
@@ -294,13 +294,13 @@ public class OTATest extends BaseTest {
 
         Device device = clientPair.appClient.parseDevice(1);
         assertNotNull(device);
-        assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
+        assertEquals("admin@example.com", device.deviceOtaInfo.otaInitiatedBy);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
 
         clientPair.hardwareClient.send("internal " + b("ver 0.3.1 h-beat 10 buff-in 256 dev Arduino cpu ATmega328P con W5100 build 111"));
 
-        assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
+        assertEquals("admin@example.com", device.deviceOtaInfo.otaInitiatedBy);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
     }
@@ -346,7 +346,7 @@ public class OTATest extends BaseTest {
         assertEquals("0.3.1", device.hardwareInfo.blynkVersion);
         assertEquals(10, device.hardwareInfo.heartbeatInterval);
         assertEquals("111", device.hardwareInfo.build);
-        assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
+        assertEquals("admin@example.com", device.deviceOtaInfo.otaInitiatedBy);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
 
@@ -361,7 +361,7 @@ public class OTATest extends BaseTest {
         assertEquals("0.3.1", device.hardwareInfo.blynkVersion);
         assertEquals(10, device.hardwareInfo.heartbeatInterval);
         assertEquals("112", device.hardwareInfo.build);
-        assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
+        assertEquals("admin@example.com", device.deviceOtaInfo.otaInitiatedBy);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaUpdateAt, 5000);
     }
@@ -448,7 +448,7 @@ public class OTATest extends BaseTest {
 
         assertNotNull(device);
         assertNotNull(device.deviceOtaInfo);
-        assertEquals("admin@blynk.cc", device.deviceOtaInfo.otaInitiatedBy);
+        assertEquals("admin@example.com", device.deviceOtaInfo.otaInitiatedBy);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
         assertEquals((double) System.currentTimeMillis(), device.deviceOtaInfo.otaInitiatedAt, 5000);
         assertNotEquals(device.deviceOtaInfo.otaInitiatedAt, device.deviceOtaInfo.otaUpdateAt);

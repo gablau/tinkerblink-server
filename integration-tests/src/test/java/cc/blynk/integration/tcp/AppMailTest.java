@@ -170,7 +170,7 @@ public class AppMailTest extends SingleServerInstancePerTest {
         clientPair.appClient.verifyResult(ok(1));
 
         clientPair.hardwareClient.send("email {VENDOR_EMAIL} SUBJ_{VENDOR_EMAIL} BODY_{VENDOR_EMAIL}");
-        verify(holder.mailWrapper, timeout(500)).sendText(eq("vendor@blynk.cc"), eq("SUBJ_vendor@blynk.cc"), eq("BODY_vendor@blynk.cc"));
+        verify(holder.mailWrapper, timeout(500)).sendText(eq("vendor@example.com"), eq("SUBJ_vendor@example.com"), eq("BODY_vendor@example.com"));
         clientPair.hardwareClient.verifyResult(ok(1));
     }
 

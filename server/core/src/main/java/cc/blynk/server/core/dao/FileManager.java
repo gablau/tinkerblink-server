@@ -40,6 +40,8 @@ import static java.util.function.Function.identity;
  * User: ddumanskiy
  * Date: 8/11/13
  * Time: 6:53 PM
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class FileManager {
 
@@ -63,7 +65,7 @@ public class FileManager {
         if (dataFolder == null || dataFolder.isEmpty() || dataFolder.equals("/path")) {
             System.out.println("WARNING : '" + dataFolder + "' does not exists. "
                     + "Please specify correct -dataFolder parameter.");
-            dataFolder = Paths.get(System.getProperty("java.io.tmpdir"), "blynk").toString();
+            dataFolder = Paths.get(System.getProperty("java.io.tmpdir"), "tinkerblink").toString();
             System.out.println("Your data may be lost during server restart. Using temp folder : " + dataFolder);
         }
         try {
@@ -73,7 +75,7 @@ public class FileManager {
             this.backupDataDir = createDirectories(Paths.get(dataFolder, BACKUP_DATA_DIR_NAME));
             this.cloneDataDir = createDirectories(Paths.get(dataFolder, CLONE_DATA_DIR_NAME)).toString();
         } catch (Exception e) {
-            Path tempDir = Paths.get(System.getProperty("java.io.tmpdir"), "blynk");
+            Path tempDir = Paths.get(System.getProperty("java.io.tmpdir"), "tinkerblink");
 
             System.out.println("WARNING : could not find folder '" + dataFolder + "'. "
                     + "Please specify correct -dataFolder parameter.");

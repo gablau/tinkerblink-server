@@ -67,7 +67,7 @@ import static org.junit.Assert.assertTrue;
  */
 public class AdminApiTest extends BaseTest {
 
-    private static final String ADMIN = "admin@blynk.cc";
+    private static final String ADMIN = "admin@example.com";
     private static final String ADMIN_PASS = "admin-pass";
 
     private BaseServer appServer;
@@ -302,7 +302,7 @@ public class AdminApiTest extends BaseTest {
         assertTrue(status.get("uptimeMillis").asLong() >= 0);
 
         Answer config = call(new HttpGet(api + "/config"));
-        assertFalse(config.body.contains("blynkawesome"));
+        assertFalse(config.body.contains("test-key-pass"));
         JsonNode entries = config.json();
         assertEquals("********", find(entries, "name", "server.ssl.key.pass").get("value").asText());
         assertTrue(find(entries, "name", "server.ssl.key.pass").get("masked").asBoolean());

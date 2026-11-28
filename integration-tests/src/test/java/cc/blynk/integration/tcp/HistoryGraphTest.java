@@ -93,7 +93,7 @@ public class HistoryGraphTest extends SingleServerInstancePerTest {
 
     @BeforeClass
     public static void initTempFolder() {
-        blynkTempDir = Paths.get(System.getProperty("java.io.tmpdir"), "blynk").toString();
+        blynkTempDir = Paths.get(System.getProperty("java.io.tmpdir"), "tinkerblink").toString();
     }
 
     @Before

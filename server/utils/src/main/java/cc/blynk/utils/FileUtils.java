@@ -31,9 +31,9 @@ import static java.nio.file.StandardOpenOption.READ;
  */
 public final class FileUtils {
 
-    private static final String BLYNK_FOLDER = "blynk";
+    private static final String TEMP_FOLDER = "tinkerblink";
     public static final String CSV_DIR = Paths.get(
-            System.getProperty("java.io.tmpdir"), BLYNK_FOLDER)
+            System.getProperty("java.io.tmpdir"), TEMP_FOLDER)
             .toString();
 
     private FileUtils() {
@@ -51,7 +51,7 @@ public final class FileUtils {
             "../server/core/target",
             "./server/utils/target",
             "../server/utils/target",
-            Paths.get(System.getProperty("java.io.tmpdir"), BLYNK_FOLDER).toString()
+            Paths.get(System.getProperty("java.io.tmpdir"), TEMP_FOLDER).toString()
     };
 
     //reporting entry is long value (8 bytes) + timestamp (8 bytes)

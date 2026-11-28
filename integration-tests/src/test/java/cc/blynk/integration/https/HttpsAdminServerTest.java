@@ -92,7 +92,7 @@ public class HttpsAdminServerTest extends BaseTest {
 
         httpServer = new HardwareAndHttpAPIServer(holder).start();
 
-        String name = "admin@blynk.cc";
+        String name = "admin@example.com";
         String pass = "admin";
         admin = new User(name, SHA256Util.makeHash(pass, name), AppNameUtil.BLYNK, "local", "127.0.0.1", false, true);
         holder.userDao.add(admin);
@@ -140,7 +140,7 @@ public class HttpsAdminServerTest extends BaseTest {
 
     @Test
     public void adminLoginOnlyForSuperUser()  throws Exception {
-        String name = "admin@blynk.cc";
+        String name = "admin@example.com";
         String pass = "admin";
 
         User admin = new User(name, SHA256Util.makeHash(pass, name), AppNameUtil.BLYNK, "local", "127.0.0.1", false, false);

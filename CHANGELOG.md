@@ -37,6 +37,11 @@ get an answer, so old clients don't break.
 - `/` on port 8080 (and on 9443 outside the local region) redirects to the project page instead of
   `www.blynk.cc`.
 - The Windows start script is now `scripts/win/StartServer.cmd`.
+- New defaults without the Blynk name: `admin.email=admin@example.com` (only used to create the
+  first super admin, so existing installations are not affected) and `product.name=TinkerBlink`,
+  the name used in the password reset mails (set `product.name=Blynk` to keep the old texts). The
+  temporary folder used for CSV exports, and for the data when no data folder is given, is now
+  `<tmp>/tinkerblink`. `ntfy.topic` keeps `blynk_{DASH_ID}`, so existing subscriptions keep working.
 
 ## 0.50.0 (2026-11-14)
 
