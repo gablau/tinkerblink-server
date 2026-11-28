@@ -10,6 +10,7 @@ import io.netty.channel.ChannelHandlerContext;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 05.09.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class WebHook extends OnePinWidget {
 

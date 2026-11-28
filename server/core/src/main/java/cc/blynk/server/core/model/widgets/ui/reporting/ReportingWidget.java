@@ -17,6 +17,7 @@ import static cc.blynk.server.internal.EmptyArraysUtil.EMPTY_REPORT_SOURCES;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 22.05.18.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class ReportingWidget extends NoPinWidget implements DeviceCleaner {
 

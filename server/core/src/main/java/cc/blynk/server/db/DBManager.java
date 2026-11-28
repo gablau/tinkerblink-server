@@ -23,6 +23,7 @@ import static cc.blynk.utils.properties.DBProperties.DB_PROPERTIES_FILENAME;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 19.02.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class DBManager implements Closeable {
 

@@ -10,6 +10,9 @@ import java.util.Set;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * Modified by Gabriele Lauricella, 2026.
+ */
 public class SerializationForBoardTypeTest {
 
     @Test

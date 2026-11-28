@@ -22,6 +22,8 @@ import static org.junit.Assert.assertNull;
 
 /**
  * Sends pushes to a local HTTP server and checks the requests ntfy would receive.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class NtfyWrapperTest {
 

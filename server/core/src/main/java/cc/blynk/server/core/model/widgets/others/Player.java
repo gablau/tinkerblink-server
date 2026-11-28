@@ -9,6 +9,7 @@ import cc.blynk.server.core.model.widgets.OnePinWidget;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 28.03.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Player extends OnePinWidget {
 

@@ -44,6 +44,7 @@ import static org.junit.Assert.assertTrue;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 19.02.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class DBManagerTest {
 

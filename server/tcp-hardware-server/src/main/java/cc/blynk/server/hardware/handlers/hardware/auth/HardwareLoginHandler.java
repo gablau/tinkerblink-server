@@ -34,6 +34,7 @@ import static cc.blynk.utils.StringUtils.DEVICE_SEPARATOR;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/1/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 @ChannelHandler.Sharable

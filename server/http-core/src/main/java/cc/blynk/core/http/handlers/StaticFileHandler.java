@@ -59,6 +59,7 @@ import static io.netty.handler.codec.http.HttpVersion.HTTP_1_1;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 10.12.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class StaticFileHandler extends ChannelInboundHandlerAdapter {
 

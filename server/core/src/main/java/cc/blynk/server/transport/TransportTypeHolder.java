@@ -22,6 +22,7 @@ import java.io.Closeable;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 25.04.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class TransportTypeHolder implements Closeable {
 

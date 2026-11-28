@@ -9,6 +9,7 @@ import org.apache.logging.log4j.core.config.Configurator;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 28.09.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class LoggerUtil {
 

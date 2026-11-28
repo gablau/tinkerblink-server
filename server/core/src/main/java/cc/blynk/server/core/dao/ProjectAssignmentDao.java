@@ -25,6 +25,8 @@ import java.util.function.Predicate;
  * Projects of a user assigned to other users (see {@link ProjectAssignment}), saved in
  * project_assignments.json of the data folder at every change. Entries whose owner, viewer or
  * project no longer exist are skipped when read and removed when the user is deleted.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public final class ProjectAssignmentDao {
 

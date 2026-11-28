@@ -42,6 +42,7 @@ import static cc.blynk.server.core.protocol.model.messages.MessageFactory.produc
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 1/31/2015.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public abstract class BaseClient {
 

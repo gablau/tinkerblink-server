@@ -6,6 +6,7 @@ import cc.blynk.server.core.model.widgets.NoPinWidget;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 07.02.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Tabs extends NoPinWidget {
 

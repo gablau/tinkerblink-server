@@ -30,6 +30,8 @@ import static org.junit.Assume.assumeTrue;
  * Without that property the test is skipped.
  *
  * Only the JSON paths that differ are reported, never the values.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class RealUserFileRoundTripTest {
 

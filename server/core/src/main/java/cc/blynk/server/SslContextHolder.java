@@ -24,6 +24,7 @@ import java.util.List;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 30.04.17.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class SslContextHolder {
 

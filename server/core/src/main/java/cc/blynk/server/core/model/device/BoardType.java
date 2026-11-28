@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 08.06.18.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public enum BoardType {
 

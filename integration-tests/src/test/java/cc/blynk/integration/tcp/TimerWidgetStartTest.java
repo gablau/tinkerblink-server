@@ -18,6 +18,9 @@ import static org.mockito.Mockito.verify;
 
 /**
  * Timer widget with a start time: adding one or more timers, start and stop in the same second.
+ *
+ * Split from TimerTest of the Blynk Project (created by Dmitriy
+ * Dumanskiy) by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class TimerWidgetStartTest extends TimerTestBase {

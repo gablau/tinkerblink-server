@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonView;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 21.03.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 //Twitter was removed: the widget is kept so saved profiles still load, nothing is sent
 public class Twitter extends NoPinWidget {

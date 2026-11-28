@@ -10,6 +10,7 @@ import cc.blynk.utils.StringUtils;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 28.03.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class SegmentedControl extends OnePinWidget {
 

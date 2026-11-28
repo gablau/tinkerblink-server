@@ -47,6 +47,8 @@ import static cc.blynk.utils.http.MediaType.TEXT_PLAIN;
  * The Blynk project
  * Created by Andrew Zakordonets
  * Date : 12/05/2015.
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 @Path("/")
 @ChannelHandler.Sharable

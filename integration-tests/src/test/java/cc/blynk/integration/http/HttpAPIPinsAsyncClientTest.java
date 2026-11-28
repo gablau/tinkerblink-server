@@ -46,6 +46,7 @@ import static org.mockito.Mockito.verify;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 24.12.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class HttpAPIPinsAsyncClientTest extends SingleServerInstancePerTest {

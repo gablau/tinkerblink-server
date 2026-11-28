@@ -22,6 +22,7 @@ import static cc.blynk.integration.TestUtil.createDefaultHolder;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 20.01.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public abstract class BaseTest extends CounterBase {
 

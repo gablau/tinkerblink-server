@@ -45,6 +45,7 @@ import static cc.blynk.utils.StringUtils.PIN_PATTERN_9;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 05.09.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class WebhookProcessor extends NotificationBase {
 

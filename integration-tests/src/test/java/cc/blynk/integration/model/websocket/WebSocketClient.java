@@ -44,6 +44,9 @@ import org.mockito.Mockito;
 import java.net.URI;
 import java.util.Random;
 
+/**
+ * Modified by Gabriele Lauricella, 2026.
+ */
 public final class WebSocketClient extends BaseClient {
 
     public final SimpleClientHandler responseMock = Mockito.mock(SimpleClientHandler.class);

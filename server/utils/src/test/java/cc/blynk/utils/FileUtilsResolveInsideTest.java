@@ -10,6 +10,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * Created by Gabriele Lauricella, 2026.
+ */
 public class FileUtilsResolveInsideTest {
 
     @Rule

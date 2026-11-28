@@ -20,6 +20,9 @@ import static org.mockito.Mockito.verify;
 
 /**
  * Timer widget with a stop time: firing, updating, removing, inactive dashboards.
+ *
+ * Split from TimerTest of the Blynk Project (created by Dmitriy
+ * Dumanskiy) by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class TimerWidgetStopTest extends TimerTestBase {

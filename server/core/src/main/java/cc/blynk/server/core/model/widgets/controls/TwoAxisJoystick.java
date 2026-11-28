@@ -16,6 +16,7 @@ import static cc.blynk.utils.StringUtils.prependDashIdAndDeviceId;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 21.03.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class TwoAxisJoystick extends MultiPinWidget implements HardwareSyncWidget {
 

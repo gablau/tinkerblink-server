@@ -27,6 +27,7 @@ import static org.junit.Assert.assertEquals;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/2/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 @RunWith(MockitoJUnitRunner.class)

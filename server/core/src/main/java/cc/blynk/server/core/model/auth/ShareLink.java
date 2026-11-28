@@ -8,6 +8,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * (the QR of the original app, "blynk://token/projpriv/..."), revoked on its own.
  * The app logs in with SHARE_LOGIN owner-email token, as with the project share token.
  * Stored in share_links.json of the data folder: the .user files do not change.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public final class ShareLink {
 

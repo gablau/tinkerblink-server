@@ -36,6 +36,8 @@ import static org.junit.Assert.assertTrue;
 /**
  * TLS suites of the app port. The client uses OpenSSL (BoringSSL) like the server on Linux x86_64:
  * the JDK client has no TLS_RSA_* suites, the ones of the ESP8266 boards (axTLS).
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class TlsCipherSuitesTest extends BaseTest {
 

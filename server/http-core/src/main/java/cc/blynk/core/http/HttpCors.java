@@ -14,6 +14,8 @@ import static io.netty.handler.codec.http.HttpHeaderNames.VARY;
  * CORS header of the HTTP API responses, from http.cors.origins:
  * "*" any site (the default, as the original server), empty no site,
  * otherwise a comma separated list of origins such as https://iot.example.com.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public final class HttpCors {
 

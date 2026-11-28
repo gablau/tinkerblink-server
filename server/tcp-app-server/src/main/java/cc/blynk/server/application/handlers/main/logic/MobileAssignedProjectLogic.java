@@ -70,6 +70,8 @@ import static cc.blynk.server.internal.CommonByteBufUtil.ok;
  * The app sees the project as one of its own; here the commands run on the owner's project:
  * values, charts and syncs always, widget commands to the devices only with control,
  * never changes to the project, its devices or its history (answered NOT_ALLOWED).
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public final class MobileAssignedProjectLogic {
 

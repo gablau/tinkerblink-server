@@ -68,6 +68,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
+/**
+ * Modified by Gabriele Lauricella, 2026.
+ */
 public final class TestUtil {
 
     private static final int PORT_OFFSET_PER_FORK = 100;

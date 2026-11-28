@@ -5,6 +5,8 @@ import java.util.List;
 /**
  * JSON bodies of the admin API. Only what the panel shows: never password hashes,
  * device tokens only through their own endpoint.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public final class AdminDto {
 

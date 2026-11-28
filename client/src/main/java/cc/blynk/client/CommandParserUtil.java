@@ -75,6 +75,7 @@ import static cc.blynk.server.core.protocol.enums.Command.UPDATE_WIDGET;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/1/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  * Convertor between user-friendly command and protocol command code
  */

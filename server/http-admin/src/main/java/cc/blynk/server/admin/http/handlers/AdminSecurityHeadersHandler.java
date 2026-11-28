@@ -12,6 +12,8 @@ import static io.netty.handler.codec.http.HttpHeaderNames.CACHE_CONTROL;
 /**
  * Security headers on every answer of the admin pipeline (panel pages, static files, API).
  * The panel (admin-ui) has no inline scripts or styles, so the policy allows only files of this server.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 @ChannelHandler.Sharable
 public class AdminSecurityHeadersHandler extends ChannelOutboundHandlerAdapter {

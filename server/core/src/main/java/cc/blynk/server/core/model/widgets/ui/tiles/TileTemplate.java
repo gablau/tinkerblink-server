@@ -18,6 +18,7 @@ import static cc.blynk.server.internal.EmptyArraysUtil.EMPTY_WIDGETS;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 02.10.17.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,

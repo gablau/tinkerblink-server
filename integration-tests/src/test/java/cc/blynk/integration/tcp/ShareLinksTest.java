@@ -22,6 +22,8 @@ import static org.junit.Assert.assertTrue;
 /**
  * Personal share links (ShareLink): the app logs in with SHARE_LOGIN as with the project share token.
  * The owner is the client pair of the test (project 1, device 0 connected, project sharing off).
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class ShareLinksTest extends SingleServerInstancePerTest {

@@ -32,6 +32,7 @@ import static io.netty.handler.codec.http.HttpVersion.HTTP_1_1;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 01.12.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class Response extends DefaultFullHttpResponse {
 

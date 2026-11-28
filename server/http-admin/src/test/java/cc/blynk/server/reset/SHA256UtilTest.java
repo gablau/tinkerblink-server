@@ -5,6 +5,9 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
+/**
+ * Modified by Gabriele Lauricella, 2026.
+ */
 public class SHA256UtilTest {
 
     @Test

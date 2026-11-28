@@ -4,6 +4,7 @@ package cc.blynk.server.core.model.device;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 18.09.18.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class DeviceStatusDTO {
 

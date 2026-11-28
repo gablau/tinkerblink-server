@@ -28,6 +28,9 @@ import static cc.blynk.server.internal.CommonByteBufUtil.ok;
 import static cc.blynk.server.internal.CommonByteBufUtil.serverError;
 import static cc.blynk.utils.StringUtils.encode;
 
+/**
+ * Modified by Gabriele Lauricella, 2026.
+ */
 @ChannelHandler.Sharable
 public class MobileResetPasswordHandler extends SimpleChannelInboundHandler<ResetPasswordMessage> {
 

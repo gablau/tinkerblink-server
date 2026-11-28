@@ -21,6 +21,8 @@ import java.util.Set;
  * host or address is listed in webhooks.allowed.hosts. The check runs on the resolved addresses,
  * at connection time, so a public name pointing to a private address is blocked too.
  * Like the default resolver of async-http-client, it resolves in the calling thread.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class WebhookNameResolver extends InetNameResolver {
 

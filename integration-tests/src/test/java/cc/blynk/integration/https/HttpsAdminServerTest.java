@@ -52,6 +52,7 @@ import static org.junit.Assert.assertTrue;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 24.12.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class HttpsAdminServerTest extends BaseTest {

@@ -53,6 +53,7 @@ import static cc.blynk.server.core.protocol.enums.Command.WEB_SOCKETS;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 11.01.17.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class CommandStat {
 

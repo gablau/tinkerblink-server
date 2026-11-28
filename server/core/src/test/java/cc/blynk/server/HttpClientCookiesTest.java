@@ -17,6 +17,8 @@ import static org.junit.Assert.assertNull;
 /**
  * The HTTP client is shared by the webhooks of all users: a cookie set by one target must not be sent
  * back with later requests.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class HttpClientCookiesTest {
 

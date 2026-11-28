@@ -31,6 +31,7 @@ import static io.netty.handler.codec.http.HttpHeaderNames.SET_COOKIE;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 09.12.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @Path("")
 @ChannelHandler.Sharable

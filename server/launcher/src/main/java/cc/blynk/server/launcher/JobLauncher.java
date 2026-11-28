@@ -24,6 +24,7 @@ import static java.util.concurrent.TimeUnit.MILLISECONDS;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 28.09.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 final class JobLauncher {
 

@@ -74,6 +74,8 @@ import static cc.blynk.utils.StringUtils.BODY_SEPARATOR;
  * User: ddumanskiy
  * Date: 21.11.13
  * Time: 13:08
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,

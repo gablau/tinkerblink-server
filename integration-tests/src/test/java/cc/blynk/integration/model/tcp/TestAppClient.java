@@ -38,6 +38,7 @@ import static org.mockito.Mockito.verify;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 1/31/2015.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class TestAppClient extends BaseTestAppClient {
 

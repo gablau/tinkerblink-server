@@ -8,6 +8,7 @@ import java.util.concurrent.atomic.LongAdder;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/13/2015.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class GlobalStats {
 

@@ -14,6 +14,7 @@ import static cc.blynk.integration.TestUtil.notAllowed;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 28.04.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class FacebookLoginTest extends SingleServerInstancePerTest {

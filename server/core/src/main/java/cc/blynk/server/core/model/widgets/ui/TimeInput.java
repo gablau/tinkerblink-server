@@ -17,6 +17,7 @@ import static cc.blynk.utils.StringUtils.BODY_SEPARATOR_STRING;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 27.08.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class TimeInput extends OnePinWidget {
 

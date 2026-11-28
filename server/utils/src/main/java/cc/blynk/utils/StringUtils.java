@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/18/2015.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class StringUtils {
 

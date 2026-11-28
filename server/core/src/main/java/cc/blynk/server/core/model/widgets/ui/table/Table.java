@@ -21,6 +21,7 @@ import static cc.blynk.utils.StringUtils.BODY_SEPARATOR_STRING;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 28.03.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Table extends OnePinWidget {
 

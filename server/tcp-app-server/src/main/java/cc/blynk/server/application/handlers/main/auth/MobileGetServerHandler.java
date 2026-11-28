@@ -17,6 +17,7 @@ import static cc.blynk.server.internal.CommonByteBufUtil.makeASCIIStringMessage;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 13.10.16.
+ * Modified by Gabriele Lauricella, 2026.
  *
  * The original app sends GET_SERVER only when it is set to the Blynk cloud. This server is
  * always the right one, so it answers with its own host.

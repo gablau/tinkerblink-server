@@ -15,6 +15,7 @@ import java.util.Map;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/12/2015.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class ServerProperties extends BaseProperties {
 

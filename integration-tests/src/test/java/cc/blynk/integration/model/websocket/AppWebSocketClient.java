@@ -44,6 +44,9 @@ import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 import java.net.URI;
 import java.util.Random;
 
+/**
+ * Modified by Gabriele Lauricella, 2026.
+ */
 public final class AppWebSocketClient extends BaseTestAppClient {
 
     private final SslContext sslCtx;

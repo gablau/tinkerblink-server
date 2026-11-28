@@ -9,6 +9,7 @@ import cc.blynk.server.core.model.auth.User;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 13.09.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class MobileShareStateHolder extends MobileStateHolder {
 

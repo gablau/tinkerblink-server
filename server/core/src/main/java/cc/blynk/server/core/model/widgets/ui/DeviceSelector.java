@@ -12,6 +12,7 @@ import static cc.blynk.server.internal.EmptyArraysUtil.EMPTY_INTS;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 02.02.17.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class DeviceSelector extends NoPinWidget implements Target, DeviceCleaner {
 

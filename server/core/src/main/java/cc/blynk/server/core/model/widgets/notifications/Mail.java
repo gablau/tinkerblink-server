@@ -8,6 +8,7 @@ import cc.blynk.utils.http.ContentType;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 21.03.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Mail extends NoPinWidget {
 

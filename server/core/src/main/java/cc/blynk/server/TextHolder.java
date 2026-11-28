@@ -13,6 +13,7 @@ import static cc.blynk.utils.FileLoaderUtil.readTokenMailBody;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 27.03.18.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class TextHolder {
 

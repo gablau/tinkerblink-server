@@ -9,6 +9,7 @@ import cc.blynk.server.core.model.widgets.outputs.graph.FontSize;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 21.03.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Timer extends OnePinWidget {
 

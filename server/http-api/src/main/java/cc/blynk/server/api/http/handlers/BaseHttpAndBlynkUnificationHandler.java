@@ -15,6 +15,7 @@ import static cc.blynk.server.core.protocol.handlers.DefaultExceptionHandler.han
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 15.02.18.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public abstract class BaseHttpAndBlynkUnificationHandler extends ByteToMessageDecoder {
 

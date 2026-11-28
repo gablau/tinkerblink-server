@@ -10,6 +10,8 @@ import java.util.Objects;
  * With control the viewer can use the widgets (commands to the devices, as a shared access);
  * without it the viewer only sees values and charts. Editing the project is never allowed.
  * Stored in project_assignments.json of the data folder: the .user files do not change.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public final class ProjectAssignment {
 

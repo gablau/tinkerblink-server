@@ -27,6 +27,7 @@ import java.util.Map;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 02.02.17.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class ReadingWidgetsWorker implements Runnable {
 

@@ -30,6 +30,7 @@ import static cc.blynk.utils.StringUtils.prependDashIdAndDeviceId;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/1/2015.
+ * Modified by Gabriele Lauricella, 2026.
  * <p>
  * DefaultChannelGroup.java too complicated. so doing in simple way for now.
  */

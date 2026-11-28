@@ -20,6 +20,7 @@ import static cc.blynk.utils.StringUtils.split3;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 01.02.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class MobileDeleteTileTemplateLogic {
 

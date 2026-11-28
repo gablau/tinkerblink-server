@@ -62,6 +62,8 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * JSON API of the new admin panel (/admin/api).
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class AdminApiTest extends BaseTest {
 

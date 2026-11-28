@@ -52,6 +52,7 @@ import static cc.blynk.server.internal.EmptyArraysUtil.EMPTY_INTS;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/6/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 public class TimerWorker implements Runnable {

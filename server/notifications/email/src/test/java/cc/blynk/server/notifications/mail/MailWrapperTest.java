@@ -13,6 +13,7 @@ import java.util.Collections;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 06.04.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class MailWrapperTest {
 

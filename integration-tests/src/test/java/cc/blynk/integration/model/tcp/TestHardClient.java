@@ -19,6 +19,7 @@ import static cc.blynk.utils.StringUtils.BODY_SEPARATOR;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 1/31/2015.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class TestHardClient extends BaseTestHardwareClient {
 

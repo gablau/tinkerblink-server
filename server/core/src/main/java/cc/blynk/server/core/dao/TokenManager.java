@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentMap;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 14.10.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class TokenManager {
 

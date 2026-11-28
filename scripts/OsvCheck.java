@@ -18,6 +18,8 @@ import java.util.regex.Pattern;
  * and npm package-lock.json files (all the installed packages, development tools included).
  * Exit code 0 when no artifact has known vulnerabilities, 1 when some have, 2 on errors.
  * Run with the JDK 21 single-file launcher: java scripts/OsvCheck.java <file>...
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class OsvCheck {
 

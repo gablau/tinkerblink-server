@@ -35,6 +35,9 @@ import static org.mockito.Mockito.verify;
 
 /**
  * Timer events of the Eventor (split from the old TimerTest, see TimerTestBase).
+ *
+ * Split from TimerTest of the Blynk Project (created by Dmitriy
+ * Dumanskiy) by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class TimerEventTest extends TimerTestBase {

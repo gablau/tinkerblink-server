@@ -15,6 +15,8 @@ import java.util.List;
  * Address of the client behind a connection. When the connection comes from a trusted reverse proxy
  * (nginx in front of the WebSockets and HTTPS), the address is taken from X-Real-IP or, failing that,
  * from the last entry of X-Forwarded-For: the one the proxy itself added.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public final class ClientIp {
 

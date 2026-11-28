@@ -45,6 +45,8 @@ import static cc.blynk.utils.StringUtils.BODY_SEPARATOR_STRING;
  * User: ddumanskiy
  * Date: 21.11.13
  * Time: 15:31
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class JsonParser {
 

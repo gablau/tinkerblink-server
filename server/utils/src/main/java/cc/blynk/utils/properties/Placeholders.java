@@ -5,6 +5,7 @@ package cc.blynk.utils.properties;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 19/06/2018.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class Placeholders {
 

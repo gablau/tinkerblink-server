@@ -21,6 +21,8 @@ import java.util.stream.Collectors;
  * User: ddumanskiy
  * Date: 8/11/13
  * Time: 4:02 PM
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class UserDao {
 

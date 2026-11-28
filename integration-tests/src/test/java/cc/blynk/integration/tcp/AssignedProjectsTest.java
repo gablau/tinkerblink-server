@@ -25,6 +25,8 @@ import static org.junit.Assert.assertTrue;
  * Projects of a user assigned to another one (ProjectAssignment): the viewer's app sees them as its own,
  * gets the updates of their devices and, with control, sends commands; it never edits them.
  * The owner is the client pair of the test (project 1, device 0 connected).
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class AssignedProjectsTest extends SingleServerInstancePerTest {

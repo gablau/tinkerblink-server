@@ -17,6 +17,8 @@ import static org.mockito.Mockito.reset;
 
 /**
  * use when you need only 1 server instance per test class and not per test method
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 public abstract class SingleServerInstancePerTest extends CounterBase {
 

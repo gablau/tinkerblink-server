@@ -10,6 +10,7 @@ import java.util.Map;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 13.09.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class MobileStateHolder extends StateHolderBase {
 

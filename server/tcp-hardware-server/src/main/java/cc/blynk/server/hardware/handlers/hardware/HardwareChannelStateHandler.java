@@ -24,6 +24,7 @@ import static cc.blynk.server.internal.StateHolderUtil.getHardState;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/20/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  * Removes channel from session in case it became inactive (closed from client side).
  */

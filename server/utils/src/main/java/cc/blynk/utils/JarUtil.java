@@ -28,6 +28,7 @@ import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 11.12.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class JarUtil {
 

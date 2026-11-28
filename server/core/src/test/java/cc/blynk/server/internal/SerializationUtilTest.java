@@ -18,6 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * Created by Gabriele Lauricella, 2026.
+ */
 public class SerializationUtilTest {
 
     @Rule

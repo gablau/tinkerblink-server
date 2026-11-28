@@ -59,6 +59,8 @@ import static org.mockito.Mockito.verify;
 
 /**
  * Device data deletion, report CRUD and daily reports.
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class ReportingTest extends ReportingTestBase {

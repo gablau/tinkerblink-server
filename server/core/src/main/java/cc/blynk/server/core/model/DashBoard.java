@@ -48,6 +48,8 @@ import static cc.blynk.server.internal.EmptyArraysUtil.EMPTY_WIDGETS;
  * User: ddumanskiy
  * Date: 21.11.13
  * Time: 13:04
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class DashBoard {
 

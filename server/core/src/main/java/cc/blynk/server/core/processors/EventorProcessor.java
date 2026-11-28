@@ -36,6 +36,7 @@ import static cc.blynk.utils.StringUtils.PIN_PATTERN;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 24.08.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class EventorProcessor {
 

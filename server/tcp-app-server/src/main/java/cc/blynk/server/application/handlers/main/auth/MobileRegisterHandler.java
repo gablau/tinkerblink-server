@@ -31,6 +31,7 @@ import static cc.blynk.server.internal.CommonByteBufUtil.ok;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/1/2015.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @ChannelHandler.Sharable
 public class MobileRegisterHandler extends SimpleChannelInboundHandler<RegisterMessage> {

@@ -9,6 +9,7 @@ import cc.blynk.server.core.model.widgets.outputs.graph.FontSize;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 31.05.19.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Switch extends OnePinWidget {
 

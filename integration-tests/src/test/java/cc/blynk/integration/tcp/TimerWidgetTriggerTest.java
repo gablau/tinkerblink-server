@@ -36,6 +36,9 @@ import static org.mockito.Mockito.verify;
 
 /**
  * Timer widget firing: commands to the right device, tags, sync, device tiles (split from the old TimerTest).
+ *
+ * Split from TimerTest of the Blynk Project (created by Dmitriy
+ * Dumanskiy) by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class TimerWidgetTriggerTest extends TimerTestBase {

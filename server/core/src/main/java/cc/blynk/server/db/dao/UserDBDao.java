@@ -23,6 +23,7 @@ import static cc.blynk.utils.DateTimeUtils.UTC_CALENDAR;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 09.03.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class UserDBDao {
 

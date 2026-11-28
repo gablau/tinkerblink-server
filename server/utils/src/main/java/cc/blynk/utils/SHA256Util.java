@@ -9,6 +9,7 @@ import java.util.Base64;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 22.04.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class SHA256Util {
 

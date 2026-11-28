@@ -19,6 +19,7 @@ import java.util.Set;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 16.12.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @ChannelHandler.Sharable
 public class IpFilterHandler extends AbstractRemoteAddressFilter<InetSocketAddress> {

@@ -12,6 +12,8 @@ import java.io.IOException;
 
 /**
  * Generates QR code images (black on white) with ZXing.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public final class QRCodeUtil {
 

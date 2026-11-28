@@ -77,6 +77,8 @@ import static cc.blynk.utils.http.MediaType.APPLICATION_JSON;
  * requests that change something must also carry the X-Requested-With header (CSRF), which
  * other sites cannot add without a CORS preflight that this server never accepts.
  * Every change is written in the log with the admin's email, never with passwords or tokens.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 @Path("/api")
 @ChannelHandler.Sharable

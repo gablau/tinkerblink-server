@@ -11,6 +11,9 @@ import static io.netty.handler.codec.http.HttpVersion.HTTP_1_1;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
+/**
+ * Created by Gabriele Lauricella, 2026.
+ */
 public class HttpCorsTest {
 
     private static HttpResponse apply(String property, String origin) {

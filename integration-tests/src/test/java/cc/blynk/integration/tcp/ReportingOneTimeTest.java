@@ -48,6 +48,9 @@ import static org.mockito.Mockito.verify;
 
 /**
  * One-time and expired reports.
+ *
+ * Split from ReportingTest of the Blynk Project (created by Dmitriy
+ * Dumanskiy) by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class ReportingOneTimeTest extends ReportingTestBase {

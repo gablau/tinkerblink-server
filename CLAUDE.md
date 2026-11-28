@@ -43,6 +43,10 @@ and commit messages: English (only the local notes in `docs-dev/` are in Italian
 - Commit messages in English, without a `Co-Authored-By` line.
 - Work on `master` (the modernization was merged there for 0.50.0); release tags are `v<version>`.
 - One commit per step, with build and tests green; update `CHANGELOG.md` for user-visible changes.
+- Java file headers: keep the original credit (`The Blynk Project.` / `Created by Dmitriy
+  Dumanskiy.`) and add ` * Modified by Gabriele Lauricella, <year>.` to an upstream file the
+  first time it changes; new files get ` * Created by Gabriele Lauricella, <year>.` in the class
+  javadoc.
 
 ## Layout
 

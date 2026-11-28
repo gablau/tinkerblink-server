@@ -33,6 +33,7 @@ import static cc.blynk.utils.StringUtils.DEVICE_SEPARATOR;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 10.03.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class CommonByteBufUtil {
 

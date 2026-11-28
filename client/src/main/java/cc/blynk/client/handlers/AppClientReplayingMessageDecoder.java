@@ -8,6 +8,8 @@ import java.io.IOException;
 /**
  * App protocol decoder of the interactive command-line client: like
  * {@link ClientReplayingMessageDecoder}, it ends the program when the server closes the connection.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class AppClientReplayingMessageDecoder extends AppClientMessageDecoder {
 

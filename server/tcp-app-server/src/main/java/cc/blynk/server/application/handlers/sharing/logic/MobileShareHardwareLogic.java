@@ -34,6 +34,7 @@ import static cc.blynk.utils.StringUtils.split3;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/1/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 public class MobileShareHardwareLogic extends BaseProcessorHandler {

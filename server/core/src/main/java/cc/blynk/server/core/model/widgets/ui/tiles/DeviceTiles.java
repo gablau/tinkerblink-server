@@ -27,6 +27,7 @@ import static cc.blynk.utils.StringUtils.prependDashIdAndDeviceId;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 02.10.17.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class DeviceTiles extends Widget implements MobileSyncWidget, HardwareSyncWidget, DeviceCleaner {
 

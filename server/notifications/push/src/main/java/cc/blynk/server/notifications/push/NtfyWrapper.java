@@ -20,6 +20,8 @@ import java.util.regex.Pattern;
 /**
  * Sends push notifications through a ntfy server (https://ntfy.sh), one topic per project.
  * Messages are published as JSON, so non-ASCII titles and bodies are kept as they are.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class NtfyWrapper {
 

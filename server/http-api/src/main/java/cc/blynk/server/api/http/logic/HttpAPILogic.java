@@ -74,6 +74,7 @@ import static cc.blynk.utils.StringUtils.BODY_SEPARATOR;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 25.12.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @Path("/")
 @ChannelHandler.Sharable

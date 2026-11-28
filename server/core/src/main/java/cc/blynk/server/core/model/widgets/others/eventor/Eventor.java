@@ -9,6 +9,7 @@ import cc.blynk.server.core.model.widgets.others.eventor.model.action.SetPinActi
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 01.08.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Eventor extends NoPinWidget {
 

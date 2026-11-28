@@ -10,6 +10,9 @@ import java.util.concurrent.atomic.AtomicLong;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * Created by Gabriele Lauricella, 2026.
+ */
 public class LoginAttemptLimiterTest {
 
     private static final long MINUTE = 60_000L;

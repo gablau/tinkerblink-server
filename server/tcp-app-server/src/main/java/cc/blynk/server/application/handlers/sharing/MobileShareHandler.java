@@ -30,6 +30,7 @@ import static cc.blynk.server.internal.CommonByteBufUtil.notAllowed;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/1/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 public class MobileShareHandler extends BaseSimpleChannelInboundHandler<StringMessage> {

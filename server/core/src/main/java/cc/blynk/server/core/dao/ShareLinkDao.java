@@ -19,6 +19,8 @@ import java.util.function.Predicate;
 /**
  * Personal share links (see {@link ShareLink}), saved in share_links.json of the data folder
  * at every change.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public final class ShareLinkDao {
 

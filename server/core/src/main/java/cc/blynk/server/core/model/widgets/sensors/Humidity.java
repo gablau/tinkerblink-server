@@ -8,6 +8,7 @@ import io.netty.channel.ChannelHandlerContext;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 06.09.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Humidity extends OnePinWidget {
 

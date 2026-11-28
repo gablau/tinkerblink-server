@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 19.09.18.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class SerializationUtil {
 

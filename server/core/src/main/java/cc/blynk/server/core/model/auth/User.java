@@ -11,6 +11,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * User: ddumanskiy
  * Date: 8/11/13
  * Time: 4:03 PM
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class User {
 

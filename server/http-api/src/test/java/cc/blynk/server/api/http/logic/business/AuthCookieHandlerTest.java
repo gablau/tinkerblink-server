@@ -13,6 +13,9 @@ import org.junit.Test;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
+/**
+ * Created by Gabriele Lauricella, 2026.
+ */
 public class AuthCookieHandlerTest {
 
     private static FullHttpRequest request(HttpMethod method, String uri, String sessionId) {

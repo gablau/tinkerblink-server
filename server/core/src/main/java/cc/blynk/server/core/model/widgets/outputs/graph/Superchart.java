@@ -17,6 +17,7 @@ import static cc.blynk.server.internal.EmptyArraysUtil.EMPTY_GRAPH_DATA_STREAMS;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 12.08.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Superchart extends Widget {
 

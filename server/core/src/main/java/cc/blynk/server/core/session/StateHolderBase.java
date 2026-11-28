@@ -11,6 +11,7 @@ import cc.blynk.server.core.model.auth.User;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 05.01.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public abstract class StateHolderBase {
 

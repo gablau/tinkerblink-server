@@ -13,6 +13,8 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Only literal addresses, so no DNS query is made.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class WebhookNameResolverTest {
 

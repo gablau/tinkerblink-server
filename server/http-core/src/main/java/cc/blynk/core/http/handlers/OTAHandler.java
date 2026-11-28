@@ -41,6 +41,9 @@ import static cc.blynk.core.http.Response.badRequest;
 import static cc.blynk.core.http.Response.ok;
 import static cc.blynk.server.core.protocol.enums.Command.BLYNK_INTERNAL;
 
+/**
+ * Modified by Gabriele Lauricella, 2026.
+ */
 public class OTAHandler extends UploadHandler {
 
     private static final Logger log = LogManager.getLogger(OTAHandler.class);

@@ -43,6 +43,7 @@ import static cc.blynk.utils.StringUtils.WEBSOCKET_PATH;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 1/12/2015.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class HardwareAndHttpAPIServer extends BaseServer {
 

@@ -21,6 +21,7 @@ import jakarta.mail.util.ByteArrayDataSource;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 14.09.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class GMailClient implements MailClient {
 

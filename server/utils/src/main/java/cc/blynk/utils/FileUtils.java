@@ -27,6 +27,7 @@ import static java.nio.file.StandardOpenOption.READ;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 04.01.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class FileUtils {
 

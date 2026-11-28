@@ -13,6 +13,8 @@ import java.util.function.LongSupplier;
  * Settings are read on every call, so the admin panel can change them at runtime:
  * login.attempts.max (default 5) failures within login.block.minutes (default 10) block the
  * address for login.block.minutes.
+ *
+ * Created by Gabriele Lauricella, 2026.
  */
 public class LoginAttemptLimiter {
 

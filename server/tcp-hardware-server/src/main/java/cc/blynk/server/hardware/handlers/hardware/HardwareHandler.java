@@ -37,6 +37,7 @@ import static cc.blynk.server.internal.CommonByteBufUtil.notAllowed;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 29.07.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class HardwareHandler extends BaseSimpleChannelInboundHandler<StringMessage> {
 

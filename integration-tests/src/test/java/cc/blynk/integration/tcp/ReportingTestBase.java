@@ -20,6 +20,9 @@ import static org.mockito.Mockito.reset;
 /**
  * Base of the reporting tests, split in several classes so that they run in parallel:
  * {@link ReportingTest}, {@link ReportingCsvFileTest} and {@link ReportingOneTimeTest}.
+ *
+ * Split from ReportingTest of the Blynk Project (created by Dmitriy
+ * Dumanskiy) by Gabriele Lauricella, 2026.
  */
 public abstract class ReportingTestBase extends BaseTest {
 
