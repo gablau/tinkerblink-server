@@ -33,6 +33,13 @@
             </Policies>
         </RollingFile>
 
+        <!-- logs.console=true (default in the Docker image): the main log also goes to the console -->
+        <SystemPropertyArbiter propertyName="logs.console" propertyValue="true">
+            <Console name="console" target="SYSTEM_OUT">
+                <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level- %msg%n"/>
+            </Console>
+        </SystemPropertyArbiter>
+
         <RollingFile name="userLog" fileName="${sys:logs.folder}/server.log"
                      filePattern="${sys:logs.folder}/archive/server.%d{yyyy-MM-dd}.log.zip">
             <PatternLayout>
@@ -67,6 +74,9 @@
 
         <Root level="info">
             <AppenderRef ref="userLog"/>
+            <SystemPropertyArbiter propertyName="logs.console" propertyValue="true">
+                <AppenderRef ref="console"/>
+            </SystemPropertyArbiter>
         </Root>
 
     </Loggers>

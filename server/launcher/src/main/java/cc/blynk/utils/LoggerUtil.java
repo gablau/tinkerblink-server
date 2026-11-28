@@ -33,6 +33,8 @@ public final class LoggerUtil {
             System.exit(1);
         }
         System.setProperty("logs.folder", serverProperties.getProperty("logs.folder"));
+        //true: the main log also goes to the console (log4j2.xml), for docker logs
+        System.setProperty("logs.console", serverProperties.getProperty("logs.console", "false"));
 
         //changing log level based on properties file
         changeLogLevel(serverProperties.getProperty("log.level"));

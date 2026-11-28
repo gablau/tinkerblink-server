@@ -81,7 +81,8 @@ java -jar server-0.50.0.jar -dataFolder /path/to/data
 
 The data folder holds the `.user` files and is created if missing. At every start the server
 unpacks its static files (admin panel, password reset pages) into a `static/` folder next to the
-jar, so that folder must be writable. Logs go to `./logs` (`logs.folder`).
+jar, so that folder must be writable. Logs go to `./logs` (`logs.folder`); with
+`logs.console=true` the main log is also printed on the console.
 
 Launcher options:
 

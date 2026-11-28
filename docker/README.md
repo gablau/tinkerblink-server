@@ -33,6 +33,13 @@ once:
 docker compose logs tinkerblink | grep -A2 "Admin url"
 ```
 
+## Logs
+
+The main log (`server.log`) goes both to the `tinkerblink-logs` volume (`/logs`, with daily archives)
+and to the console, so `docker compose logs -f tinkerblink` shows it live. `worker.log`,
+`stats.log` and `postgres.log` stay only in `/logs`. To keep the main log only in the files, put
+`logs.console=false` in an `override.d` file.
+
 ## Configuration
 
 The container starts from the default `server.properties`, then applies
