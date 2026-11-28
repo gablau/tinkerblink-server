@@ -144,8 +144,9 @@ docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build  # w
 - Published images: `.github/workflows/docker.yml` builds linux/amd64 + linux/arm64 when a tag
   `v<version>` is pushed (or by hand for an existing tag) and pushes `gablau/tinkerblink-server`
   and `ghcr.io/gablau/tinkerblink-server` (`<version>`, `<major>.<minor>`, `latest`). Repository
-  secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. The Maven stage runs on `$BUILDPLATFORM`,
-  so arm64 only emulates the JRE stage. Local check of both platforms:
+  secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`; actions pinned to commit SHAs (version in the
+  comment), GitHub setting: only GitHub and `docker/*` actions allowed. The Maven stage runs on
+  `$BUILDPLATFORM`, so arm64 only emulates the JRE stage. Local check of both platforms:
   `docker buildx build --platform linux/arm64 -t tinkerblink-test:arm64 --load .`
 
 ## Tests
