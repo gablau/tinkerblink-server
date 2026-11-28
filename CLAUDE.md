@@ -34,7 +34,8 @@ and commit messages: English (only the local notes in `docs-dev/` are in Italian
 - Device tokens, password hashes and URLs with credentials must never be printed or committed.
   The real `.user` files live outside the repo (`C:\gitprivate\blynkLegacyApp\server-data\`):
   always work on a copy.
-- The version changes only when the user asks to prepare a release (0.50.0 released on 2026-11-14).
+- The version changes only when the user asks to prepare a release (0.50.0 released on 2026-11-14,
+  0.51.0 on 2026-11-28).
 
 ## Working rules
 
@@ -51,7 +52,7 @@ and commit messages: English (only the local notes in `docs-dev/` are in Italian
 ## Layout
 
 ```
-pom.xml                    Maven parent (dependency versions), 0.50.0
+pom.xml                    Maven parent (dependency versions), 0.51.0
 server/
   utils/                   properties (*.properties), hashing, tokens, validators, data structures
   notifications/           email, push (ntfy: NtfyWrapper, configured with ntfy.* in

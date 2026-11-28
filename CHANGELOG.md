@@ -9,7 +9,9 @@ app 2.27.34, hardware libraries (tested with 0.6.1 on ESP8266) and `node-red-con
 working, and existing data folders load as they are. Commands that a removed feature used still
 get an answer, so old clients don't break.
 
-## Unreleased
+## 0.51.0 (2026-11-28)
+
+First release with the TinkerBlink Server name and the first one with published Docker images.
 
 ### Added
 
