@@ -1,20 +1,23 @@
-# TinkerBlink Server without database (user profiles in /data, like the plain jar).
-#   docker compose up -d --build
-# With PostgreSQL: docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build
-# Details in docker/README.md.
+# TinkerBlink Server without database (user profiles in /data, like the plain jar), from the
+# published image:
+#   docker compose up -d
+# Built from these sources instead: docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+# With PostgreSQL: add -f docker-compose.db.yml. Details in docker/README.md.
 name: tinkerblink
 
 services:
   tinkerblink:
-    build: .
-    image: tinkerblink-server:local
+    # pin a version (TINKERBLINK_VERSION=0.51.0) to update only when you choose
+    image: gablau/tinkerblink-server:${TINKERBLINK_VERSION:-latest}
     restart: unless-stopped
     ports:
       # plain port: set TINKERBLINK_HTTP_BIND to the LAN address of the host (or 127.0.0.1) to keep it off the Internet
       - "${TINKERBLINK_HTTP_BIND:-0.0.0.0}:${TINKERBLINK_HTTP_PORT:-8080}:8080"
       - "${TINKERBLINK_HTTPS_PORT:-9443}:9443"
+    # memory of the container; the Java heap takes a share of it (MaxRAMPercentage in JAVA_OPTS)
+    mem_limit: "${TINKERBLINK_MEMORY:-512m}"
     environment:
-      JAVA_OPTS: "${TINKERBLINK_JAVA_OPTS:--Xmx256m}"
+      JAVA_OPTS: "${TINKERBLINK_JAVA_OPTS:--XX:MaxRAMPercentage=60}"
       TZ: "${TZ:-UTC}"
     volumes:
       - tinkerblink-data:/data

@@ -262,17 +262,19 @@ The Docker variant with PostgreSQL does all of this by itself.
 
 ## Docker
 
-A multi-stage `Dockerfile` builds the jar with Maven and JDK 21 and runs it on JRE 21 as a
-non-root user; `docker-compose.yml` runs it without a database, `docker-compose.db.yml` adds
-PostgreSQL:
+Every release is published as a Docker image for linux/amd64 and linux/arm64:
+`gablau/tinkerblink-server` on Docker Hub and `ghcr.io/gablau/tinkerblink-server`. It runs as a
+non-root user on Debian slim with a reduced Java 21 runtime. `docker-compose.yml` runs it without a
+database, `docker-compose.db.yml` adds PostgreSQL:
 
 ```bash
-docker compose up -d --build
-docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build
+docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.db.yml up -d
 ```
 
-Configuration, volumes, certificates and the import of existing data are described in
-[docker/README.md](docker/README.md).
+`docker-compose.build.yml` builds the image from the sources instead (multi-stage `Dockerfile`:
+Maven and JDK 21, then the runtime). Configuration, memory, volumes, certificates and the import of
+existing data are described in [docker/README.md](docker/README.md).
 
 ## Running as a service
 

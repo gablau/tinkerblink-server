@@ -1,14 +1,52 @@
 # TinkerBlink Server with Docker
 
-The image is built from the repository sources (Maven 3.9 + JDK 21) and runs as a non-root user on
-Debian slim, with a Java 21 runtime reduced to the modules the server uses (`jlink`). Two variants:
+The image runs as a non-root user on Debian slim, with a Java 21 runtime reduced to the modules the
+server uses (`jlink`), for linux/amd64 and linux/arm64 (64-bit Raspberry Pi OS included). Every
+release is published as:
+
+- `gablau/tinkerblink-server` on Docker Hub;
+- `ghcr.io/gablau/tinkerblink-server` on GitHub Container Registry.
+
+Tags: the version (`0.51.0`), the minor version (`0.51`, which follows its patch releases) and
+`latest`.
+
+## Quick start without the repository
+
+```bash
+docker run -d --name tinkerblink --restart unless-stopped \
+    -p 8080:8080 -p 9443:9443 -m 512m -e JAVA_OPTS=-XX:MaxRAMPercentage=60 -e TZ=Europe/Rome \
+    -v tinkerblink-data:/data -v tinkerblink-logs:/logs \
+    gablau/tinkerblink-server:latest
+docker logs tinkerblink | grep -A2 "Admin url"   # admin panel and its first password
+```
+
+Your settings go in `.properties` files mounted on `/opt/tinkerblink/config/override.d`
+(`-v /path/to/override.d:/opt/tinkerblink/config/override.d:ro`), see [Configuration](#configuration).
+
+## With Docker Compose
 
 | Variant | Command | Where the data lives |
 |---|---|---|
-| Without database | `docker compose up -d --build` | `.user` files in the `tinkerblink-data` volume |
-| With PostgreSQL | `docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build` | `.user` files **and** database (users, statistics, history) |
+| Without database | `docker compose up -d` | `.user` files in the `tinkerblink-data` volume |
+| With PostgreSQL | `docker compose -f docker-compose.yml -f docker-compose.db.yml up -d` | `.user` files **and** database (users, statistics, history) |
 
-Run the commands from the repository root.
+Run the commands from the repository root: the PostgreSQL variant takes the database scripts from
+the repository. Compose uses the published image (`TINKERBLINK_VERSION`, default `latest`); to
+build it from the sources instead, add `-f docker-compose.build.yml` to the files and `--build` to
+`up`:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+```
+
+To update: `docker compose pull && docker compose up -d` (or change `TINKERBLINK_VERSION` first).
+
+## Memory
+
+The container gets `TINKERBLINK_MEMORY` (default `512m`) and Java takes 60% of it for the heap
+(`-XX:MaxRAMPercentage=60` in `TINKERBLINK_JAVA_OPTS`); the rest is for the other memory of the JVM
+(classes, threads, network buffers). For many devices and users raise `TINKERBLINK_MEMORY`; a fixed
+heap still works with `TINKERBLINK_JAVA_OPTS=-Xmx256m`.
 
 ## Ports
 
@@ -113,7 +151,7 @@ DB="docker compose -f docker-compose.yml -f docker-compose.db.yml"
 $DB exec -T postgres pg_dump -U postgres --data-only blynk > blynk.sql
 $DB exec -T postgres pg_dump -U postgres --data-only blynk_reporting > blynk_reporting.sql
 # update the image, then start on an empty volume (down -v deletes the old one: keep the dumps!)
-$DB down -v && $DB up -d --build
+$DB down -v && $DB pull && $DB up -d
 $DB exec -T postgres psql -U postgres -d blynk < blynk.sql
 $DB exec -T postgres psql -U postgres -d blynk_reporting < blynk_reporting.sql
 ```
@@ -158,7 +196,9 @@ variables started with `BLYNK_` (`BLYNK_HTTP_PORT`, `BLYNK_DB_PASSWORD`...). Now
 |---|---|---|
 | `TINKERBLINK_HTTP_PORT`, `TINKERBLINK_HTTPS_PORT` | 8080, 9443 | published ports |
 | `TINKERBLINK_HTTP_BIND` | `0.0.0.0` | host address on which port 8080 is published |
-| `TINKERBLINK_JAVA_OPTS` | `-Xmx256m` | JVM options |
+| `TINKERBLINK_VERSION` | `latest` | image tag to run (`gablau/tinkerblink-server:<tag>`) |
+| `TINKERBLINK_MEMORY` | `512m` | memory limit of the container |
+| `TINKERBLINK_JAVA_OPTS` | `-XX:MaxRAMPercentage=60` | JVM options (heap as a share of `TINKERBLINK_MEMORY`) |
 | `TZ` | `UTC` | time zone (logs, reports, timers), e.g. `Europe/Rome` |
 | `POSTGRES_PASSWORD` | none (required) | PostgreSQL superuser |
 | `TINKERBLINK_DB_USER`, `TINKERBLINK_DB_PASSWORD` | `tinkerblink`, none (required) | the server's database user |

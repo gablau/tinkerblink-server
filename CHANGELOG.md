@@ -16,6 +16,11 @@ get an answer, so old clients don't break.
 - **Docker images** for linux/amd64 and linux/arm64, published with every release on Docker Hub
   (`gablau/tinkerblink-server`) and on GitHub Container Registry
   (`ghcr.io/gablau/tinkerblink-server`), tagged `<version>`, `<major>.<minor>` and `latest`.
+  `docker-compose.yml` now runs the published image (`TINKERBLINK_VERSION`, default `latest`);
+  `docker-compose.build.yml` builds it from the sources. docker/README.md has a quick start with
+  `docker run`, without the repository.
+- Docker memory: the container gets a limit (`TINKERBLINK_MEMORY`, default 512 MB) and Java takes 60%
+  of it for the heap (`-XX:MaxRAMPercentage=60`), instead of a fixed `-Xmx256m`.
 - `logs.console`: when `true` the main log also goes to the console. On by default in the Docker
   image, so `docker compose logs` shows it; off by default otherwise.
 

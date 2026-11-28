@@ -1,5 +1,6 @@
 # Adds PostgreSQL to docker-compose.yml:
-#   docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.db.yml up -d
+# (add -f docker-compose.build.yml and --build to build the server image from these sources)
 # The databases are created at the first start from the schema files of the repository.
 # Set the passwords in a .env file next to this file (see docker/README.md).
 services:

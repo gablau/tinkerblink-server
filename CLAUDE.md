@@ -127,9 +127,14 @@ mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-
 ## Docker
 
 ```bash
-docker compose up -d --build                                              # without database
-docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build  # with PostgreSQL (.env with the passwords)
+docker compose up -d                                                      # published image, no database
+docker compose -f docker-compose.yml -f docker-compose.db.yml up -d       # with PostgreSQL (.env with the passwords)
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build   # image built from these sources
 ```
+
+- `docker-compose.yml` runs `gablau/tinkerblink-server:${TINKERBLINK_VERSION:-latest}`: to test
+  local changes always add `-f docker-compose.build.yml`. Memory: `mem_limit`
+  `TINKERBLINK_MEMORY` (512m) and `-XX:MaxRAMPercentage=60` (heap about 308 MB).
 
 - Multi-stage image: Maven 3.9 + JDK 21 build; runtime `debian:trixie-slim` (glibc: netty-tcnative
   does not run on Alpine) with a `jlink` Java 21 reduced to the modules in the `Dockerfile` list;
