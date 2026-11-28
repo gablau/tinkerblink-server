@@ -11,3 +11,5 @@ docker/certs
 **/node_modules
 server/http-admin/admin-ui/dist
 docs-dev
+dist
+.github

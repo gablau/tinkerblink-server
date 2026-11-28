@@ -2,28 +2,28 @@
 #   docker compose up -d --build
 # With PostgreSQL: docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build
 # Details in docker/README.md.
-name: blynk
+name: tinkerblink
 
 services:
-  blynk:
+  tinkerblink:
     build: .
     image: tinkerblink-server:local
     restart: unless-stopped
     ports:
-      # plain port: set BLYNK_HTTP_BIND to the LAN address of the host (or 127.0.0.1) to keep it off the Internet
-      - "${BLYNK_HTTP_BIND:-0.0.0.0}:${BLYNK_HTTP_PORT:-8080}:8080"
-      - "${BLYNK_HTTPS_PORT:-9443}:9443"
+      # plain port: set TINKERBLINK_HTTP_BIND to the LAN address of the host (or 127.0.0.1) to keep it off the Internet
+      - "${TINKERBLINK_HTTP_BIND:-0.0.0.0}:${TINKERBLINK_HTTP_PORT:-8080}:8080"
+      - "${TINKERBLINK_HTTPS_PORT:-9443}:9443"
     environment:
-      JAVA_OPTS: "${BLYNK_JAVA_OPTS:--Xmx256m}"
+      JAVA_OPTS: "${TINKERBLINK_JAVA_OPTS:--Xmx256m}"
       TZ: "${TZ:-UTC}"
     volumes:
-      - blynk-data:/data
-      - blynk-logs:/logs
+      - tinkerblink-data:/data
+      - tinkerblink-logs:/logs
       # your settings (server.host, ntfy.*, certificates...), read after the container defaults:
-      # - ./docker/override.d:/opt/blynk/config/override.d:ro
+      # - ./docker/override.d:/opt/tinkerblink/config/override.d:ro
       # certificates referenced by server.ssl.cert / server.ssl.key:
-      # - ./docker/certs:/opt/blynk/certs:ro
+      # - ./docker/certs:/opt/tinkerblink/certs:ro
 
 volumes:
-  blynk-data:
-  blynk-logs:
+  tinkerblink-data:
+  tinkerblink-logs:

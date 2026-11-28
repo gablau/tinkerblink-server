@@ -1,11 +1,11 @@
 # TinkerBlink Server with Docker
 
-The image is built from the repository sources (Maven 3.9 + JDK 21) and runs on the JRE 21 as a
-non-root user. Two variants:
+The image is built from the repository sources (Maven 3.9 + JDK 21) and runs as a non-root user on
+Debian slim, with a Java 21 runtime reduced to the modules the server uses (`jlink`). Two variants:
 
 | Variant | Command | Where the data lives |
 |---|---|---|
-| Without database | `docker compose up -d --build` | `.user` files in the `blynk-data` volume |
+| Without database | `docker compose up -d --build` | `.user` files in the `tinkerblink-data` volume |
 | With PostgreSQL | `docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build` | `.user` files **and** database (users, statistics, history) |
 
 Run the commands from the repository root.
@@ -17,10 +17,10 @@ Run the commands from the repository root.
 | 8080 | Devices (plain hardware protocol), HTTP API, WebSocket. **LAN only**: do not expose it to the Internet: device tokens travel in clear text |
 | 9443 | App (TLS), HTTPS, WebSocket `/dashws`, admin panel `/admin` |
 
-Change the published ports with `BLYNK_HTTP_PORT` and `BLYNK_HTTPS_PORT` in the `.env` file.
+Change the published ports with `TINKERBLINK_HTTP_PORT` and `TINKERBLINK_HTTPS_PORT` in the `.env` file.
 
-Device tokens travel in clear on port 8080: set `BLYNK_HTTP_BIND` in `.env` to the LAN address of
-the host (for instance `BLYNK_HTTP_BIND=192.168.1.20`), or to `127.0.0.1` if only nginx uses it,
+Device tokens travel in clear on port 8080: set `TINKERBLINK_HTTP_BIND` in `.env` to the LAN address of
+the host (for instance `TINKERBLINK_HTTP_BIND=192.168.1.20`), or to `127.0.0.1` if only nginx uses it,
 and do not forward it from the router. Without Docker, do the same with `http.listen.address` in
 `server.properties` (separate from `listen.address`, which still applies to port 9443).
 
@@ -30,14 +30,14 @@ If the data has no super admin, the server creates one with a random password an
 once:
 
 ```bash
-docker compose logs blynk | grep -A2 "Admin url"
+docker compose logs tinkerblink | grep -A2 "Admin url"
 ```
 
 ## Configuration
 
 The container starts from the default `server.properties`, then applies
 `docker/config/server.properties` (logs in `/logs`, admin panel only from private networks) and
-finally your files in `/opt/blynk/config/override.d/`, mounted from `docker/override.d/` (in name
+finally your files in `/opt/tinkerblink/config/override.d/`, mounted from `docker/override.d/` (in name
 order; the last value wins).
 
 1. Create `docker/override.d/50-local.properties`, for instance:
@@ -46,9 +46,9 @@ order; the last value wins).
    reset.password.url=https://iot.example.com
    ntfy.url=https://ntfy.example.com
    ntfy.token=tk_xxxxxxxx
-   #certificates mounted in /opt/blynk/certs
-   server.ssl.cert=/opt/blynk/certs/fullchain.pem
-   server.ssl.key=/opt/blynk/certs/privkey.pem
+   #certificates mounted in /opt/tinkerblink/certs
+   server.ssl.cert=/opt/tinkerblink/certs/fullchain.pem
+   server.ssl.key=/opt/tinkerblink/certs/privkey.pem
    server.ssl.key.pass=
    ```
 2. Uncomment the `./docker/override.d` line (and, if needed, `./docker/certs`) in
@@ -81,14 +81,14 @@ Create a `.env` file in the repository root:
 
 ```properties
 POSTGRES_PASSWORD=a-long-password
-BLYNK_DB_USER=blynk
-BLYNK_DB_PASSWORD=another-long-password
+TINKERBLINK_DB_USER=tinkerblink
+TINKERBLINK_DB_PASSWORD=another-long-password
 ```
 
-At the first start `docker/postgres/init-blynk.sh` creates the `blynk` and `blynk_reporting`
+At the first start `docker/postgres/init-db.sh` creates the `blynk` and `blynk_reporting`
 databases from the repository's own SQL scripts (`server/core/src/main/resources/*.sql`), with the
-user `BLYNK_DB_USER` instead of the `test` user hardcoded in the scripts. The server receives
-`BLYNK_DB_HOST=postgres` (or your `BLYNK_DB_HOST` and `BLYNK_DB_PORT`), generates its
+user `TINKERBLINK_DB_USER` instead of the `test` user hardcoded in the scripts. The server receives
+`TINKERBLINK_DB_HOST=postgres` (or your `TINKERBLINK_DB_HOST` and `TINKERBLINK_DB_PORT`), generates its
 `db.properties` (mode 600) and turns on `enable.db` and `reporting.enable.db`.
 
 The scripts run only on an empty volume: to recreate the databases from scratch use
@@ -117,21 +117,42 @@ To use the `.user` files of your current server, copy them into the volume befor
 start:
 
 ```bash
-docker compose create blynk
-docker compose cp /path/to/user/files/. blynk:/data/
+docker compose create tinkerblink
+docker compose cp /path/to/user/files/. tinkerblink:/data/
 docker compose up -d
 ```
 
-or replace the `blynk-data` volume with a bind-mounted folder (`./data:/data`).
+or replace the `tinkerblink-data` volume with a bind-mounted folder (`./data:/data`).
+
+## Coming from the 0.50.0 Docker files
+
+Up to 0.50.0 the Compose project, the service and the volumes were called `blynk`, and the
+variables started with `BLYNK_` (`BLYNK_HTTP_PORT`, `BLYNK_DB_PASSWORD`...). Now they are called
+`tinkerblink` and `TINKERBLINK_`:
+
+1. rename the variables in your `.env` file (`BLYNK_` becomes `TINKERBLINK_`); with PostgreSQL,
+   also set `TINKERBLINK_DB_USER=blynk`, the user the old setup created;
+2. stop the old stack (`docker compose -p blynk down`, without `-v`) and copy the old volumes
+   into the new ones:
+   ```bash
+   for v in data logs pgdata; do
+       docker volume create "tinkerblink_tinkerblink-$v"
+       docker run --rm -v "blynk_blynk-$v:/from:ro" -v "tinkerblink_tinkerblink-$v:/to" \
+           debian:trixie-slim cp -a /from/. /to/
+   done
+   ```
+   (`pgdata` only exists with PostgreSQL);
+3. start the new stack and check the data, then remove the old volumes with
+   `docker volume rm blynk_blynk-data blynk_blynk-logs blynk_blynk-pgdata`.
 
 ## Variables
 
 | Variable | Default | Use |
 |---|---|---|
-| `BLYNK_HTTP_PORT`, `BLYNK_HTTPS_PORT` | 8080, 9443 | published ports |
-| `BLYNK_HTTP_BIND` | `0.0.0.0` | host address on which port 8080 is published |
-| `BLYNK_JAVA_OPTS` | `-Xmx256m` | JVM options |
+| `TINKERBLINK_HTTP_PORT`, `TINKERBLINK_HTTPS_PORT` | 8080, 9443 | published ports |
+| `TINKERBLINK_HTTP_BIND` | `0.0.0.0` | host address on which port 8080 is published |
+| `TINKERBLINK_JAVA_OPTS` | `-Xmx256m` | JVM options |
 | `TZ` | `UTC` | time zone (logs, reports, timers), e.g. `Europe/Rome` |
 | `POSTGRES_PASSWORD` | none (required) | PostgreSQL superuser |
-| `BLYNK_DB_USER`, `BLYNK_DB_PASSWORD` | `blynk`, none (required) | the server's database user |
-| `BLYNK_DB_HOST`, `BLYNK_DB_PORT` | `postgres`, 5432 | database server; set them to use an existing PostgreSQL instead of the bundled one (with `docker-compose.db.yml`) |
+| `TINKERBLINK_DB_USER`, `TINKERBLINK_DB_PASSWORD` | `tinkerblink`, none (required) | the server's database user |
+| `TINKERBLINK_DB_HOST`, `TINKERBLINK_DB_PORT` | `postgres`, 5432 | database server; set them to use an existing PostgreSQL instead of the bundled one (with `docker-compose.db.yml`) |

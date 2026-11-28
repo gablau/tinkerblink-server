@@ -8,30 +8,30 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
-      BLYNK_DB_USER: "${BLYNK_DB_USER:-blynk}"
-      BLYNK_DB_PASSWORD: "${BLYNK_DB_PASSWORD:?set BLYNK_DB_PASSWORD in .env}"
+      TINKERBLINK_DB_USER: "${TINKERBLINK_DB_USER:-tinkerblink}"
+      TINKERBLINK_DB_PASSWORD: "${TINKERBLINK_DB_PASSWORD:?set TINKERBLINK_DB_PASSWORD in .env}"
       TZ: "${TZ:-UTC}"
     volumes:
       # from PostgreSQL 18 the image keeps its data in /var/lib/postgresql/<major>/docker
-      - blynk-pgdata:/var/lib/postgresql
-      - ./server/core/src/main/resources/create_schema.sql:/blynk-schema/create_schema.sql:ro
-      - ./server/core/src/main/resources/reporting_schema.sql:/blynk-schema/reporting_schema.sql:ro
-      - ./docker/postgres/init-blynk.sh:/docker-entrypoint-initdb.d/init-blynk.sh:ro
+      - tinkerblink-pgdata:/var/lib/postgresql
+      - ./server/core/src/main/resources/create_schema.sql:/schema/create_schema.sql:ro
+      - ./server/core/src/main/resources/reporting_schema.sql:/schema/reporting_schema.sql:ro
+      - ./docker/postgres/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d blynk_reporting"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  blynk:
+  tinkerblink:
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      BLYNK_DB_HOST: "${BLYNK_DB_HOST:-postgres}"
-      BLYNK_DB_PORT: "${BLYNK_DB_PORT:-5432}"
-      BLYNK_DB_USER: "${BLYNK_DB_USER:-blynk}"
-      BLYNK_DB_PASSWORD: "${BLYNK_DB_PASSWORD:?set BLYNK_DB_PASSWORD in .env}"
+      TINKERBLINK_DB_HOST: "${TINKERBLINK_DB_HOST:-postgres}"
+      TINKERBLINK_DB_PORT: "${TINKERBLINK_DB_PORT:-5432}"
+      TINKERBLINK_DB_USER: "${TINKERBLINK_DB_USER:-tinkerblink}"
+      TINKERBLINK_DB_PASSWORD: "${TINKERBLINK_DB_PASSWORD:?set TINKERBLINK_DB_PASSWORD in .env}"
 
 volumes:
-  blynk-pgdata:
+  tinkerblink-pgdata:

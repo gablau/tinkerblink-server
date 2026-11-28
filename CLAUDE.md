@@ -4,8 +4,9 @@ TinkerBlink Server (`gablau/tinkerblink-server`, published as `gablau/blynk-serv
 is a fork of the Blynk Legacy server (upstream `blynkkk/blynk-server` no longer exists, last
 commit June 2022). The product name is TinkerBlink, like the app; "Blynk" stays only where it
 describes compatibility or is part of the protocol, the data or the configuration (Java packages
-`cc.blynk.*`, app name `Blynk` at login, `BLYNK_*` variables, `ntfy.topic=blynk_{DASH_ID}`). It runs the owner's home automation: production runs 0.41.17 on
-its public host (`blynk.example.com` in the docs; Debian x86_64, behind nginx, no Postgres). A
+`cc.blynk.*`, app name `Blynk` at login, `ntfy.topic=blynk_{DASH_ID}`, database names `blynk` and
+`blynk_reporting`). Docker and build variables start with `TINKERBLINK_`. It runs the owner's home
+automation: production runs 0.41.17 on its public host (`blynk.example.com` in the docs; Debian x86_64, behind nginx, no Postgres). A
 security, Java and code cleanup upgrade is in progress: plan, decisions and status in
 `docs-dev/PIANO.md` (Italian), to be read before working. What changed so far:
 [CHANGELOG.md](CHANGELOG.md).
@@ -115,7 +116,7 @@ mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-
   `target/classes/static/panel`, served as `/static/panel/` and opened from `/admin`.
   - `-DskipUi` skips the panel build in Java-only loops (the jar is then without the panel);
   - UI development: `cd server/http-admin/admin-ui && npm install && npm run dev`, with a local
-    server on 9443 (or `BLYNK_SERVER=https://host:port`); `npm run build` also checks types;
+    server on 9443 (or `TINKERBLINK_SERVER=https://host:port`); `npm run build` also checks types;
   - no inline scripts or styles: admin pages have a strict Content-Security-Policy
     (`AdminSecurityHeadersHandler`); API documented in `docs/ADMIN-API.md`.
 
@@ -126,12 +127,22 @@ docker compose up -d --build                                              # with
 docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build  # with PostgreSQL (.env with the passwords)
 ```
 
-- Multi-stage image: Maven 3.9 + JDK 21 build, JRE 21 runtime, non-root user, data in `/data`,
-  logs in `/logs`. Configuration: `docker/config/server.properties` + `config/override.d/*.properties`;
-  with `BLYNK_DB_HOST` the entrypoint generates `db.properties` and enables the database.
-- To try it without touching the real volumes: `-p <test project>`, ports with `BLYNK_HTTP_PORT` /
-  `BLYNK_HTTPS_PORT`, and an override that mounts a copy of the `.user` files on `/data`; at the
-  end `down -v`.
+- Multi-stage image: Maven 3.9 + JDK 21 build; runtime `debian:trixie-slim` (glibc: netty-tcnative
+  does not run on Alpine) with a `jlink` Java 21 reduced to the modules in the `Dockerfile` list;
+  non-root user `tinkerblink`, server in `/opt/tinkerblink`, data in `/data`, logs in `/logs`.
+  Adding a library that needs another JDK module means adding it to that list (check with `jdeps`
+  on the unpacked jar). Configuration: `docker/config/server.properties` +
+  `config/override.d/*.properties`; with `TINKERBLINK_DB_HOST` the entrypoint generates
+  `db.properties` and enables the database.
+- To try it without touching the real volumes: `-p <test project>`, ports with
+  `TINKERBLINK_HTTP_PORT` / `TINKERBLINK_HTTPS_PORT`, and an override that mounts a copy of the
+  `.user` files on `/data`; at the end `down -v`.
+- Published images: `.github/workflows/docker.yml` builds linux/amd64 + linux/arm64 when a tag
+  `v<version>` is pushed (or by hand for an existing tag) and pushes `gablau/tinkerblink-server`
+  and `ghcr.io/gablau/tinkerblink-server` (`<version>`, `<major>.<minor>`, `latest`). Repository
+  secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. The Maven stage runs on `$BUILDPLATFORM`,
+  so arm64 only emulates the JRE stage. Local check of both platforms:
+  `docker buildx build --platform linux/arm64 -t tinkerblink-test:arm64 --load .`
 
 ## Tests
 

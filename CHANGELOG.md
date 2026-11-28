@@ -11,11 +11,25 @@ get an answer, so old clients don't break.
 
 ## Unreleased
 
+### Added
+
+- **Docker images** for linux/amd64 and linux/arm64, published with every release on Docker Hub
+  (`gablau/tinkerblink-server`) and on GitHub Container Registry
+  (`ghcr.io/gablau/tinkerblink-server`), tagged `<version>`, `<major>.<minor>` and `latest`.
+
 ### Changed
 
 - **Renamed to TinkerBlink Server**: repository `gablau/tinkerblink-server`, admin panel, startup
   messages and the `pom.xml` metadata. Protocol, data formats, Java packages, configuration
-  properties and the `BLYNK_*` Docker variables are unchanged.
+  properties and database names are unchanged.
+- **Docker: names follow the rename.** Variables `BLYNK_*` become `TINKERBLINK_*`
+  (`TINKERBLINK_HTTP_PORT`, `TINKERBLINK_DB_PASSWORD`...); Compose project, service and volumes
+  are called `tinkerblink`; the server lives in `/opt/tinkerblink` and runs as user `tinkerblink`;
+  the default database user is `tinkerblink`. To keep the data of a 0.50.0 Docker setup see
+  "Coming from the 0.50.0 Docker files" in [docker/README.md](docker/README.md).
+- **Smaller Docker image** (about 170 MB instead of 390 MB on amd64): Debian slim with a Java 21 runtime
+  reduced with `jlink` to the modules the server uses, instead of the full Temurin JRE, and the
+  jar stored once. The jar and the default configuration are owned by root, read-only for the server.
 - **The main log file is now `logs/server.log`** (archived as `logs/archive/server.<date>.log.zip`)
   instead of `logs/blynk.log`: update fail2ban, logrotate or monitoring rules that read it.
 - The mails sent by the server (device token, welcome, template ID) and the password reset page no

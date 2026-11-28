@@ -70,7 +70,7 @@
                             <arguments>run build</arguments>
                             <!-- read by vite.config.ts: an environment variable avoids quoting issues -->
                             <environmentVariables>
-                                <BLYNK_UI_OUT_DIR>${project.build.outputDirectory}/static/panel</BLYNK_UI_OUT_DIR>
+                                <TINKERBLINK_UI_OUT_DIR>${project.build.outputDirectory}/static/panel</TINKERBLINK_UI_OUT_DIR>
                             </environmentVariables>
                         </configuration>
                     </execution>
