@@ -198,8 +198,8 @@ public final class FileUtils {
         }
     }
 
-    public static Path getUserReportDir(String email, String appName, int reportId, String date) {
-        return Paths.get(FileUtils.CSV_DIR, email + "_" + appName + "_" + reportId + "_" + date);
+    public static Path getUserReportDir(String email, int reportId, String date) {
+        return Paths.get(FileUtils.CSV_DIR, email + "_report_" + reportId + "_" + date);
     }
 
     public static String getUserStorageDir(String email, String appName) {

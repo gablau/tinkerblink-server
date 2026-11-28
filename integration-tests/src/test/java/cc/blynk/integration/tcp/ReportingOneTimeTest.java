@@ -16,7 +16,6 @@ import cc.blynk.server.core.model.widgets.ui.reporting.type.MonthlyReport;
 import cc.blynk.server.core.model.widgets.ui.reporting.type.OneTimeReport;
 import cc.blynk.server.core.model.widgets.ui.reporting.type.ReportDurationType;
 import cc.blynk.server.core.protocol.model.messages.ResponseMessage;
-import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.FileUtils;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -109,7 +108,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
                 eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
@@ -121,7 +120,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
         Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_" + AppNameUtil.BLYNK + "_" + report.id + "_" + date + ".zip");
+                getUserName() + "_report_" + report.id + "_" + date + ".zip");
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);
@@ -193,7 +192,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
                 eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
@@ -205,7 +204,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
         Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_" + AppNameUtil.BLYNK + "_" + report.id + "_" + date + ".zip");
+                getUserName() + "_report_" + report.id + "_" + date + ".zip");
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);
@@ -272,7 +271,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com,test2@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
                 eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
@@ -284,7 +283,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
         Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_" + AppNameUtil.BLYNK + "_" + report.id + "_" + date + ".zip");
+                getUserName() + "_report_" + report.id + "_" + date + ".zip");
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);
@@ -360,7 +359,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
                 eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
@@ -372,7 +371,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
         Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_" + AppNameUtil.BLYNK + "_" + report.id + "_" + date + ".zip");
+                getUserName() + "_report_" + report.id + "_" + date + ".zip");
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);
@@ -497,7 +496,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
                 eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
@@ -509,7 +508,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
         Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_" + AppNameUtil.BLYNK + "_" + report.id + "_" + date + ".zip");
+                getUserName() + "_report_" + report.id + "_" + date + ".zip");
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);

@@ -17,7 +17,6 @@ import cc.blynk.server.core.model.widgets.ui.reporting.source.TileTemplateReport
 import cc.blynk.server.core.model.widgets.ui.reporting.type.DailyReport;
 import cc.blynk.server.core.model.widgets.ui.reporting.type.OneTimeReport;
 import cc.blynk.server.core.model.widgets.ui.reporting.type.ReportDurationType;
-import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.FileUtils;
 import org.asynchttpclient.AsyncHttpClient;
 import org.asynchttpclient.DefaultAsyncHttpClient;
@@ -526,7 +525,7 @@ public class ReportingTest extends ReportingTestBase {
         assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 5000);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily Report is ready"),
@@ -537,7 +536,7 @@ public class ReportingTest extends ReportingTestBase {
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
         Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_" + AppNameUtil.BLYNK + "_" + report.id + "_" + date + ".zip");
+                getUserName() + "_report_" + report.id + "_" + date + ".zip");
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         String[] split = resultCsvString.split("[,\n]");
@@ -611,7 +610,7 @@ public class ReportingTest extends ReportingTestBase {
         assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3500);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
@@ -622,7 +621,7 @@ public class ReportingTest extends ReportingTestBase {
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
         Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_" + AppNameUtil.BLYNK + "_" + report.id + "_" + date + ".zip");
+                getUserName() + "_report_" + report.id + "_" + date + ".zip");
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         String[] split = resultCsvString.split("\n");
@@ -674,7 +673,7 @@ public class ReportingTest extends ReportingTestBase {
         assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
@@ -684,7 +683,7 @@ public class ReportingTest extends ReportingTestBase {
         assertEquals(1, holder.reportScheduler.getTaskCount());
 
         Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_" + AppNameUtil.BLYNK + "_" + report.id + "_" + date + ".zip");
+                getUserName() + "_report_" + report.id + "_" + date + ".zip");
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         String[] split = resultCsvString.split("[,\n]");
@@ -747,7 +746,7 @@ public class ReportingTest extends ReportingTestBase {
         assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_Blynk_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
@@ -757,7 +756,7 @@ public class ReportingTest extends ReportingTestBase {
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
         Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_" + AppNameUtil.BLYNK + "_" + report.id + "_" + date + ".zip");
+                getUserName() + "_report_" + report.id + "_" + date + ".zip");
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         String[] split = resultCsvString.split("[,\n]");

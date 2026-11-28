@@ -33,6 +33,7 @@ import static java.nio.charset.StandardCharsets.UTF_16;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 31/05/2018.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 public abstract class BaseReportTask implements Runnable {
@@ -94,7 +95,7 @@ public abstract class BaseReportTask implements Runnable {
 
         String date = LocalDate.now(report.tzName).toString();
         Path userCsvFolder = FileUtils.getUserReportDir(
-                key.user.email, key.user.appName, key.reportId, date);
+                key.user.email, key.reportId, date);
 
         try {
             Profile profile = key.user.profile;

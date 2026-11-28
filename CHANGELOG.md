@@ -42,6 +42,8 @@ get an answer, so old clients don't break.
   the name used in the password reset mails (set `product.name=Blynk` to keep the old texts). The
   temporary folder used for CSV exports, and for the data when no data folder is given, is now
   `<tmp>/tinkerblink`. `ntfy.topic` keeps `blynk_{DASH_ID}`, so existing subscriptions keep working.
+- The zip files of the CSV reports are named `<email>_report_<id>_<date>.zip` instead of
+  `<email>_Blynk_<id>_<date>.zip`.
 
 ## 0.50.0 (2026-11-14)
 
