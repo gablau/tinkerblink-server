@@ -159,7 +159,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build  
 
 ```bash
 dbstart.cmd                       # test Postgres on 55432 (needed by the DB tests)
-mvn test                          # ~1.5 min: 816 tests, 0 failed, 19 skipped (JDK 21, 2026-11-28)
+mvn test                          # ~1.5 min: 819 tests, 0 failed, 14 skipped (JDK 21, 2026-11-28)
 mvn test -pl server/core -am -Dtest=TestName -DfailIfNoTests=false     # a single test
 dbstop.cmd
 ```
@@ -241,3 +241,7 @@ dbstop.cmd
   `netsh interface ipv4 show excludedportrange protocol=tcp`. On 2026-10-03 the range
   19026–19125 forced moving a test port (on 2026-11-14 the reserved ranges included 28081–28580).
   If a fork port falls in a reserved range, change `PORT_OFFSET_PER_FORK` in `TestUtil`.
+- Integration tests failing all together at startup with `Could not self-attach to current VM
+  using external process` (Mockito): Windows has run out of commit memory, not free RAM (check
+  `FreeVirtualMemory` in `Win32_OperatingSystem`). Each fork and its attach process is a JVM; with
+  the Android emulator, Gradle or Docker running, use `-Dit.forks=3` (seen on 2026-11-28).

@@ -11,10 +11,23 @@ get an answer, so old clients don't break.
 
 ## Unreleased
 
+### Changed
+
+- The certificate of the SMTP server is checked. Before, any certificate presented by the
+  configured host was accepted, so whoever could intercept the connection could read the SMTP
+  password. An SMTP server with a self-signed certificate needs
+  `mail.smtp.ssl.trust=<smtp host>` in `mail.properties`.
+- One mail client for every SMTP provider: the sender is `mail.from` when set, otherwise
+  `mail.smtp.username`. Before, `mail.from` was read only when the host was a SparkPost or Amazon
+  SES one.
+- The text of the mails is no longer written in the log at trace level: it may hold device tokens
+  and password reset links.
+
 ### Fixed
 
 - Mails built from the templates (device token, template ID) no longer mix Windows and Unix line
   endings when the server runs on Windows.
+- The password reset mail no longer has a stray `tokens.csv` attachment.
 
 ## 0.51.0 (2026-11-28)
 

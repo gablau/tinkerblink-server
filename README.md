@@ -211,12 +211,17 @@ mail.smtp.auth=true
 mail.smtp.starttls.enable=true
 mail.smtp.host=smtp.example.com
 mail.smtp.port=587
-mail.smtp.username=blynk@example.com
+mail.smtp.username=tinkerblink@example.com
 mail.smtp.password=
+#optional sender, for instance when the username is not an address (Amazon SES, SparkPost)
+#mail.from={PRODUCT_NAME} <tinkerblink@example.com>
 ```
 
-The sender address is `mail.smtp.username`. The file is passed to Jakarta Mail, so other
-`mail.smtp.*` properties work too. Example:
+The sender is `mail.from` (`{PRODUCT_NAME}` becomes `product.name`), or `mail.smtp.username`
+when `mail.from` is not set. With `mail.smtp.auth=false` the server sends without logging in, for
+instance through a relay on the LAN. The file is passed to Jakarta Mail, so other `mail.smtp.*`
+properties work too. The certificate of the SMTP server is checked: for a self-signed one add
+`mail.smtp.ssl.trust=<smtp host>`. Example:
 [server/notifications/email/src/main/resources/mail.properties](server/notifications/email/src/main/resources/mail.properties).
 
 ### TLS certificates and reverse proxy

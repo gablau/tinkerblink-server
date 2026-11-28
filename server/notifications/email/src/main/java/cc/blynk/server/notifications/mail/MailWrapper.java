@@ -8,6 +8,7 @@ import cc.blynk.utils.properties.Placeholders;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 06.04.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class MailWrapper {
 
@@ -15,18 +16,10 @@ public class MailWrapper {
     private final String reportBody;
     private final String productName;
 
+    //the certificate of the SMTP server is checked: an SMTP server with a self-signed certificate
+    //needs mail.smtp.ssl.trust in mail.properties
     public MailWrapper(MailProperties mailProperties, String productName) {
-        String host = mailProperties.getProperty("mail.smtp.host");
-        if (host != null) {
-            mailProperties.put("mail.smtp.ssl.trust", host);
-        }
-        if (host != null && (host.endsWith("sparkpostmail.com") || host.endsWith("amazonaws.com"))) {
-            // Amazon AWS Simple Email Service uses an account (mail.from) distinct from the username,
-            // which is just like SparkPost.
-            client = new ThirdPartyMailClient(mailProperties, productName);
-        } else {
-            client = new GMailClient(mailProperties);
-        }
+        this.client = new SmtpMailClient(mailProperties, productName);
         this.reportBody = FileLoaderUtil.readReportEmailTemplate();
         this.productName = productName;
     }
