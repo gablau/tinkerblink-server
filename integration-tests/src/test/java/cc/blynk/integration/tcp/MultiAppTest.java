@@ -26,6 +26,7 @@ import static org.mockito.Mockito.verify;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 5/09/2016.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 @RunWith(MockitoJUnitRunner.class)
@@ -84,6 +85,7 @@ public class MultiAppTest extends SingleServerInstancePerTest {
         appClient.activate(1);
         verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(new ResponseMessage(4, DEVICE_NOT_IN_NETWORK)));
 
+        appClient.waitForPendingMessages();
         appClient.reset();
         appClient.createDevice(1, new Device(0, "123", BoardType.ESP8266));
         Device device = appClient.parseDevice();

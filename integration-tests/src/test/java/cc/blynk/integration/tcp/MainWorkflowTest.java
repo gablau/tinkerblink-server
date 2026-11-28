@@ -904,6 +904,7 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.activate(2);
         verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(new ResponseMessage(3, DEVICE_NOT_IN_NETWORK)));
 
+        clientPair.appClient.waitForPendingMessages();
         clientPair.appClient.reset();
 
         clientPair.appClient.createDevice(2, new Device(2, "123", BoardType.ESP8266));

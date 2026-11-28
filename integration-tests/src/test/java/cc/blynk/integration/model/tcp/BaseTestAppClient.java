@@ -18,6 +18,7 @@ import static org.mockito.Mockito.verify;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 05.02.18.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public abstract class BaseTestAppClient extends AppClient {
 
@@ -63,6 +64,18 @@ public abstract class BaseTestAppClient extends AppClient {
     public void reset() {
         Mockito.reset(responseMock);
         msgId = 0;
+    }
+
+    /**
+     * Waits until every message the server wrote so far on this connection has arrived. Some answers
+     * are followed by messages sent right after them (for instance the app syncs after the OK of an
+     * activation): verifying only the answer and then calling {@link #reset()} can let those late
+     * messages arrive after the reset and break the next count. The answer to a ping comes after all
+     * of them, because the server handles the requests of a connection in order.
+     */
+    public void waitForPendingMessages() throws Exception {
+        send("ping");
+        verify(responseMock, timeout(1000)).channelRead(any(), eq(TestUtil.ok(msgId)));
     }
 
     public void send(String line) {

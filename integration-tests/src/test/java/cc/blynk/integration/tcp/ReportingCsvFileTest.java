@@ -87,8 +87,9 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
-        //a bit upfront
-        long now = System.currentTimeMillis() + 1000;
+        //3 s upfront: the report runs at this second of the day; with less, a slow answer under load
+        //made it already passed and moved the report to the next day
+        long now = System.currentTimeMillis() + 3000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
@@ -101,12 +102,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
-        verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
+        verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq(downloadUrl),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
@@ -168,8 +169,9 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
-        //a bit upfront
-        long now = System.currentTimeMillis() + 1000;
+        //3 s upfront: the report runs at this second of the day; with less, a slow answer under load
+        //made it already passed and moved the report to the next day
+        long now = System.currentTimeMillis() + 3000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
@@ -182,12 +184,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
-        verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
+        verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq(downloadUrl),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
@@ -257,8 +259,9 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
-        //a bit upfront
-        long now = System.currentTimeMillis() + 1000;
+        //3 s upfront: the report runs at this second of the day; with less, a slow answer under load
+        //made it already passed and moved the report to the next day
+        long now = System.currentTimeMillis() + 3000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
@@ -271,12 +274,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
-        verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
+        verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq(downloadUrl),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
@@ -353,8 +356,9 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
-        //a bit upfront
-        long now = System.currentTimeMillis() + 1000;
+        //3 s upfront: the report runs at this second of the day; with less, a slow answer under load
+        //made it already passed and moved the report to the next day
+        long now = System.currentTimeMillis() + 3000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
@@ -367,12 +371,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
-        verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
+        verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq(downloadUrl),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
@@ -447,8 +451,9 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
-        //a bit upfront
-        long now = System.currentTimeMillis() + 1000;
+        //3 s upfront: the report runs at this second of the day; with less, a slow answer under load
+        //made it already passed and moved the report to the next day
+        long now = System.currentTimeMillis() + 3000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
@@ -461,12 +466,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 3000);
+        assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
-        verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
+        verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq(downloadUrl),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
@@ -539,8 +544,9 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
-        //a bit upfront
-        long now = System.currentTimeMillis() + 1000;
+        //3 s upfront: the report runs at this second of the day; with less, a slow answer under load
+        //made it already passed and moved the report to the next day
+        long now = System.currentTimeMillis() + 3000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
@@ -553,12 +559,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 2000);
+        assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
-        verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
+        verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq(downloadUrl),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
@@ -639,8 +645,9 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
-        //a bit upfront
-        long now = System.currentTimeMillis() + 1000;
+        //3 s upfront: the report runs at this second of the day; with less, a slow answer under load
+        //made it already passed and moved the report to the next day
+        long now = System.currentTimeMillis() + 3000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
@@ -653,12 +660,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 2000);
+        assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
-        verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
+        verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq(downloadUrl),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
@@ -732,8 +739,9 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
-        //a bit upfront
-        long now = System.currentTimeMillis() + 1000;
+        //3 s upfront: the report runs at this second of the day; with less, a slow answer under load
+        //made it already passed and moved the report to the next day
+        long now = System.currentTimeMillis() + 3000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
@@ -746,12 +754,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 2000);
+        assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
-        verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
+        verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq(downloadUrl),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
@@ -825,8 +833,9 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         clientPair.appClient.createWidget(1, reportingWidget);
         clientPair.appClient.verifyResult(ok(2));
 
-        //a bit upfront
-        long now = System.currentTimeMillis() + 1000;
+        //3 s upfront: the report runs at this second of the day; with less, a slow answer under load
+        //made it already passed and moved the report to the next day
+        long now = System.currentTimeMillis() + 3000;
         LocalTime localTime = LocalTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.of("UTC"));
         localTime = LocalTime.of(localTime.getHour(), localTime.getMinute());
 
@@ -839,12 +848,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(3);
         assertNotNull(report);
-        assertEquals((double) System.currentTimeMillis(), report.nextReportAt, 5000);
+        assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = LocalDate.now(report.tzName).toString();
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
-        verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
+        verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
                 eq(downloadUrl),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));

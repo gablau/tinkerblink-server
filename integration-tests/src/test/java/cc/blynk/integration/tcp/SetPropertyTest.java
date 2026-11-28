@@ -438,6 +438,8 @@ public class SetPropertyTest extends SingleServerInstancePerTest {
 
         clientPair.appClient.activate(1);
         verify(clientPair.appClient.responseMock, timeout(1000)).channelRead(any(), eq(ok(4)));
+        //the app syncs of the activation follow its OK
+        clientPair.appClient.waitForPendingMessages();
         verify(clientPair.appClient.responseMock, never()).channelRead(any(), eq(setProperty(1111, "1 17 url http://updated.com")));
 
         clientPair.appClient.reset();

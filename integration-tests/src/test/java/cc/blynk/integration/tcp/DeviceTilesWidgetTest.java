@@ -45,9 +45,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 
 import static cc.blynk.integration.TestUtil.appSync;
 import static cc.blynk.integration.TestUtil.b;
@@ -640,7 +638,7 @@ public class DeviceTilesWidgetTest extends SingleServerInstancePerTest {
         valueDisplay.frequency = 1000;
         valueDisplay.deviceId = -1;
 
-        Executors.newScheduledThreadPool(1).scheduleAtFixedRate(holder.readingWidgetsWorker, 0, 1000, TimeUnit.MILLISECONDS);
+        runEverySecond(holder.readingWidgetsWorker);
 
         tileTemplate = new PageTileTemplate(1,
                 null, new int[]{0}, "name", "name", "iconName", BoardType.ESP8266, dataStream,
@@ -731,7 +729,7 @@ public class DeviceTilesWidgetTest extends SingleServerInstancePerTest {
         clientPair.appClient.sync(1, device1.id);
         clientPair.appClient.verifyResult(ok(1));
 
-        Executors.newScheduledThreadPool(1).scheduleAtFixedRate(holder.readingWidgetsWorker, 0, 1000, TimeUnit.MILLISECONDS);
+        runEverySecond(holder.readingWidgetsWorker);
 
         hardClient2.verifyResult(produce(READING_MSG_ID, HARDWARE, b("vr 77")));
         clientPair.hardwareClient.verifyResult(produce(READING_MSG_ID, HARDWARE, b("vr 77")));
@@ -795,7 +793,7 @@ public class DeviceTilesWidgetTest extends SingleServerInstancePerTest {
         clientPair.appClient.sync(1, device1.id);
         clientPair.appClient.verifyResult(ok(1));
 
-        Executors.newScheduledThreadPool(1).scheduleAtFixedRate(holder.readingWidgetsWorker, 0, 1000, TimeUnit.MILLISECONDS);
+        runEverySecond(holder.readingWidgetsWorker);
 
         sleep(1200);
 

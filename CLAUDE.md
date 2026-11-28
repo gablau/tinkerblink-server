@@ -179,9 +179,7 @@ dbstop.cmd
 - **Integration tests run in parallel**: 6 JVMs (surefire forks, `-Dit.forks=N` to change it,
   max 8; `-Dit.forks=1` runs them one by one, ~4 min). Each test class stays in one JVM, so a
   long class is a bottleneck: `TimerTest` and `ReportingTest` were split for this
-  (`TimerTestBase`, `ReportingTestBase`). Timer tests start the timer worker with
-  `startTimerWorker()`, aligned to the second (see its comment), never with `ses.schedule...`.
-  What makes the forks independent:
+  (`TimerTestBase`, `ReportingTestBase`). What makes the forks independent:
   - test properties always come from `TestUtil.testProperties()`, never from
     `new ServerProperties(...)`: fork N shifts the ports by `(N-1)*100` (base 9441, 10443, 18080),
     and URLs in assertions use `properties.getHttpPort()` / `getHttpsPort()`, never fixed numbers;
@@ -195,6 +193,20 @@ dbstop.cmd
   registration and raises `login.attempts.max`: the tests register users and try wrong passwords
   all the time. Tests that check closed registration and login blocking change the
   `holder.props` properties on the fly and restore them in a `finally`.
+- Rules against timing failures (each one fixed a test that failed now and then under load):
+  - workers of the holder run through `SingleServerInstancePerTest`: `startTimerWorker()` (aligned
+    to the second, see its comment) and `runEverySecond(...)`, stopped after each test; never a
+    bare `Executors.newScheduledThreadPool(...)`: the holder is shared by the class and a worker
+    left running fires the timers twice in the next test;
+  - before `appClient.reset()` after a command that is followed by server pushes (activation: app
+    syncs after the OK), call `appClient.waitForPendingMessages()`: the answer to a ping comes after
+    all of them, so no late message is counted after the reset;
+  - `never(...)` checks only the moment it runs: use it for messages that really must not come,
+    never right after a request whose answer is just slow;
+  - daily reports are scheduled at least 3 s ahead (`System.currentTimeMillis() + 3000`) and
+    `nextReportAt` is compared with that time: with 1 s a slow answer moved them to the next day;
+  - `ListenAddressTest` binds 127.0.0.1 on a port of its own: on Windows a specific address cannot
+    be bound while connections of the other tests are in TIME_WAIT on it.
 - Millisecond timestamp assertions must be written in `double`
   (`assertEquals((double) expected, actual, delta)`): with `long` and an integer delta JUnit picks
   the `float` overload, whose resolution at 1.8·10¹² is 131 s, and tests fail at random.

@@ -81,6 +81,7 @@ public class TimerWidgetTriggerTest extends TimerTestBase {
         clientPair.appClient.activate(1);
         clientPair.appClient.verifyResult(ok(4));
 
+        clientPair.appClient.waitForPendingMessages();
         clientPair.appClient.reset();
         clientPair.appClient.createDevice(2, new Device(1, "Device", BoardType.ESP8266));
         Device device = clientPair.appClient.parseDevice();

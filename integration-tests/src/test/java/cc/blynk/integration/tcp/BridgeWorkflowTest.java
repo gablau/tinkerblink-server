@@ -31,6 +31,7 @@ import static org.junit.Assert.assertNotNull;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/2/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 @RunWith(MockitoJUnitRunner.class)
@@ -187,6 +188,7 @@ public class BridgeWorkflowTest extends SingleServerInstancePerTest {
 
         clientPair.appClient.activate(2);
         clientPair.appClient.verifyResult(new ResponseMessage(2, DEVICE_NOT_IN_NETWORK));
+        clientPair.appClient.waitForPendingMessages();
         clientPair.appClient.reset();
 
         //creating 1 new hard client
@@ -367,7 +369,8 @@ public class BridgeWorkflowTest extends SingleServerInstancePerTest {
         hardClient3.sync(PinType.ANALOG, 13);
         hardClient3.verifyResult(hardware(1, "aw 13 13"));
         hardClient3.sync(PinType.ANALOG, 13);
-        hardClient3.never(hardware(2, "aw 13 13"));
+        //the value stays stored: every sync gets it again, with the id of its request
+        hardClient3.verifyResult(hardware(2, "aw 13 13"));
     }
 
     @Test

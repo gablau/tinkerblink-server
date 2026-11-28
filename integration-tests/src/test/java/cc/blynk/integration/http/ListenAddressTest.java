@@ -21,9 +21,14 @@ import static org.junit.Assert.assertTrue;
  */
 public class ListenAddressTest extends BaseTest {
 
+    //an HTTP port of its own: the other tests of the JVM use the usual one on 0.0.0.0 and leave
+    //connections in TIME_WAIT on 127.0.0.1:<port>, and Windows then refuses to bind that address
+    private static final int OWN_PORT_SHIFT = 50;
+
     private BaseServer httpServer;
     private BaseServer appServer;
     private Holder serversHolder;
+    private String httpPort;
 
     @After
     public void shutdown() {
@@ -37,10 +42,15 @@ public class ListenAddressTest extends BaseTest {
             serversHolder.close();
         }
         properties.remove("http.listen.address");
+        if (httpPort != null) {
+            properties.setProperty("http.port", httpPort);
+        }
     }
 
     @Test
     public void plainPortBoundToItsOwnAddress() throws Exception {
+        httpPort = properties.getProperty("http.port");
+        properties.setProperty("http.port", String.valueOf(Integer.parseInt(httpPort) + OWN_PORT_SHIFT));
         properties.setProperty("http.listen.address", "127.0.0.1");
         serversHolder = createDefaultHolder(properties, "no-db.properties");
         httpServer = new HardwareAndHttpAPIServer(serversHolder).start();

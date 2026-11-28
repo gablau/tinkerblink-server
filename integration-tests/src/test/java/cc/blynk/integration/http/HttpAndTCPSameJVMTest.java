@@ -56,8 +56,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 import static cc.blynk.integration.BaseTest.getRelativeDataFolder;
 import static cc.blynk.integration.TestUtil.b;
@@ -210,7 +208,7 @@ public class HttpAndTCPSameJVMTest extends SingleServerInstancePerTest {
 
     @Test
     public void testEventorTimerWidgeWorkerWorksAsExpectedWithHttp() throws Exception {
-        Executors.newScheduledThreadPool(1).scheduleAtFixedRate(holder.timerWorker, 0, 1000, TimeUnit.MILLISECONDS);
+        startTimerWorker();
 
         TimerTime timerTime = new TimerTime(
                 0,
@@ -249,7 +247,7 @@ public class HttpAndTCPSameJVMTest extends SingleServerInstancePerTest {
 
     @Test
     public void testTimerWidgeWorkerWorksAsExpectedWithHttp() throws Exception {
-        Executors.newScheduledThreadPool(1).scheduleAtFixedRate(holder.timerWorker, 0, 1000, TimeUnit.MILLISECONDS);
+        startTimerWorker();
         Timer timer = new Timer();
         timer.id = 112;
         timer.x = 1;
