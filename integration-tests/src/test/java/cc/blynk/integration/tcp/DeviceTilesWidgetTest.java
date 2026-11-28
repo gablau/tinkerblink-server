@@ -35,7 +35,6 @@ import org.asynchttpclient.AsyncHttpClient;
 import org.asynchttpclient.DefaultAsyncHttpClient;
 import org.asynchttpclient.DefaultAsyncHttpClientConfig;
 import org.asynchttpclient.Response;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -1510,7 +1509,6 @@ public class DeviceTilesWidgetTest extends SingleServerInstancePerTest {
     }
 
     @Test
-    @Ignore
     public void createpageTempalteWithIdAndSendEmail() throws Exception {
         long widgetId = 21321;
 

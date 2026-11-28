@@ -5,7 +5,6 @@ import cc.blynk.integration.model.tcp.TestAppClient;
 import cc.blynk.server.core.model.device.BoardType;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.protocol.model.messages.ResponseMessage;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -64,7 +63,6 @@ public class AppMailTest extends SingleServerInstancePerTest {
     }
 
     @Test
-    @Ignore
     public void testSendEmailForSingleDevice() throws Exception {
         TestAppClient appClient = new TestAppClient(properties);
         appClient.start();
@@ -84,7 +82,6 @@ public class AppMailTest extends SingleServerInstancePerTest {
     }
 
     @Test
-    @Ignore
     public void testSendEmailForMultiDevices() throws Exception {
         TestAppClient appClient = new TestAppClient(properties);
         appClient.start();

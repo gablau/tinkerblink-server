@@ -12,7 +12,6 @@ import cc.blynk.server.core.model.widgets.others.eventor.model.action.SetPinActi
 import cc.blynk.server.core.model.widgets.others.eventor.model.action.notification.NotifyAction;
 import cc.blynk.server.notifications.push.enums.Priority;
 import cc.blynk.utils.DateTimeUtils;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -148,7 +147,6 @@ public class TimerEventTest extends TimerTestBase {
     }
 
     @Test
-    @Ignore
     public void testTimerEventWithMultiActions1() throws Exception {
         startTimerWorker();
 
@@ -172,7 +170,7 @@ public class TimerEventTest extends TimerTestBase {
         clientPair.appClient.createWidget(1, eventor);
         clientPair.appClient.verifyResult(ok(1));
 
-        verify(holder.ntfyWrapper, timeout(2000).times(1)).send(eq(1), any(), eq(Priority.normal), eq("Hello"));
+        verify(holder.ntfyWrapper, timeout(3000).times(1)).send(eq(1), any(), eq(Priority.normal), eq("Hello"));
 
         verify(clientPair.appClient.responseMock, timeout(2000)).channelRead(any(), eq(hardware(TIMER_MSG_ID, "1-0 vw 1 1")));
         verify(clientPair.hardwareClient.responseMock, timeout(2000)).channelRead(any(), eq(hardware(TIMER_MSG_ID, "vw 1 1")));

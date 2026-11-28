@@ -21,7 +21,9 @@ public final class FileLoaderUtil {
 
     public static final String TOKEN_MAIL_BODY = "single_token_mail_body.txt";
 
-    private static final String NEW_LINE = System.getProperty("line.separator");
+    //always LF, also on Windows: the mails add lines with \n to these templates, and the texts must
+    //not depend on the system the server runs on
+    private static final String NEW_LINE = "\n";
 
     private FileLoaderUtil() {
     }

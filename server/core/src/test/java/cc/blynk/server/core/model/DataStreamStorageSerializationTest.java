@@ -11,13 +11,13 @@ import cc.blynk.server.core.model.storage.value.MultiPinStorageValue;
 import cc.blynk.server.core.model.storage.value.MultiPinStorageValueType;
 import cc.blynk.server.core.model.storage.value.PinStorageValue;
 import cc.blynk.server.core.model.storage.value.SinglePinStorageValue;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.io.InputStream;
 
 import static cc.blynk.server.core.model.DataStreamValuesUpdateCorrectTest.parseProfile;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -51,9 +51,10 @@ public class DataStreamStorageSerializationTest {
         assertEquals("3", ((SinglePinStorageValue) user.profile.pinsStorage.get(pinStorageKey3)).value);
     }
 
+    //a pin without a value, or with an empty one, is not written in the .user file (the mapper skips
+    //empty values): this is how the files have always been saved
     @Test
-    @Ignore
-    public void testSerializeSingleEmptyValue() {
+    public void testSerializeSingleEmptyValueIsNotWritten() {
         User user = new User();
         user.email = "123";
         user.profile = new Profile();
@@ -62,11 +63,13 @@ public class DataStreamStorageSerializationTest {
         };
         user.lastModifiedTs = 0;
         DashPinStorageKey pinStorageKey = new DashPinStorageKey(1, 0, PinType.VIRTUAL, (short) 0);
+        DashPinStorageKey pinStorageKey2 = new DashPinStorageKey(1, 0, PinType.VIRTUAL, (short) 1);
         user.profile.pinsStorage.put(pinStorageKey, new SinglePinStorageValue());
+        user.profile.pinsStorage.put(pinStorageKey2, new SinglePinStorageValue(""));
 
         String result = user.toString();
-        System.out.println(result);
-        assertTrue(result.contains("\"1-0-v0\":\"\""));
+        assertFalse(result.contains("1-0-v0"));
+        assertFalse(result.contains("1-0-v1"));
     }
 
     @Test

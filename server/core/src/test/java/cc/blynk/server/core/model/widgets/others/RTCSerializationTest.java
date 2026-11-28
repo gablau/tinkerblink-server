@@ -4,7 +4,6 @@ import cc.blynk.server.core.model.serialization.JsonParser;
 import cc.blynk.server.core.model.widgets.Widget;
 import cc.blynk.server.core.model.widgets.others.rtc.RTC;
 import cc.blynk.utils.DateTimeUtils;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.time.ZoneId;
@@ -17,6 +16,7 @@ import static org.junit.Assert.assertNull;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 30.03.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class RTCSerializationTest {
 
@@ -33,7 +33,6 @@ public class RTCSerializationTest {
     }
 
     @Test
-    @Ignore("travis uses old java and fails here")
     public void unsupportedTimeZoneForKnownLocationCanadaTest() {
         String widgetString = "{\"id\":1, \"x\":1, \"y\":1, \"type\":\"RTC\", \"tzName\":\"Canada/East-Saskatchewan\"}";
         Widget widget = JsonParser.parseWidget(widgetString, 0);
