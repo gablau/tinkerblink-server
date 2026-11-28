@@ -8,21 +8,25 @@ import cc.blynk.server.core.model.widgets.others.webhook.WebHook;
 import cc.blynk.server.core.protocol.model.messages.common.HardwareMessage;
 import cc.blynk.server.servers.application.MobileAndHttpsServer;
 import cc.blynk.server.servers.hardware.HardwareAndHttpAPIServer;
-import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.properties.ServerProperties;
+import com.sun.net.httpserver.HttpServer;
 import org.asynchttpclient.AsyncHttpClient;
 import org.asynchttpclient.DefaultAsyncHttpClient;
 import org.asynchttpclient.DefaultAsyncHttpClientConfig;
 import org.asynchttpclient.Response;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static cc.blynk.integration.BaseTest.getRelativeDataFolder;
 import static cc.blynk.integration.TestUtil.b;
@@ -54,6 +58,7 @@ public class WebhookTest extends SingleServerInstancePerTest {
 
     private static AsyncHttpClient httpclient;
     private static String httpServerUrl;
+    private static HttpServer webhookTarget;
 
     @BeforeClass
     //shadow parent method by purpose
@@ -71,65 +76,81 @@ public class WebhookTest extends SingleServerInstancePerTest {
                         .setUserAgent("")
                         .setKeepAlive(true)
                         .build());
+
+        //a third-party service: answers with a fixed text on the paths the tests register
+        webhookTarget = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        webhookTarget.start();
     }
 
     @AfterClass
     public static void closeHttpClient() throws Exception {
         httpclient.close();
+        webhookTarget.stop(0);
     }
 
-    @Test
-    @Ignore
-    public void testThingsSpeakIntegrationTest() throws Exception {
+    private static String serve(String path, String responseBody, CountDownLatch requested) {
+        webhookTarget.createContext(path, exchange -> {
+            byte[] bytes = responseBody.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+            requested.countDown();
+        });
+        return "http://127.0.0.1:" + webhookTarget.getAddress().getPort() + path;
+    }
+
+    private static WebHook getWebhookOnV123(String url) {
         WebHook webHook = new WebHook();
-        webHook.url = "https://api.thingspeak.com/update?api_key=API_KEY&field1=%s".replace("API_KEY", "");
+        webHook.url = url;
         webHook.method = GET;
         webHook.pin = 123;
         webHook.pinType = PinType.VIRTUAL;
+        webHook.width = 2;
+        webHook.height = 1;
+        return webHook;
+    }
 
-        clientPair.appClient.createWidget(1, webHook);
+    //the body of the answer goes to the device as a write on the webhook pin, message id 888
+    @Test
+    public void webhookResponseGoesToTheDevice() throws Exception {
+        CountDownLatch requested = new CountDownLatch(1);
+        String url = serve("/weather-from-device", "sunny,21.5", requested);
+        clientPair.appClient.createWidget(1, getWebhookOnV123(url));
         clientPair.appClient.verifyResult(ok(1));
 
         clientPair.hardwareClient.send("hardware vw 123 10");
-        verify(clientPair.hardwareClient.responseMock, after(1000).times(0)).channelRead(any(), any());
+        assertTrue(requested.await(5, TimeUnit.SECONDS));
+        verify(clientPair.hardwareClient.responseMock, timeout(2000))
+                .channelRead(any(), eq(hardware(888, "vw 123 sunny,21.5")));
     }
 
     @Test
-    @Ignore
-    public void testSome3dPartyWeatherServiceTest() throws Exception {
-        WebHook webHook = new WebHook();
-        webHook.url = "http://api.sunrise-sunset.org/json?lat=36.7201600&lng=-4.4203400&date=2016-08-25";
-        webHook.method = GET;
-        webHook.pin = 123;
-        webHook.pinType = PinType.VIRTUAL;
-
-        clientPair.appClient.createWidget(1, webHook);
-        clientPair.appClient.verifyResult(ok(1));
-
-        clientPair.hardwareClient.send("hardware vw 123 10");
-        String expectedResponse = "vw" + StringUtils.BODY_SEPARATOR_STRING + "123" + StringUtils.BODY_SEPARATOR_STRING +
-                "{\"results\":{\"sunrise\":\"7:30:27 AM\",\"sunset\":\"5:14:34 PM\",\"solar_noon\":\"12:22:31 PM\",\"day_length\":\"09:44:07\",\"civil_twilight_begin\":\"7:01:53 AM\",\"civil_twilight_end\":\"5:43:08 PM\",\"nautical_twilight_begin\":\"6:29:39 AM\",\"nautical_twilight_end\":\"6:15:23 PM\",\"astronomical_twilight_begin\":\"5:58:15 AM\",\"astronomical_twilight_end\":\"6:46:46 PM\"},\"status\":\"OK\"}";
-        clientPair.hardwareClient.verifyResult(hardware(888, expectedResponse));
-    }
-
-    @Test
-    @Ignore
-    public void testSome3dPartyWeatherServiceTriggerFromAppTest() throws Exception {
-        WebHook webHook = new WebHook();
-        webHook.url = "http://api.sunrise-sunset.org/json?lat=36.7201600&lng=-4.4203400&date=2016-08-25";
-        webHook.method = GET;
-        webHook.pin = 123;
-        webHook.pinType = PinType.VIRTUAL;
-
-        clientPair.appClient.createWidget(1, webHook);
+    public void webhookTriggeredFromTheAppSendsTheResponseToTheDevice() throws Exception {
+        CountDownLatch requested = new CountDownLatch(1);
+        String url = serve("/weather-from-app", "cloudy", requested);
+        clientPair.appClient.createWidget(1, getWebhookOnV123(url));
         clientPair.appClient.verifyResult(ok(1));
 
         clientPair.appClient.send("hardware 1 vw 123 10");
-        verify(clientPair.hardwareClient.responseMock, timeout(500)).channelRead(any(), eq(produce(2, HARDWARE, b("vw 123 10"))));
+        verify(clientPair.hardwareClient.responseMock, timeout(500))
+                .channelRead(any(), eq(produce(2, HARDWARE, b("vw 123 10"))));
+        assertTrue(requested.await(5, TimeUnit.SECONDS));
+        verify(clientPair.hardwareClient.responseMock, timeout(2000))
+                .channelRead(any(), eq(hardware(888, "vw 123 cloudy")));
+    }
 
-        String expectedResponse = "vw" + StringUtils.BODY_SEPARATOR_STRING + "123" + StringUtils.BODY_SEPARATOR_STRING +
-                "{\"results\":{\"sunrise\":\"7:30:27 AM\",\"sunset\":\"5:14:34 PM\",\"solar_noon\":\"12:22:31 PM\",\"day_length\":\"09:44:07\",\"civil_twilight_begin\":\"7:01:53 AM\",\"civil_twilight_end\":\"5:43:08 PM\",\"nautical_twilight_begin\":\"6:29:39 AM\",\"nautical_twilight_end\":\"6:15:23 PM\",\"astronomical_twilight_begin\":\"5:58:15 AM\",\"astronomical_twilight_end\":\"6:46:46 PM\"},\"status\":\"OK\"}";
-        clientPair.hardwareClient.verifyResult(hardware(888, expectedResponse));
+    //webhooks.response.size.limit is 64 (KB) in the test configuration
+    @Test
+    public void webhookResponseOverTheSizeLimitIsDropped() throws Exception {
+        CountDownLatch requested = new CountDownLatch(1);
+        String url = serve("/too-big", "x".repeat(70 * 1024), requested);
+        clientPair.appClient.createWidget(1, getWebhookOnV123(url));
+        clientPair.appClient.verifyResult(ok(1));
+
+        clientPair.hardwareClient.send("hardware vw 123 10");
+        assertTrue(requested.await(5, TimeUnit.SECONDS));
+        verify(clientPair.hardwareClient.responseMock, after(1000).never()).channelRead(any(), any());
     }
 
     @Test

@@ -41,7 +41,7 @@ public class SimplePerformanceTest extends SingleServerInstancePerTest {
     }
 
     @Test
-    @Ignore
+    @Ignore("manual load test: 200 app and hardware clients, run it by hand")
     public void testConnectAppAndHardware() throws Exception {
         int clientNumber = 200;
         ExecutorService executorService = Executors.newFixedThreadPool(4);
