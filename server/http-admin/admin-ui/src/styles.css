@@ -95,6 +95,9 @@ code {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 600;
 }
 
@@ -182,6 +185,11 @@ code {
 
 .login form {
   width: min(360px, 100%);
+}
+
+.login .logo {
+  display: block;
+  margin-bottom: 0.75rem;
 }
 
 .login h1 {

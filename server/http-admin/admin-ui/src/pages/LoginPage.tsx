@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { login, type SessionInfo } from '../api';
-import { Message } from '../components';
+import { Logo, Message } from '../components';
 import { errorMessage } from '../hooks';
 
 export function LoginPage({ onLogin }: { onLogin: (session: SessionInfo) => void }) {
@@ -24,6 +24,7 @@ export function LoginPage({ onLogin }: { onLogin: (session: SessionInfo) => void
   return (
     <main className="login">
       <form className="card" onSubmit={submit}>
+        <Logo size={64} />
         <h1>TinkerBlink</h1>
         <p className="muted">Server administration</p>
         <label>

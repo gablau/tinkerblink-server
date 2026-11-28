@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError, logout, type SessionInfo } from './api';
-import { Status } from './components';
+import { Logo, Status } from './components';
 import { errorMessage, href, SessionContext, useRoute, type Route } from './hooks';
 import { ConfigPage } from './pages/ConfigPage';
 import { DevicesPage } from './pages/DevicesPage';
@@ -52,7 +52,7 @@ export function App() {
   return (
     <SessionContext.Provider value={context}>
       <header className="topbar">
-        <span className="brand">TinkerBlink · administration</span>
+        <span className="brand"><Logo size={28} />TinkerBlink · administration</span>
         <nav>
           {MENU.map((item) => (
             <a key={item.label} href={href(item.route)}

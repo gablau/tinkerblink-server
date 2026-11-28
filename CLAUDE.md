@@ -123,7 +123,11 @@ mvn clean package -DskipTests     # ~45 s; jar in server/launcher/target/server-
   - UI development: `cd server/http-admin/admin-ui && npm install && npm run dev`, with a local
     server on 9443 (or `TINKERBLINK_SERVER=https://host:port`); `npm run build` also checks types;
   - no inline scripts or styles: admin pages have a strict Content-Security-Policy
-    (`AdminSecurityHeadersHandler`); API documented in `docs/ADMIN-API.md`.
+    (`AdminSecurityHeadersHandler`); API documented in `docs/ADMIN-API.md`;
+  - tests of the panel: Vitest + Testing Library in jsdom (`src/**/*.test.tsx`), against the fake API
+    of `src/test/fakeApi.ts`; `npm test` in `admin-ui`, and `mvn test` runs them in the `test` phase
+    (skipped with `-DskipUi` or `-DskipTests`);
+  - the icon is `src/assets/tinkerblink.svg`, the same drawing as the app icon (dark variant).
 
 ## Docker
 
@@ -159,7 +163,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build  
 
 ```bash
 dbstart.cmd                       # test Postgres on 55432 (needed by the DB tests)
-mvn test                          # ~1.5 min: 814 tests, 0 failed, 2 skipped (JDK 21, 2026-11-28)
+mvn test                          # ~1.5 min: 815 tests, 0 failed, 2 skipped, plus 47 of the admin panel (JDK 21, 2026-11-29)
 mvn test -pl server/core -am -Dtest=TestName -DfailIfNoTests=false     # a single test
 dbstop.cmd
 ```
@@ -234,6 +238,9 @@ dbstop.cmd
   `TcpSettings.reg` (ephemeral ports up to 65534, `TcpTimedWaitDelay` 30 s) are applied on this
   machine; on a new one, import it (as administrator) if the tests fail with `BindException`.
 - Maven logs contain non-UTF-8 characters: `grep` needs `-a`.
+- `npx vitest` / `npm test` started from a folder written with a lowercase drive letter (`c:\...`,
+  as some tools pass it) load Vitest twice and every suite fails with "Vitest failed to find the
+  current suite". A `cd` in Git Bash gives `C:` again; Maven is not affected.
 - `grep -P` fails with the default locale ("supports only unibyte and UTF-8 locales"): prefix the
   command with `LC_ALL=C.UTF-8`.
 - Windows reserves port ranges that change over time (Hyper-V/WinNAT): a test failing with

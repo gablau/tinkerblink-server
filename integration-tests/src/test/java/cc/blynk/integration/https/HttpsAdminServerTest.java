@@ -26,6 +26,7 @@ import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.util.EntityUtils;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -41,6 +42,8 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -262,6 +265,26 @@ public class HttpsAdminServerTest extends BaseTest {
 
         try (CloseableHttpResponse response = httpclient.execute(request)) {
             assertEquals(200, response.getStatusLine().getStatusCode());
+        }
+    }
+
+    //the page links the TinkerBlink icon built by Vite: it must arrive as an image, or the browser drops it
+    @Test
+    public void adminPageIconIsServedAsSvg() throws Exception {
+        String page;
+        try (CloseableHttpResponse response = httpclient.execute(new HttpGet(httpsAdminServerUrl))) {
+            assertEquals(200, response.getStatusLine().getStatusCode());
+            page = EntityUtils.toString(response.getEntity());
+        }
+        Matcher icon = Pattern.compile("<link rel=\"icon\" type=\"image/svg\\+xml\" href=\"([^\"]+\\.svg)\"")
+                .matcher(page);
+        assertTrue(page, icon.find());
+
+        String iconUrl = httpsAdminServerUrl.replace("/admin", "") + icon.group(1);
+        try (CloseableHttpResponse response = httpclient.execute(new HttpGet(iconUrl))) {
+            assertEquals(200, response.getStatusLine().getStatusCode());
+            assertEquals("image/svg+xml", response.getFirstHeader("Content-Type").getValue());
+            assertTrue(EntityUtils.toString(response.getEntity()).startsWith("<svg"));
         }
     }
 

@@ -4,6 +4,7 @@ package cc.blynk.core.http.utils;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 07.07.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class ContentTypeUtil {
 
@@ -22,6 +23,10 @@ public final class ContentTypeUtil {
         }
         if (fileName.endsWith(".png")) {
             return "image/png";
+        }
+        //the TinkerBlink icon of the admin panel
+        if (fileName.endsWith(".svg")) {
+            return "image/svg+xml";
         }
         if (fileName.endsWith(".gz")) {
             return "application/x-gzip";

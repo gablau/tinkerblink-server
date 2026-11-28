@@ -11,6 +11,11 @@ get an answer, so old clients don't break.
 
 ## Unreleased
 
+### Added
+
+- The admin panel shows the TinkerBlink icon on the login page, in the header and as the icon of
+  the browser tab. `/favicon.ico` is the TinkerBlink icon too, instead of the Blynk logo.
+
 ### Changed
 
 - The certificate of the SMTP server is checked. Before, any certificate presented by the

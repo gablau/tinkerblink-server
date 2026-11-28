@@ -74,6 +74,17 @@
                             </environmentVariables>
                         </configuration>
                     </execution>
+                    <execution>
+                        <!-- tests of the panel (Vitest): skipped with -DskipUi, and by the plugin with -DskipTests -->
+                        <id>npm-test</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>test</arguments>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
         </plugins>

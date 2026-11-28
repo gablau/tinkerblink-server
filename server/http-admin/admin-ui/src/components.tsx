@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { formatAgo, formatDate } from './format';
+import logoUrl from './assets/tinkerblink.svg';
 
 export function Status({ loading, error, onRetry }: { loading?: boolean; error?: string; onRetry?: () => void }) {
   if (error) {
@@ -41,4 +42,9 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
       <div className="actions">{children}</div>
     </div>
   );
+}
+
+// the TinkerBlink icon; decorative: the product name is always written next to it
+export function Logo({ size }: { size: number }) {
+  return <img className="logo" src={logoUrl} alt="" width={size} height={size} />;
 }

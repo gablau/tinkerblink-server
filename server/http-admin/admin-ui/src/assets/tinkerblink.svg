@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="16 16 76 76">
+  <!-- TinkerBlink icon, the same drawing as the app icon: four widget tiles on the dark background -->
+  <rect x="16" y="16" width="76" height="76" rx="16.72" fill="#12202a"/>
+  <rect x="23" y="23" width="30" height="30" rx="6" fill="#23c48e"/>
+  <rect x="28" y="33" width="20" height="10" rx="5" fill="#0e6e4f"/>
+  <circle cx="43" cy="38" r="4.2" fill="#ffffff"/>
+  <rect x="57" y="23" width="28" height="30" rx="6" fill="#f1f4f2"/>
+  <path d="M62.5 46 A9 9 0 1 1 79.5 46" fill="none" stroke="#d3dad6" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M62.5 46 A9 9 0 0 1 74 32.6" fill="none" stroke="#23c48e" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="71" y1="42" x2="76" y2="35" stroke="#1d1e22" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="23" y="57" width="30" height="28" rx="6" fill="#04c0f8"/>
+  <path d="M27 80 L27 75 L33 69 L39 73 L48 63 L48 80 Z" fill="#ffffff" fill-opacity="0.28"/>
+  <polyline points="27,75 33,69 39,73 48,63" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="63" r="2.6" fill="#ffffff"/>
+  <rect x="57" y="57" width="28" height="12" rx="6" fill="#ed9d00"/>
+  <rect x="57" y="73" width="28" height="12" rx="6" fill="#d3435c"/>
+</svg>
