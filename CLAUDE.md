@@ -159,7 +159,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build  
 
 ```bash
 dbstart.cmd                       # test Postgres on 55432 (needed by the DB tests)
-mvn test                          # ~1.5 min: 812 tests, 0 failed, 2 skipped (JDK 21, 2026-11-28)
+mvn test                          # ~1.5 min: 814 tests, 0 failed, 2 skipped (JDK 21, 2026-11-28)
 mvn test -pl server/core -am -Dtest=TestName -DfailIfNoTests=false     # a single test
 dbstop.cmd
 ```

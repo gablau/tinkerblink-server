@@ -24,6 +24,7 @@ import static java.nio.file.StandardOpenOption.TRUNCATE_EXISTING;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 12.01.18.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class ReportingTruncateWorker implements Runnable {
 
@@ -92,23 +93,26 @@ public class ReportingTruncateWorker implements Runnable {
         try (DirectoryStream<Path> reportingFolder = Files.newDirectoryStream(reportingFolderPath, "*")) {
             for (Path userReportingDirectory : reportingFolder) {
                 if (Files.isDirectory(userReportingDirectory)) {
-                    int filesCounter = 0;
                     try {
                         try (DirectoryStream<Path> userReportingFolder = directoryStream(userReportingDirectory)) {
                             for (Path userReportingFile : userReportingFolder) {
-                                filesCounter++;
                                 long fileSize = Files.size(userReportingFile);
                                 if (fileSize > maxRecordsCount * REPORTING_RECORD_SIZE) {
+                                    //null when no minute record is kept (store.minute.record.days=0):
+                                    //the file is emptied, readers see it as a missing file
                                     ByteBuffer userReportingData = FileUtils.read(userReportingFile, maxRecordsCount);
                                     try (OutputStream os =
                                                  Files.newOutputStream(userReportingFile, TRUNCATE_EXISTING)) {
-                                        os.write(userReportingData.array());
+                                        if (userReportingData != null) {
+                                            os.write(userReportingData.array());
+                                        }
                                     }
                                     truncatedFilesCounter++;
                                 }
                             }
                         }
-                        if (filesCounter == 0) {
+                        //only the minute files are read above: a folder with hourly or daily files stays
+                        if (isEmptyDirectory(userReportingDirectory)) {
                             Files.delete(userReportingDirectory);
                         }
                     } catch (Exception e) {
@@ -118,6 +122,12 @@ public class ReportingTruncateWorker implements Runnable {
             }
         }
         return truncatedFilesCounter;
+    }
+
+    private static boolean isEmptyDirectory(Path dir) throws IOException {
+        try (DirectoryStream<Path> entries = Files.newDirectoryStream(dir)) {
+            return !entries.iterator().hasNext();
+        }
     }
 
     private static final PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:*_minute.bin");

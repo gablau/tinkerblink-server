@@ -28,6 +28,9 @@ get an answer, so old clients don't break.
 - Mails built from the templates (device token, template ID) no longer mix Windows and Unix line
   endings when the server runs on Windows.
 - The password reset mail no longer has a stray `tokens.csv` attachment.
+- With `store.minute.record.days=0` the minute files of the graphs are emptied; before, they
+  were never truncated and every run of the weekly cleanup logged an error. A user folder with
+  only hourly or daily files no longer logs an error either.
 
 ## 0.51.0 (2026-11-28)
 

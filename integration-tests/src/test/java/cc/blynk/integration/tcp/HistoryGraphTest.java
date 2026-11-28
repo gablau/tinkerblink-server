@@ -2091,6 +2091,44 @@ public class HistoryGraphTest extends SingleServerInstancePerTest {
         }
     }
 
+    //store.minute.record.days=0 keeps no minute record: the file is emptied, not left as it was
+    @Test
+    public void zeroDaysEmptiesMinuteFiles() throws Exception {
+        String tempDir = holder.props.getProperty("data.folder");
+        Path userReportFolder = Paths.get(tempDir, "data", getUserName());
+        Files.createDirectories(userReportFolder);
+
+        Path minuteFile = userReportFolder.resolve(
+                ReportingDiskDao.generateFilename(1, 0, PinType.VIRTUAL, (short) 8, GraphGranularityType.MINUTE));
+        Path hourlyFile = userReportFolder.resolve(
+                ReportingDiskDao.generateFilename(1, 0, PinType.VIRTUAL, (short) 8, GraphGranularityType.HOURLY));
+        for (int i = 0; i < 3; i++) {
+            FileUtils.write(minuteFile, 1.11D, i);
+            FileUtils.write(hourlyFile, 1.11D, i);
+        }
+
+        new ReportingTruncateWorker(holder.reportingDiskDao, 0, 45).run();
+
+        assertEquals(0, Files.size(minuteFile));
+        assertEquals(3 * ReportingUtil.REPORTING_RECORD_SIZE, Files.size(hourlyFile));
+    }
+
+    //no minute file, but hourly data: the folder is not empty and stays as it is
+    @Test
+    public void folderWithoutMinuteFilesIsKept() throws Exception {
+        String tempDir = holder.props.getProperty("data.folder");
+        Path userReportFolder = Paths.get(tempDir, "data", getUserName());
+        Files.createDirectories(userReportFolder);
+
+        Path hourlyFile = userReportFolder.resolve(
+                ReportingDiskDao.generateFilename(1, 0, PinType.VIRTUAL, (short) 9, GraphGranularityType.HOURLY));
+        FileUtils.write(hourlyFile, 1.11D, 1);
+
+        new ReportingTruncateWorker(holder.reportingDiskDao, 10, 45).run();
+
+        assertEquals(ReportingUtil.REPORTING_RECORD_SIZE, Files.size(hourlyFile));
+    }
+
     @Test
     public void deleteOldExportFiles() throws Exception {
         Path csvDir = Paths.get(FileUtils.CSV_DIR);
