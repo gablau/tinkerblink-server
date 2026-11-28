@@ -74,7 +74,7 @@ import static org.mockito.Mockito.verify;
 public final class TestUtil {
 
     private static final int PORT_OFFSET_PER_FORK = 100;
-    private static final String[] TEST_PORTS = {"hardware.ssl.port", "https.port", "http.port"};
+    private static final String[] TEST_PORTS = {"https.port", "http.port"};
     private static final ObjectReader profileReader = JsonParser.init().readerFor(Profile.class);
 
     private TestUtil() {

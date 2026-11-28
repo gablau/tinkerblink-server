@@ -185,13 +185,13 @@ dbstop.cmd
   long class is a bottleneck: `TimerTest` and `ReportingTest` were split for this
   (`TimerTestBase`, `ReportingTestBase`). What makes the forks independent:
   - test properties always come from `TestUtil.testProperties()`, never from
-    `new ServerProperties(...)`: fork N shifts the ports by `(N-1)*100` (base 9441, 10443, 18080),
+    `new ServerProperties(...)`: fork N shifts the ports by `(N-1)*100` (base 10443, 18080),
     and URLs in assertions use `properties.getHttpPort()` / `getHttpsPort()`, never fixed numbers;
   - every fork has its own `java.io.tmpdir` (`integration-tests/target/it-tmp/N`, created by
     antrun): data folders, CSV exports (`ReportingTruncateWorker` empties that folder) and
     native libraries don't collide;
   - only `CloneWorkFlowTest` uses the test Postgres.
-- A local test server must not listen on the test ports (9441–9941, 10443–10943, 18080–18580 with
+- A local test server must not listen on the test ports (10443–10943, 18080–18580 with
   6 forks) while the suite runs, or the integration tests fail with `BindException`.
 - The test configuration (`integration-tests/src/test/resources/server.properties`) opens
   registration and raises `login.attempts.max`: the tests register users and try wrong passwords

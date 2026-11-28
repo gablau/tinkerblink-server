@@ -27,6 +27,9 @@ get an answer, so old clients don't break.
   SES one.
 - The text of the mails is no longer written in the log at trace level: it may hold device tokens
   and password reset links.
+- The default `server.properties` lists, commented out with their defaults, the other keys the
+  server reads (`reporting.enable.db`, `store.minute.record.days`, `server.worker.threads`,
+  `region`, `vendor.email`, …), and its comments no longer mention tweets.
 
 ### Fixed
 
