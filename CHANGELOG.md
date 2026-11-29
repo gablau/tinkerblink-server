@@ -102,6 +102,8 @@ get an answer, so old clients don't break.
 - Webhooks have an HTTP client of their own that keeps no connection open: a connection opened by
   ntfy to a host of the LAN could be reused by a webhook to the same address, skipping the check
   that keeps webhooks away from the local network.
+- Failed logins from IPv6 are counted by /64 prefix: a client usually has a whole /64 and could
+  change address at every attempt.
 - `mail.properties` requires STARTTLS by default (`mail.smtp.starttls.required=true`): whoever was
   in the middle could remove it and read the SMTP password in clear. A relay without TLS in the
   LAN needs `mail.smtp.starttls.required=false`.

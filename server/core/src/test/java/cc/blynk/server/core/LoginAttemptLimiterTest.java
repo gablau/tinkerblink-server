@@ -7,6 +7,7 @@ import org.junit.Test;
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicLong;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -37,6 +38,28 @@ public class LoginAttemptLimiterTest {
         limiter.failed("1.2.3.4", "test");
         assertTrue(limiter.isBlocked("1.2.3.4"));
         assertFalse(limiter.isBlocked("5.6.7.8"));
+    }
+
+    //an IPv6 client usually has a whole /64: changing address at every attempt does not help
+    @Test
+    public void ipv6IsCountedByPrefix() {
+        limiter.failed("2001:db8:1:2::1", "test");
+        limiter.failed("2001:db8:1:2:aaaa::5", "test");
+        limiter.failed("2001:0db8:0001:0002:ffff:ffff:ffff:ffff", "test");
+
+        assertTrue(limiter.isBlocked("2001:db8:1:2::77"));
+        assertTrue(limiter.isBlocked("2001:db8:1:2::1%eth0"));
+        assertFalse(limiter.isBlocked("2001:db8:1:3::1"));
+    }
+
+    @Test
+    public void keysOfTheAddresses() {
+        assertEquals("1.2.3.4", LoginAttemptLimiter.key("1.2.3.4"));
+        assertEquals("2001:db8:1:2::/64", LoginAttemptLimiter.key("2001:db8:1:2:3:4:5:6"));
+        assertEquals("1.2.3.4", LoginAttemptLimiter.key("::ffff:1.2.3.4"));
+        assertEquals("0:0:0:0::/64", LoginAttemptLimiter.key("::1"));
+        //not an address (a header of a proxy): counted as it is, never looked up
+        assertEquals("not:an:address", LoginAttemptLimiter.key("not:an:address"));
     }
 
     @Test

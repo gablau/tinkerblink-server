@@ -161,7 +161,7 @@ Settings are read in this order, each overriding the previous one:
 | Property | Default | Meaning |
 |---|---|---|
 | `server.host` | IP of `net.interface` | host name of the server, used in links and QR codes |
-| `login.attempts.max`, `login.block.minutes` | 5, 10 | failed logins (app, sharing, admin) after which the client address is blocked, and for how long |
+| `login.attempts.max`, `login.block.minutes` | 5, 10 | failed logins (app, sharing, admin) after which the client address (its /64 for IPv6) is blocked, and for how long |
 | `trusted.proxies` | empty | reverse proxies allowed to pass the client address in `X-Real-IP` / `X-Forwarded-For` (loopback is always trusted) |
 | `share.qr.host`, `share.qr.port` | `server.host`, `https.port` | address written in the QR codes of share links |
 | `reset.password.url` | `https://<server.host>:<https.port>` | base URL of the links in password reset mails |
