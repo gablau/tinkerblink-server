@@ -65,6 +65,9 @@ get an answer, so old clients don't break.
   tokens (OTA requests, token mails at trace level) or the password hash of a refused
   registration. Messages of login, registration, sharing and password reset are written without
   their body at any level.
+- `POST /resetPassword` gives the same answer whether the account exists or not, and sends no
+  new mail while a reset link of the same address is still valid (45 minutes): before, it told
+  anyone which emails have an account and sent a mail at every request.
 - `mail.properties` requires STARTTLS by default (`mail.smtp.starttls.required=true`): whoever was
   in the middle could remove it and read the SMTP password in clear. A relay without TLS in the
   LAN needs `mail.smtp.starttls.required=false`.

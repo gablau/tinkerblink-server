@@ -32,6 +32,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.contains;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.verify;
@@ -63,6 +64,9 @@ public class HttpResetPassTest extends BaseTest {
         this.httpclient = HttpClients.createDefault();
 
         httpServer = new HardwareAndHttpAPIServer(holder).start();
+        //the pool is saved and read back with the data folder: a link sent by another test would stop
+        //the next request for the same email
+        holder.tokensPool.getTokens().clear();
     }
 
     @Override
@@ -98,6 +102,29 @@ public class HttpResetPassTest extends BaseTest {
         verify(holder.mailWrapper).sendHtml(eq(email),
                 eq("Password reset request for the " + productName + " app."),
                 contains("If you did not request a password reset from " + productName + ", please ignore this message."));
+    }
+
+    private String requestReset(String email) throws Exception {
+        HttpPost post = new HttpPost(httpServerUrl + "/resetPassword");
+        post.setEntity(new UrlEncodedFormEntity(List.of(
+                new BasicNameValuePair("email", email),
+                new BasicNameValuePair("appName", AppNameUtil.BLYNK))));
+        try (CloseableHttpResponse response = httpclient.execute(post)) {
+            assertEquals(200, response.getStatusLine().getStatusCode());
+            return TestUtil.consumeText(response);
+        }
+    }
+
+    //the answer does not tell which emails have an account, and a pending link is not sent again
+    @Test
+    public void resetRequestsDoNotRevealAccountsNorRepeatMails() throws Exception {
+        assertEquals("Email was sent.", requestReset("nobody@example.com"));
+        verify(holder.mailWrapper, after(300).never()).sendHtml(eq("nobody@example.com"), any(), any());
+
+        String email = "dmitriy@blynk.cc";
+        assertEquals("Email was sent.", requestReset(email));
+        assertEquals("Email was sent.", requestReset(email));
+        verify(holder.mailWrapper, after(300).times(1)).sendHtml(eq(email), any(), any());
     }
 
     //from the mail to the new password: the page computes the hash itself and loads no external script

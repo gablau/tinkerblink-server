@@ -109,8 +109,16 @@ public class ResetPasswordHttpLogic extends BaseHttpHandler {
 
         User user = userDao.getByName(trimmedEmail, appName);
 
+        //the same answer whether the account exists or not, and one mail per pending request (a link lasts
+        //45 minutes): nobody learns which emails have an account or fills a mailbox with reset mails
         if (user == null) {
-            return badRequest("Sorry, this account does not exist.");
+            log.info("Password reset requested for {}: no such account.", trimmedEmail);
+            return ok("Email was sent.");
+        }
+        tokensPool.cleanupOldTokens();
+        if (tokensPool.hasResetToken(trimmedEmail, appName)) {
+            log.info("Password reset requested again for {}: a link was already sent.", trimmedEmail);
+            return ok("Email was sent.");
         }
 
         String token = generateToken();
