@@ -209,6 +209,7 @@ Mail is used by the Email widget, the HTTP API `/email` and password reset. Put 
 ```properties
 mail.smtp.auth=true
 mail.smtp.starttls.enable=true
+mail.smtp.starttls.required=true
 mail.smtp.host=smtp.example.com
 mail.smtp.port=587
 mail.smtp.username=tinkerblink@example.com
@@ -219,8 +220,10 @@ mail.smtp.password=
 
 The sender is `mail.from` (`{PRODUCT_NAME}` becomes `product.name`), or `mail.smtp.username`
 when `mail.from` is not set. With `mail.smtp.auth=false` the server sends without logging in, for
-instance through a relay on the LAN. The file is passed to Jakarta Mail, so other `mail.smtp.*`
-properties work too. The certificate of the SMTP server is checked: for a self-signed one add
+instance through a relay on the LAN; a relay without TLS also needs
+`mail.smtp.starttls.required=false` (by default the connection must switch to TLS before anything
+is sent). The file is passed to Jakarta Mail, so other `mail.smtp.*` properties work too. The
+certificate of the SMTP server is checked: for a self-signed one add
 `mail.smtp.ssl.trust=<smtp host>`. Example:
 [server/notifications/email/src/main/resources/mail.properties](server/notifications/email/src/main/resources/mail.properties).
 

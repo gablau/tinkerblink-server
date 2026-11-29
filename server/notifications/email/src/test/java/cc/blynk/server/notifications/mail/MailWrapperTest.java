@@ -5,6 +5,7 @@ import cc.blynk.utils.properties.MailProperties;
 import com.icegreen.greenmail.util.GreenMail;
 import com.icegreen.greenmail.util.ServerSetupTest;
 import jakarta.mail.AuthenticationFailedException;
+import jakarta.mail.MessagingException;
 import jakarta.mail.Multipart;
 import jakarta.mail.Part;
 import jakarta.mail.internet.ContentType;
@@ -164,6 +165,19 @@ public class MailWrapperTest {
         MailProperties properties = mailProperties(SERVER_ADDRESS);
         new MailWrapper(properties, PRODUCT_NAME);
         assertFalse(properties.containsKey("mail.smtp.ssl.trust"));
+    }
+
+    //by default the connection must switch to TLS: over a plain connection no password and no mail go out
+    @Test
+    public void starttlsIsRequiredByDefault() {
+        assertEquals("true", new MailProperties(Collections.emptyMap()).getProperty("mail.smtp.starttls.required"));
+
+        MailProperties properties = mailProperties(SERVER_ADDRESS);
+        properties.setProperty("mail.smtp.starttls.required", "true");
+        MailWrapper mailWrapper = new MailWrapper(properties, PRODUCT_NAME);
+
+        assertThrows(MessagingException.class, () -> mailWrapper.sendText(USER_ADDRESS, "Hello", "Body"));
+        assertEquals(0, smtpServer.getReceivedMessages().length);
     }
 
     @Test

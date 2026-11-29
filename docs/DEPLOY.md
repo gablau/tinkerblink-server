@@ -69,7 +69,7 @@ To check in the production file:
 | Property | What to do |
 |---|---|
 | `restore.host` | replace with `reset.password.url=https://blynk.example.com` (links in the password reset mails; needs `mail.properties`) |
-| `mail.properties` | nothing for an SMTP server with a valid certificate; the certificate is now checked, so a self-signed one needs `mail.smtp.ssl.trust=<smtp host>` |
+| `mail.properties` | nothing for an SMTP server with a valid certificate and STARTTLS (port 587) or SSL (port 465); the certificate is now checked, so a self-signed one needs `mail.smtp.ssl.trust=<smtp host>`, and a relay without TLS needs `mail.smtp.starttls.required=false` |
 | `allowed.administrator.ips` | if the current file has `0.0.0.0/0,::/0`, remove it or allow only the LAN, for instance `127.0.0.1,192.168.1.0/24` |
 | `trusted.proxies` | leave empty if nginx runs on the same machine (loopback is always trusted), otherwise the address of nginx |
 | `http.listen.address` | LAN address of the server, to keep port 8080 (tokens in clear) off the Internet |

@@ -65,6 +65,9 @@ get an answer, so old clients don't break.
   tokens (OTA requests, token mails at trace level) or the password hash of a refused
   registration. Messages of login, registration, sharing and password reset are written without
   their body at any level.
+- `mail.properties` requires STARTTLS by default (`mail.smtp.starttls.required=true`): whoever was
+  in the middle could remove it and read the SMTP password in clear. A relay without TLS in the
+  LAN needs `mail.smtp.starttls.required=false`.
 
 ### Fixed
 
