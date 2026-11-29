@@ -39,6 +39,16 @@ get an answer, so old clients don't break.
 - The jar also has the native epoll transport for Linux ARM64: the linux/arm64 Docker image and a
   64-bit Raspberry Pi use it instead of NIO, as Linux x86_64 already did.
 
+### Security
+
+The problem is also in the upstream server up to 0.41.17 and in 0.50.0 and 0.51.0.
+
+- An app account could read any file the server can read, such as another user's `.user` file
+  (password hash, device tokens) or `server.properties`: the clone code of
+  `GET_PROJECT_BY_CLONE_CODE` became a file name without checks when the database is off. Only
+  the codes the server generates are accepted now, and the file must be inside the `clone`
+  folder.
+
 ### Fixed
 
 - Mails built from the templates (device token, template ID) no longer mix Windows and Unix line

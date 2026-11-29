@@ -54,6 +54,7 @@ import static cc.blynk.integration.TestUtil.notAllowed;
 import static cc.blynk.integration.TestUtil.ok;
 import static cc.blynk.integration.TestUtil.parseProfile;
 import static cc.blynk.integration.TestUtil.readTestUserProfile;
+import static cc.blynk.integration.TestUtil.serverError;
 import static cc.blynk.server.core.protocol.enums.Command.GET_ENERGY;
 import static cc.blynk.server.core.protocol.enums.Command.HARDWARE_CONNECTED;
 import static cc.blynk.server.core.protocol.enums.Response.DEVICE_NOT_IN_NETWORK;
@@ -101,6 +102,24 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.send("getProjectByCloneCode " + token);
         DashBoard dashBoard = clientPair.appClient.parseDash(2);
         assertEquals("My Dashboard", dashBoard.name);
+    }
+
+    //the clone code comes from the app and must never reach a file outside the clone folder
+    @Test
+    public void cloneCodeCannotReadOtherFiles() throws Exception {
+        Path secret = Paths.get(holder.props.getProperty("data.folder"), "secret.txt");
+        Files.writeString(secret, "{\"name\":\"not a project\"}");
+        try {
+            clientPair.appClient.send("getProjectByCloneCode ../secret.txt");
+            clientPair.appClient.verifyResult(serverError(1));
+            clientPair.appClient.send("getProjectByCloneCode ..\\secret.txt");
+            clientPair.appClient.verifyResult(serverError(2));
+            //the flow that creates a project from the clone
+            clientPair.appClient.send("getProjectByCloneCode ../secret.txt\0" + AppNameUtil.BLYNK);
+            clientPair.appClient.verifyResult(serverError(3));
+        } finally {
+            Files.deleteIfExists(secret);
+        }
     }
 
     @Test
