@@ -50,6 +50,9 @@ get an answer, so old clients don't break.
   the shared one: loading another project, its devices, values and charts, and sending commands
   to it with a link that has control. Commands for any other project are refused now
   (`NOT_ALLOWED`). Also in the upstream server up to 0.41.17 (share tokens).
+- An admin panel session stayed valid, up to its 12 hours, after the administrator lost the
+  rights, got a new password or was deleted. It ends now at the next request; the administrator
+  logs in again.
 - Deleting the account from the app (`DELETE_USER`) answers `NOT_ALLOWED`: accounts are deleted
   from the admin panel. Deleted from the app, an account left its device tokens working and its
   devices connected until the server restarted. Also in the upstream server up to 0.41.17.

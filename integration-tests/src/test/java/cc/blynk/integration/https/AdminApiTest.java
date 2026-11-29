@@ -95,11 +95,7 @@ public class AdminApiTest extends BaseTest {
         appServer = new MobileAndHttpsServer(holder).start();
         httpServer = new HardwareAndHttpAPIServer(holder).start();
         api = String.format("https://localhost:%s/admin/api", properties.getHttpsPort());
-        httpclient = HttpClients.custom()
-                .setSSLSocketFactory(new SSLConnectionSocketFactory(TestUtil.initUnsecuredSSLContext(),
-                        new MyHostVerifier()))
-                .setDefaultRequestConfig(RequestConfig.custom().setCookieSpec(CookieSpecs.STANDARD).build())
-                .build();
+        httpclient = newClient();
         holder.userDao.add(ADMIN, SHA256Util.makeHash(ADMIN_PASS, ADMIN), AppNameUtil.BLYNK, true);
         clientPair = initAppAndHardPair(properties);
     }
@@ -153,6 +149,39 @@ public class AdminApiTest extends BaseTest {
         assertEquals(1, user.get("appsConnected").asInt());
         assertFalse(user.get("isSuperAdmin").asBoolean());
         assertTrue(find(users.json(), "email", ADMIN).get("isSuperAdmin").asBoolean());
+    }
+
+    //the panel session of an administrator ends with the admin rights, with a new password and with the user
+    @Test
+    public void adminSessionEndsWithTheAdminRights() throws Exception {
+        String other = "other.admin@example.com";
+        holder.userDao.add(other, SHA256Util.makeHash("other-pass", other), AppNameUtil.BLYNK, true);
+        login();
+        try (CloseableHttpClient otherBrowser = newClient()) {
+            login(otherBrowser, other, "other-pass");
+            assertEquals(200, call(otherBrowser, new HttpGet(api + "/users")).status);
+
+            assertEquals(200, call(json(new HttpPut(api + "/users/" + other + "/superadmin"),
+                    "{\"isSuperAdmin\":false}")).status);
+            assertEquals(401, call(otherBrowser, new HttpGet(api + "/users")).status);
+            //rights given back: the old session stays closed, a new login works
+            assertEquals(200, call(json(new HttpPut(api + "/users/" + other + "/superadmin"),
+                    "{\"isSuperAdmin\":true}")).status);
+            assertEquals(401, call(otherBrowser, new HttpGet(api + "/users")).status);
+            login(otherBrowser, other, "other-pass");
+            assertEquals(200, call(otherBrowser, new HttpGet(api + "/users")).status);
+
+            assertEquals(200, call(json(new HttpPut(api + "/users/" + other + "/password"),
+                    "{\"password\":\"other-pass-2\"}")).status);
+            assertEquals(401, call(otherBrowser, new HttpGet(api + "/users")).status);
+            login(otherBrowser, other, "other-pass-2");
+            assertEquals(200, call(otherBrowser, new HttpGet(api + "/users")).status);
+
+            assertEquals(200, call(csrf(new HttpDelete(api + "/users/" + other))).status);
+            assertEquals(401, call(otherBrowser, new HttpGet(api + "/users")).status);
+        }
+        //the session of the administrator who made the changes is still valid
+        assertEquals(200, call(new HttpGet(api + "/users")).status);
     }
 
     @Test
@@ -409,14 +438,27 @@ public class AdminApiTest extends BaseTest {
         assertFalse(holder.userDao.getByName("a+b@example.com", AppNameUtil.BLYNK).isSuperAdmin);
     }
 
+    //a browser of its own: cookies are kept per client
+    private static CloseableHttpClient newClient() throws Exception {
+        return HttpClients.custom()
+                .setSSLSocketFactory(new SSLConnectionSocketFactory(TestUtil.initUnsecuredSSLContext(),
+                        new MyHostVerifier()))
+                .setDefaultRequestConfig(RequestConfig.custom().setCookieSpec(CookieSpecs.STANDARD).build())
+                .build();
+    }
+
     private void login() throws Exception {
+        login(httpclient, ADMIN, ADMIN_PASS);
+    }
+
+    private void login(CloseableHttpClient client, String email, String password) throws Exception {
         HttpPost post = new HttpPost(String.format("https://localhost:%s/admin/login", properties.getHttpsPort()));
         post.setEntity(new UrlEncodedFormEntity(List.<NameValuePair>of(
-                new BasicNameValuePair("email", ADMIN),
-                new BasicNameValuePair("password", SHA256Util.makeHash(ADMIN_PASS, ADMIN)))));
+                new BasicNameValuePair("email", email),
+                new BasicNameValuePair("password", SHA256Util.makeHash(password, email)))));
         //as fetch() in the browser panel sends it
         post.setHeader("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8");
-        try (CloseableHttpResponse response = httpclient.execute(post)) {
+        try (CloseableHttpResponse response = client.execute(post)) {
             assertEquals(301, response.getStatusLine().getStatusCode());
             assertTrue(response.getFirstHeader("set-cookie").getValue().startsWith("session="));
         }
@@ -433,7 +475,11 @@ public class AdminApiTest extends BaseTest {
     }
 
     private Answer call(HttpUriRequest request) throws Exception {
-        try (CloseableHttpResponse response = httpclient.execute(request)) {
+        return call(httpclient, request);
+    }
+
+    private static Answer call(CloseableHttpClient client, HttpUriRequest request) throws Exception {
+        try (CloseableHttpResponse response = client.execute(request)) {
             String body = response.getEntity() == null ? "" : EntityUtils.toString(response.getEntity());
             return new Answer(response.getStatusLine().getStatusCode(), body);
         }

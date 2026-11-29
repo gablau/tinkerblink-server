@@ -14,6 +14,7 @@ import io.netty.util.concurrent.GlobalEventExecutor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -64,7 +65,7 @@ public class SessionDao {
         long now = System.currentTimeMillis();
         httpSession.values().removeIf(session -> session.expiresAt <= now);
         String sessionId = UUID.randomUUID().toString();
-        httpSession.put(sessionId, new AdminSession(user, now + ttlMillis));
+        httpSession.put(sessionId, new AdminSession(user, user.pass, now + ttlMillis));
         return sessionId;
     }
 
@@ -88,7 +89,9 @@ public class SessionDao {
         if (session == null) {
             return null;
         }
-        if (session.expiresAt <= System.currentTimeMillis()) {
+        //the session ends with the admin rights and with a new password, not only when it expires
+        if (session.expiresAt <= System.currentTimeMillis() || !session.user.isSuperAdmin
+                || !Objects.equals(session.user.pass, session.passAtLogin)) {
             httpSession.remove(sessionId);
             return null;
         }
@@ -132,12 +135,19 @@ public class SessionDao {
         }
     }
 
+    //the admin panel sessions of a deleted user
+    public void removeAdminSessions(User user) {
+        httpSession.values().removeIf(session -> session.user == user);
+    }
+
     private static final class AdminSession {
         final User user;
+        final String passAtLogin;
         final long expiresAt;
 
-        AdminSession(User user, long expiresAt) {
+        AdminSession(User user, String passAtLogin, long expiresAt) {
             this.user = user;
+            this.passAtLogin = passAtLogin;
             this.expiresAt = expiresAt;
         }
     }

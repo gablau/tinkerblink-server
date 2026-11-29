@@ -35,6 +35,8 @@ public class AuthCookieHandlerTest {
     public void logoutUsesTheConfiguredAdminRootPath() {
         SessionDao sessionDao = new SessionDao();
         User admin = new User();
+        //only administrators get a panel session, and it ends if the rights are removed
+        admin.isSuperAdmin = true;
         String sessionId = sessionDao.generateNewSession(admin, 60_000);
         EmbeddedChannel channel = new EmbeddedChannel(new AuthCookieHandler(sessionDao, "/manage"));
 

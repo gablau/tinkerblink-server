@@ -246,6 +246,8 @@ public class AdminApiLogic extends BaseHttpHandler {
         if (session != null) {
             session.closeAll();
         }
+        //and the admin panel sessions of the user, if an administrator
+        holder.sessionDao.removeAdminSessions(user);
         //the file is moved to the "deleted" folder; a user never saved has no file
         if (!holder.fileManager.delete(user.email, user.appName)) {
             log.debug("No profile file to delete for {}.", user.email);
