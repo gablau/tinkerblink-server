@@ -35,6 +35,12 @@ import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -147,6 +153,13 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
 
         String token = holder.tokensPool.getTokens().entrySet().iterator().next().getKey();
         verify(holder.mailWrapper).sendWithAttachment(eq(userName), eq("Password restoration for your " + holder.props.productName + " account."), contains(holder.props.getResetPasswordUrl() + "/restore?token=" + token), any(QrHolder.class));
+
+        //the link of the mail opens the page that sends the user to the app
+        HttpResponse<String> restorePage = HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create(
+                "http://localhost:" + properties.getHttpPort() + "/restore?token=" + token
+                        + "&email=" + URLEncoder.encode(userName, StandardCharsets.UTF_8))).build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, restorePage.statusCode());
 
         appClient.send("resetPass verify 123");
         appClient.verifyResult(notAllowed(3));

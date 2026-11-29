@@ -7,6 +7,7 @@ import java.util.Base64;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 12.05.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class TokenGeneratorUtil {
 
@@ -22,11 +23,13 @@ public final class TokenGeneratorUtil {
         return base64Encoder.encodeToString(randomBytes);
     }
 
+    //reset tokens: 64 characters from the reset page of the server (/resetPassword), 32 from the reset
+    //started in the app (resetPass start), whose mail links to /restore
     public static boolean isNotValidResetToken(String token) {
-        if (token.length() != 64) {
+        if (token == null || (token.length() != 32 && token.length() != 64)) {
             return true;
         }
-        for (int i = 0; i < 64; i++) {
+        for (int i = 0; i < token.length(); i++) {
             char c = token.charAt(i);
             if (!(Character.isLetterOrDigit(c) || c == '-' || c == '_')) {
                 return true;

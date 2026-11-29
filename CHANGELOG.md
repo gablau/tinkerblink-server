@@ -65,6 +65,9 @@ get an answer, so old clients don't break.
 - App messages over WebSocket are read with the length of their frame: the old code used the
   capacity of the buffer and could fail on a frame with room left. Errors on a WebSocket of the
   app reach the handlers that log them and close the connection, instead of being ignored.
+- The link in the password reset mail sent when the reset starts from the app (`/restore`) was
+  always refused as an invalid request: the token of the app has 32 characters and the page
+  wanted 64. Also in the upstream server up to 0.41.17.
 
 ## 0.51.0 (2026-11-28)
 
