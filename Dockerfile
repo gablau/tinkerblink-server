@@ -6,8 +6,8 @@ FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
 COPY pom.xml checkstyle.xml ./
 COPY server server
-COPY client client
-# only the pom: the module is part of the reactor but its tests are not built here
+# only the poms: the modules are part of the reactor but are not built here
+COPY client/pom.xml client/pom.xml
 COPY integration-tests/pom.xml integration-tests/pom.xml
 RUN mvn -B -q -DskipTests -pl server/launcher -am package
 

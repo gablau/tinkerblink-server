@@ -7,8 +7,7 @@ echo waleed.elbadry@must.edu.eg
 echo **************************
 echo Your working directory is %~dp0
 echo **************************
-set ip_address_string="IP Address"
-rem Uncomment the following line when using Windows 7 or Windows 8 / 8.1 (with removing "rem")!
+rem text of the address line of ipconfig on Windows 7 and later in English: change it on other languages
 set ip_address_string="IPv4 Address"
 echo **************************
 for /f "usebackq tokens=2 delims=:" %%f in (`ipconfig ^| findstr /c:%ip_address_string%`) do (

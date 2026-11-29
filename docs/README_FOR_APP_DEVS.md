@@ -52,22 +52,10 @@ Device tokens are read with `GET_DEVICES` (the old `GET_TOKEN` command no longer
 
 ### Commands of removed features
 
-This server removed some features of the original one, but the commands stay in the protocol and
-still get an answer:
-
-| Command | Answer |
-|---|---|
-| `REGISTER` (accounts are created from the admin panel) | `NOT_ALLOWED` |
-| `LOGIN` with app name `facebook` | `NOT_ALLOWED` |
-| `GET_ENERGY` | always `1000000` (energy is no longer checked or spent) |
-| `ADD_ENERGY`, `REDEEM` | `NOT_ALLOWED` |
-| `CREATE_APP`, `UPDATE_APP`, `DELETE_APP`, `UPDATE_FACE`, `EMAIL_QR`, `GET_PROJECT_BY_TOKEN`, `ASSIGN_TOKEN` | `NOT_ALLOWED` |
-| `ADD_PUSH_TOKEN` | OK (stored, but push goes through ntfy) |
-| `GET_SERVER` | this server's host |
-| `TWEET`, `SMS` (from devices) | `NOT_ALLOWED` |
-
-Details, and the rules for shared access, assigned projects and share links, are in
-[APP-CLIENT.md](APP-CLIENT.md).
+This server removed some features of the original one (registration from the app, energy and
+purchases, published apps, Facebook login, Twitter and SMS…), but their commands
+stay in the protocol and still get an answer, mostly `NOT_ALLOWED`. The list, and the rules for
+shared access, assigned projects and share links, are in [APP-CLIENT.md](APP-CLIENT.md).
 
 ### Message Id field
 Unsigned short.
@@ -75,8 +63,8 @@ Message Id field is a 2 bytes field for defining unique message identifier. It�
 how to manage responses from hardware on mobile client. Message ID field should be generated on client’s side.
 
 ### Length field
-Unsigned short.
-Length field is a 2 bytes field for defining body length. Could be 0 if body is empty.
+Length of the body: an unsigned short (2 bytes) on device connections, an unsigned int (4 bytes) on
+app connections. Could be 0 if body is empty.
 
 ## Response Codes
 
@@ -106,11 +94,12 @@ For commands (register, login, updateDash, hardware) that doesn't request any da
 For commands (loadProfile, getDevices) that request data back - message will be returned with same command code. In case you sent 'loadProfile' you will receive 'loadProfile' command back with filled body.
 
 [Here is the class with all of the codes](../server/core/src/main/java/cc/blynk/server/core/protocol/enums/Response.java).
-Response message structure (the response code takes 4 bytes on app connections):
+Response message structure: the response code takes the place of the length, so 2 bytes on device
+connections and 4 bytes on app connections.
 
-| Command       | Message Id    | Response code   |
-|:-------------:|:-------------:|:---------------:|
-| 1 byte        | 2 bytes       | 2 bytes         |
+| Command       | Message Id    | Response code                     |
+|:-------------:|:-------------:|:---------------------------------:|
+| 1 byte (0x00) | 2 bytes       | 2 bytes (device) / 4 bytes (app)  |
 
 
 ## Widget types
