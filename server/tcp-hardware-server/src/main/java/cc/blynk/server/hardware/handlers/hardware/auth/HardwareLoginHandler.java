@@ -1,6 +1,7 @@
 package cc.blynk.server.hardware.handlers.hardware.auth;
 
 import cc.blynk.server.Holder;
+import cc.blynk.server.core.ClientIp;
 import cc.blynk.server.core.dao.TokenValue;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.auth.Session;
@@ -10,7 +11,6 @@ import cc.blynk.server.core.protocol.model.messages.appllication.LoginMessage;
 import cc.blynk.server.core.session.HardwareStateHolder;
 import cc.blynk.server.hardware.handlers.hardware.HardwareHandler;
 import cc.blynk.server.internal.ReregisterChannelUtil;
-import cc.blynk.utils.IPUtils;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -74,7 +74,8 @@ public class HardwareLoginHandler extends SimpleChannelInboundHandler<LoginMessa
             device.firstConnectTime = device.connectTime;
         }
         if (allowStoreIp) {
-            device.lastLoggedIP = IPUtils.getIp(channel.remoteAddress());
+            //behind nginx (WebSocket on the HTTPS port) the address sent by the proxy
+            device.lastLoggedIP = ClientIp.of(channel);
         }
 
         log.info("{} hardware joined.", user.email);

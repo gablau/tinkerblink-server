@@ -128,6 +128,9 @@ get an answer, so old clients don't break.
 - The link in the password reset mail sent when the reset starts from the app (`/restore`) was
   always refused as an invalid request: the token of the app has 32 characters and the page
   wanted 64. Also in the upstream server up to 0.41.17.
+- Behind a reverse proxy, devices connecting over WebSocket on the HTTPS port (Node-RED, for
+  instance) record the address of the client as their last login address, as the apps already
+  did, instead of the address of the proxy.
 
 ## 0.51.0 (2026-11-28)
 

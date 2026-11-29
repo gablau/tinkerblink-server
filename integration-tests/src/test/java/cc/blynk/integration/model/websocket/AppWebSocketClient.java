@@ -31,6 +31,7 @@ import io.netty.channel.ChannelPipeline;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.http.DefaultHttpHeaders;
 import io.netty.handler.codec.http.HttpClientCodec;
+import io.netty.handler.codec.http.HttpHeaders;
 import io.netty.handler.codec.http.HttpObjectAggregator;
 import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.WebSocketClientHandshakerFactory;
@@ -54,6 +55,11 @@ public final class AppWebSocketClient extends BaseTestAppClient {
     public int msgId = 0;
 
     public AppWebSocketClient(String host, int port, String path) throws Exception {
+        this(host, port, path, new DefaultHttpHeaders());
+    }
+
+    //headers of the handshake request, for instance the X-Real-IP a reverse proxy adds
+    public AppWebSocketClient(String host, int port, String path, HttpHeaders headers) throws Exception {
         super(host, port, new Random(), TestUtil.testProperties());
 
         URI uri = new URI("wss://" + host + ":" + port + path);
@@ -63,7 +69,7 @@ public final class AppWebSocketClient extends BaseTestAppClient {
                 .build();
         this.appHandler = new AppWebSocketClientHandler(
                         WebSocketClientHandshakerFactory.newHandshaker(
-                                uri, WebSocketVersion.V13, null, false, new DefaultHttpHeaders()));
+                                uri, WebSocketVersion.V13, null, false, headers));
     }
 
     private static WebSocketFrame produceWebSocketFrame(MessageBase msg) {

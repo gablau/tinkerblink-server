@@ -38,6 +38,8 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -47,6 +49,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -318,12 +321,31 @@ public final class TestUtil {
      * collide. The fork number comes from -Dblynk.test.fork (1 when run from the IDE).
      */
     public static ServerProperties testProperties() {
-        ServerProperties props = new ServerProperties(Collections.emptyMap());
+        return testProperties(Collections.emptyMap());
+    }
+
+    //the same, with some values replaced before the properties are read (region, for instance, is
+    //read once by the constructor)
+    public static ServerProperties testProperties(Map<String, String> values) {
+        ServerProperties props = new ServerProperties(values);
         int offset = (Integer.getInteger("blynk.test.fork", 1) - 1) * PORT_OFFSET_PER_FORK;
         for (String port : TEST_PORTS) {
             props.setProperty(port, String.valueOf(Integer.parseInt(props.getProperty(port)) + offset));
         }
         return props;
+    }
+
+    //text of the server.properties in the server jar (its defaults), not of the one of the tests, which
+    //comes first in the class path
+    public static String serverJarProperties() throws IOException {
+        for (URL url : Collections.list(TestUtil.class.getClassLoader().getResources("server.properties"))) {
+            if (!url.getPath().contains("integration-tests")) {
+                try (InputStream in = url.openStream()) {
+                    return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                }
+            }
+        }
+        throw new AssertionError("server.properties of the server not found");
     }
 
     public static String getDataFolder() {

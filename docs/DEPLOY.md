@@ -110,7 +110,10 @@ location / {
 }
 ```
 
-Adapt it to your current configuration: what matters is `X-Real-IP` and the `/admin` block.
+Adapt it to your current configuration: what matters is `X-Real-IP` and the `/admin` block. Keep
+`proxy_pass` pointing at the address, without an `upstream` block with `keepalive`: the server reads
+the client address once per connection, and a connection that nginx reused for other clients would
+keep the address of the first one.
 
 **`proxy_set_header X-Real-IP $remote_addr;` is required**, in every `location` that reaches the
 server. The server trusts the `X-Real-IP` and `X-Forwarded-For` headers of connections from
