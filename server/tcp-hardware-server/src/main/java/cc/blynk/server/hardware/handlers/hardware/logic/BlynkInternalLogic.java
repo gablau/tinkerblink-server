@@ -1,7 +1,6 @@
 package cc.blynk.server.hardware.handlers.hardware.logic;
 
 import cc.blynk.server.Holder;
-import cc.blynk.server.core.dao.ota.OTAManager;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.device.HardwareInfo;
@@ -29,6 +28,7 @@ import static cc.blynk.utils.StringUtils.BODY_SEPARATOR;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/1/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 public final class BlynkInternalLogic {
@@ -85,7 +85,6 @@ public final class BlynkInternalLogic {
         int newHardwareInterval = hardwareInfo.heartbeatInterval;
 
         log.trace("Info command. heartbeat interval {}", newHardwareInterval);
-        OTAManager otaManager = holder.otaManager;
         int hardwareIdleTimeout = holder.limits.hardwareIdleTimeout;
 
         //no need to change IdleStateHandler if heartbeat interval wasn't changed or wasn't provided
@@ -100,7 +99,6 @@ public final class BlynkInternalLogic {
         Device device = state.device;
 
         if (device != null) {
-            otaManager.initiateHardwareUpdate(ctx, state.userKey, hardwareInfo, dashBoard, device);
             device.hardwareInfo = hardwareInfo;
             dashBoard.updatedAt = System.currentTimeMillis();
         }

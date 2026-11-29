@@ -11,6 +11,7 @@ import static cc.blynk.server.core.model.device.HardwareInfo.DEFAULT_HARDWARE_BU
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 16.11.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class Device implements Target {
 
@@ -51,6 +52,7 @@ public class Device implements Target {
     @JsonView(View.Private.class)
     public volatile HardwareInfo hardwareInfo;
 
+    //firmware updates (OTA) were removed: kept so that the .user files are read and written back as they are
     @JsonView(View.Private.class)
     public volatile DeviceOtaInfo deviceOtaInfo;
 
@@ -133,12 +135,6 @@ public class Device implements Target {
 
     public String getNameOrDefault() {
         return name == null ? "New Device" : name;
-    }
-
-    //for single device update device always updated when ota is initiated.
-    public void updateOTAInfo(String initiatedBy) {
-        long now = System.currentTimeMillis();
-        this.deviceOtaInfo = new DeviceOtaInfo(initiatedBy, now, now);
     }
 
     public boolean fitsBufferSize(int bodySize) {

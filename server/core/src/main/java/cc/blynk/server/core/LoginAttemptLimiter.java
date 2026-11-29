@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
 /**
- * Blocks a client address after too many failed logins (app, sharing, admin panel, OTA upload).
+ * Blocks a client address after too many failed logins (app, sharing, admin panel).
  * Blocking is per address, not per email: blocking an email would let anyone lock the owner out.
  * Settings are read on every call, so the admin panel can change them at runtime:
  * login.attempts.max (default 5) failures within login.block.minutes (default 10) block the

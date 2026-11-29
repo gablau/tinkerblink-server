@@ -44,6 +44,11 @@ get an answer, so old clients don't break.
 - Registration from the app: `REGISTER` always answers `NOT_ALLOWED` and accounts are created
   from the admin panel. `allow.registration` and `hourly.registrations.limit` are gone, with the
   welcome mail and the "Registration from the app" line of the Status page of the panel.
+- Firmware updates (OTA) through the server: the upload to `/admin/ota/start` and
+  `/admin/ota/stop` answer 404, and the server no longer sends the `ota` command to the devices.
+  At start the server deletes the firmware uploaded in the past (`static/ota/`): it was served to
+  anyone and may hold Wi-Fi passwords and device tokens. The `deviceOtaInfo` field of the devices
+  stays in the `.user` files.
 
 ### Security
 

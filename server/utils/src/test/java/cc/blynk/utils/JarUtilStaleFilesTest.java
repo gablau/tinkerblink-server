@@ -28,7 +28,7 @@ public class JarUtilStaleFilesTest {
     }
 
     @Test
-    public void filesOfOlderVersionsAreRemovedOtaFirmwareStays() throws Exception {
+    public void filesOfOlderVersionsAreRemoved() throws Exception {
         Path current = file("static/panel/index.html");
         Path favicon = file("static/favicon.ico");
         Path oldPanel = file("static/admin.html");
@@ -39,10 +39,12 @@ public class JarUtilStaleFilesTest {
         int removed = JarUtil.removeStaleFiles(folder.getRoot().toPath(), "static",
                 Set.of("static/panel/index.html", "static/favicon.ico"));
 
-        assertEquals(3, removed);
+        //the firmware uploaded by the old OTA feature goes too: it was served to anyone
+        assertEquals(4, removed);
         assertTrue(Files.exists(current));
         assertTrue(Files.exists(favicon));
-        assertTrue(Files.exists(firmware));
+        assertFalse(Files.exists(firmware));
+        assertFalse(Files.exists(firmware.getParent()));
         assertFalse(Files.exists(oldPanel));
         assertFalse(Files.exists(oldLibrary));
         assertFalse(Files.exists(oldBuild));
@@ -50,7 +52,6 @@ public class JarUtilStaleFilesTest {
         assertFalse(Files.exists(oldLibrary.getParent()));
         assertFalse(Files.exists(oldBuild.getParent()));
         assertTrue(Files.exists(current.getParent()));
-        assertTrue(Files.exists(firmware.getParent()));
     }
 
     @Test

@@ -7,7 +7,7 @@ endpoints, `AdminDto.java` for the JSON bodies); tests in `AdminApiTest` (integr
 
 The old ng-admin panel and its APIs (`/admin/users`, `/admin/stats`, `/admin/config`,
 `/admin/hardwareInfo`) were removed in version 0.50.0. Outside this API, only the panel login and
-logout and the OTA endpoints (`/admin/ota/...`) remain.
+logout remain; the OTA endpoints (`/admin/ota/...`) were removed after 0.51.0.
 
 ## Where it answers
 

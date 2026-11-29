@@ -11,7 +11,6 @@ import cc.blynk.server.core.dao.ShareLinkDao;
 import cc.blynk.server.core.dao.TokenManager;
 import cc.blynk.server.core.dao.UserDao;
 import cc.blynk.server.core.dao.UserKey;
-import cc.blynk.server.core.dao.ota.OTAManager;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.widgets.ui.reporting.ReportScheduler;
 import cc.blynk.server.core.processors.EventorProcessor;
@@ -73,7 +72,6 @@ public class Holder {
     public final EventorProcessor eventorProcessor;
     public final DefaultAsyncHttpClient asyncHttpClient;
 
-    public final OTAManager otaManager;
 
     public final Limits limits;
     public final TextHolder textHolder;
@@ -136,7 +134,6 @@ public class Holder {
                 serverProperties.getNtfyTopic(), serverProperties.getNtfyTitle(),
                 serverProperties.productName, asyncHttpClient);
 
-        this.otaManager = new OTAManager(props);
 
         this.eventorProcessor = new EventorProcessor(
                 ntfyWrapper, mailWrapper, blockingIOProcessor, stats);
@@ -188,7 +185,6 @@ public class Holder {
         this.mailWrapper = mailWrapper;
         this.ntfyWrapper = ntfyWrapper;
 
-        this.otaManager = new OTAManager(props);
 
         this.eventorProcessor = new EventorProcessor(
                 ntfyWrapper, mailWrapper, blockingIOProcessor, stats);

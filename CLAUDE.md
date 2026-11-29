@@ -61,7 +61,7 @@ server/
                            optional DB (Postgres), reporting, workers
   http-core/               small HTTP framework on Netty (@Path, @GET…), static files, upload
   http-admin/              admin panel: React UI in admin-ui/, API /admin/api
-                           (AdminApiLogic), OTA upload
+                           (AdminApiLogic)
   http-api/                device HTTP API (/{token}/get, update, notify…), password reset,
                            WebSocket
   tcp-app-server/          app commands (handlers/main/logic/**) and sharing
@@ -163,7 +163,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build  
 
 ```bash
 dbstart.cmd                       # test Postgres on 55432 (needed by the DB tests)
-mvn test                          # ~1.5 min: 827 tests, 0 failed, 2 skipped, plus 47 of the admin panel (JDK 21, 2026-11-29)
+mvn test                          # ~1.5 min: 811 tests, 0 failed, 2 skipped, plus 47 of the admin panel (JDK 21, 2026-11-29)
 mvn test -pl server/core -am -Dtest=TestName -DfailIfNoTests=false     # a single test
 dbstop.cmd
 ```
@@ -178,8 +178,8 @@ dbstop.cmd
   - `-o` skips the checks on remote repositories. Dropping `clean` doesn't save time (the fat
     jar is rebuilt anyway), but avoids redoing everything.
 - **Don't run `integration-tests` alone with `-pl integration-tests`**: the server modules are
-  then taken as jars from `~/.m2` instead of `target/classes`, the `static/ota` folder changes and
-  `OTATest` fails with 404. Run it inside the full reactor.
+  then taken as jars from `~/.m2` instead of `target/classes` (the panel and the static files of
+  the jars may be old). Run it inside the full reactor.
 - **Integration tests run in parallel**: 6 JVMs (surefire forks, `-Dit.forks=N` to change it,
   max 8; `-Dit.forks=1` runs them one by one, ~4 min). Each test class stays in one JVM, so a
   long class is a bottleneck: `TimerTest` and `ReportingTest` were split for this

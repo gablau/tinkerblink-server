@@ -6,6 +6,7 @@ import java.util.Map;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/1/2015.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class Command {
 
@@ -126,8 +127,6 @@ public final class Command {
     public static final short HTTP_GET_PROJECT = 88;
     public static final short HTTP_QR = 89;
     public static final short HTTP_GET_HISTORY_DATA = 90;
-    public static final short HTTP_START_OTA = 91;
-    public static final short HTTP_STOP_OTA = 92;
     public static final short HTTP_CLONE = 93;
     public static final short HTTP_TOTAL = 94;
 
@@ -221,7 +220,6 @@ public final class Command {
             Map.entry(HTTP_QR, "QR"),
             Map.entry(HTTP_CLONE, "Clone"),
             Map.entry(HTTP_GET_HISTORY_DATA, "HttpGetHistoryData"),
-            Map.entry(HTTP_START_OTA, "HttpStartOTA"),
             Map.entry(HTTP_TOTAL, "HttpTotal"),
             Map.entry(WEB_SOCKETS, "WebSockets"),
             Map.entry(EVENTOR, "Eventor"),

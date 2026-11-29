@@ -36,8 +36,9 @@ public final class JarUtil {
     }
 
     /**
-     * Deletes the files of the unpacked static folder that are no longer in the jar, except the firmware
-     * uploaded for OTA (static/ota). Returns how many files were deleted.
+     * Deletes the files of the unpacked static folder that are no longer in the jar, the firmware uploaded
+     * by the old OTA feature (static/ota) included: it was served to anyone and may hold Wi-Fi passwords and
+     * device tokens. Returns how many files were deleted.
      * @param resources jar entries of the static folder, as "static/panel/index.html"
      */
     static int removeStaleFiles(Path base, String staticFolder, Set<String> resources) throws IOException {
@@ -45,11 +46,9 @@ public final class JarUtil {
         if (!Files.isDirectory(staticDir)) {
             return 0;
         }
-        Path otaDir = staticDir.resolve("ota");
         List<Path> stale = new ArrayList<>();
         try (Stream<Path> files = Files.walk(staticDir)) {
             files.filter(Files::isRegularFile)
-                    .filter(file -> !file.startsWith(otaDir))
                     .filter(file -> !resources.contains(base.relativize(file).toString().replace('\\', '/')))
                     .forEach(stale::add);
         }
@@ -60,7 +59,7 @@ public final class JarUtil {
         List<Path> folders;
         try (Stream<Path> paths = Files.walk(staticDir)) {
             folders = paths.filter(Files::isDirectory)
-                    .filter(dir -> !dir.equals(staticDir) && !dir.startsWith(otaDir))
+                    .filter(dir -> !dir.equals(staticDir))
                     .sorted(Comparator.reverseOrder())
                     .collect(Collectors.toList());
         }

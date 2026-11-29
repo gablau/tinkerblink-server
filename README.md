@@ -140,10 +140,6 @@ From the panel you can (a tour with screenshots is in [docs/ADMIN-PANEL.md](docs
   app), revocable one by one;
 - see online devices, server status and the configuration (secrets masked).
 
-Firmware for OTA updates is uploaded outside the panel, with a multipart `POST` to
-`/admin/ota/start` (optionally `?token=<device token>` for a single device) authenticated with a
-super admin account through HTTP Basic auth.
-
 The panel only answers loopback and private network addresses by default
 (`allowed.administrator.ips`, CIDR notation allowed). Sessions last `admin.session.hours` (12 by
 default). Every change made from the panel is logged. The JSON API behind the panel is documented
@@ -165,7 +161,7 @@ Settings are read in this order, each overriding the previous one:
 | Property | Default | Meaning |
 |---|---|---|
 | `server.host` | IP of `net.interface` | host name of the server, used in links and QR codes |
-| `login.attempts.max`, `login.block.minutes` | 5, 10 | failed logins (app, sharing, admin, OTA) after which the client address is blocked, and for how long |
+| `login.attempts.max`, `login.block.minutes` | 5, 10 | failed logins (app, sharing, admin) after which the client address is blocked, and for how long |
 | `trusted.proxies` | empty | reverse proxies allowed to pass the client address in `X-Real-IP` / `X-Forwarded-For` (loopback is always trusted) |
 | `share.qr.host`, `share.qr.port` | `server.host`, `https.port` | address written in the QR codes of share links |
 | `reset.password.url` | `https://<server.host>:<https.port>` | base URL of the links in password reset mails |

@@ -3,7 +3,6 @@ package cc.blynk.server.servers.application;
 import cc.blynk.core.http.handlers.CookieBasedUrlReWriterHandler;
 import cc.blynk.core.http.handlers.NoCacheStaticFile;
 import cc.blynk.core.http.handlers.NoMatchHandler;
-import cc.blynk.core.http.handlers.OTAHandler;
 import cc.blynk.core.http.handlers.StaticFile;
 import cc.blynk.core.http.handlers.StaticFileEdsWith;
 import cc.blynk.core.http.handlers.StaticFileHandler;
@@ -12,7 +11,6 @@ import cc.blynk.server.Holder;
 import cc.blynk.server.admin.http.api.AdminApiLogic;
 import cc.blynk.server.admin.http.handlers.AdminSecurityHeadersHandler;
 import cc.blynk.server.admin.http.handlers.IpFilterHandler;
-import cc.blynk.server.admin.http.logic.OTALogic;
 import cc.blynk.server.api.http.handlers.BaseHttpAndBlynkUnificationHandler;
 import cc.blynk.server.api.http.handlers.BaseWebSocketUnificator;
 import cc.blynk.server.api.http.logic.HttpAPILogic;
@@ -109,7 +107,6 @@ public class MobileAndHttpsServer extends BaseServer {
 
         //admin API handlers
         var adminApiLogic = new AdminApiLogic(holder, rootPath);
-        var otaLogic = new OTALogic(holder, rootPath);
         var adminAuthHandler = new AdminAuthHandler(holder, rootPath);
         var authCookieHandler = new AuthCookieHandler(holder.sessionDao, rootPath);
         //the new panel (admin-ui) shows its own login page when the API answers 401
@@ -160,7 +157,6 @@ public class MobileAndHttpsServer extends BaseServer {
 
                 //first: it sees the responses of all the admin handlers below
                 pipeline.addLast(adminSecurityHeaders)
-                        .addLast(new OTAHandler(holder, rootPath + "/ota/start", "/static/ota"))
                         //before adminAuthHandler: it must also see /logout to invalidate the session
                         .addLast(authCookieHandler)
                         .addLast(adminAuthHandler)
@@ -169,7 +165,6 @@ public class MobileAndHttpsServer extends BaseServer {
                 pipeline.remove(StaticFileHandler.class);
                 pipeline.addLast(new StaticFileHandler(holder.props, new NoCacheStaticFile("/static")))
                         .addLast(adminApiLogic)
-                        .addLast(otaLogic)
                         .addLast(httpAPILogic)
                         .addLast(noMatchHandler)
                         .remove(this);
