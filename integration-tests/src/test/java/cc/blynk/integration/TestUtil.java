@@ -24,6 +24,7 @@ import cc.blynk.server.core.protocol.model.messages.common.HardwareMessage;
 import cc.blynk.server.notifications.mail.MailWrapper;
 import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.utils.AppNameUtil;
+import cc.blynk.utils.SHA256Util;
 import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.properties.ServerProperties;
 import com.fasterxml.jackson.databind.ObjectReader;
@@ -210,7 +211,7 @@ public final class TestUtil {
         return new ResponseMessage(msgId, INVALID_TOKEN);
     }
 
-    public static ClientPair initAppAndHardPair(String host, int appPort, int hardPort,
+    public static ClientPair initAppAndHardPair(Holder holder, String host, int appPort, int hardPort,
                                                 String user, String pass,
                                                 String jsonProfile,
                                                 ServerProperties properties, int energy) throws Exception {
@@ -218,10 +219,10 @@ public final class TestUtil {
         TestAppClient appClient = new TestAppClient(host, appPort, properties);
         TestHardClient hardClient = new TestHardClient(host, hardPort);
 
-        return initAppAndHardPair(appClient, hardClient, user, pass, jsonProfile, energy);
+        return initAppAndHardPair(holder, appClient, hardClient, user, pass, jsonProfile, energy);
     }
 
-    public static ClientPair initAppAndHardPair(TestAppClient appClient, TestHardClient hardClient,
+    public static ClientPair initAppAndHardPair(Holder holder, TestAppClient appClient, TestHardClient hardClient,
                                                 String user, String pass,
                                                 String jsonProfile, int energy) throws Exception {
 
@@ -257,20 +258,23 @@ public final class TestUtil {
 
         int dashId = profile.dashBoards[0].id;
 
-        appClient.register(user, pass, AppNameUtil.BLYNK);
+        //no registration from the app: the user is created on the server, as from the admin panel
+        if (!holder.userDao.isUserExists(user, AppNameUtil.BLYNK)) {
+            holder.userDao.add(user, SHA256Util.makeHash(pass, user), AppNameUtil.BLYNK);
+        }
         appClient.login(user, pass, "Android", "1.10.4");
         //we should wait until login finished. Only after that we can send commands
-        verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(ok(2)));
+        verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(ok(1)));
 
         saveProfile(appClient, profile.dashBoards);
 
         appClient.activate(dashId);
 
         ArgumentCaptor<Object> objectArgumentCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(appClient.responseMock, timeout(2000).times(3 + profile.dashBoards.length + expectedSyncCommandsCount)).channelRead(any(), objectArgumentCaptor.capture());
+        verify(appClient.responseMock, timeout(2000).times(2 + profile.dashBoards.length + expectedSyncCommandsCount)).channelRead(any(), objectArgumentCaptor.capture());
 
         appClient.getDevice(dashId, 0);
-        Device device = appClient.parseDevice(4 + profile.dashBoards.length + expectedSyncCommandsCount);
+        Device device = appClient.parseDevice(3 + profile.dashBoards.length + expectedSyncCommandsCount);
         String token = device.token;
 
         hardClient.login(token);

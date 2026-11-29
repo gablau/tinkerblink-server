@@ -100,10 +100,8 @@ order; the last value wins).
    `docker-compose.yml`.
 3. Run `docker compose up -d` to apply.
 
-The server starts with registration closed (`allow.registration=false`): create accounts from the
-Users page of the admin panel, logged in as the super admin. To let someone register from the app
-instead, put `allow.registration=true` in an `override.d` file, register, then remove it. The
-admin panel answers only from loopback and private networks.
+The app cannot register accounts: create them from the Users page of the admin panel, logged in
+as the super admin. The admin panel answers only from loopback and private networks.
 
 If nginx sits in front of the container (for port 443 and `/dashws`), add
 `trusted.proxies=172.16.0.0/12` (the Docker network nginx connects from) and have nginx send

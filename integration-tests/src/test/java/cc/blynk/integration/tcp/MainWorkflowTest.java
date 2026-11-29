@@ -210,33 +210,20 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         appClient.verifyResult(ok(7));
     }
 
+    //accounts are created from the admin panel: the app cannot register any
     @Test
-    public void registrationAllowedOnlyOncePerConnection() throws Exception {
+    public void registrationFromTheAppIsRefused() throws Exception {
         TestAppClient appClient = new TestAppClient(properties);
-
         appClient.start();
 
         appClient.register("test1@test.com", "1", AppNameUtil.BLYNK);
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
+        assertFalse(holder.userDao.isUserExists("test1@test.com", AppNameUtil.BLYNK));
 
-        appClient.register("test2@test.com", "1", AppNameUtil.BLYNK);
-        appClient.verifyResult(notAllowed(2));
-
-        assertTrue(appClient.isClosed());
-    }
-
-    @Test
-    public void registrationRefusedWhenNotAllowed() throws Exception {
-        holder.props.setProperty("allow.registration", "false");
-        try {
-            TestAppClient appClient = new TestAppClient(properties);
-            appClient.start();
-            appClient.register("closed@test.com", "1", AppNameUtil.BLYNK);
-            appClient.verifyResult(notAllowed(1));
-            assertFalse(holder.userDao.isUserExists("closed@test.com", AppNameUtil.BLYNK));
-        } finally {
-            holder.props.setProperty("allow.registration", "true");
-        }
+        //the connection stays open for the login
+        holder.userDao.add("test1@test.com", SHA256Util.makeHash("1", "test1@test.com"), AppNameUtil.BLYNK);
+        appClient.login("test1@test.com", "1", "Android", "1.10.4");
+        appClient.verifyResult(ok(2));
     }
 
     @Test
@@ -267,8 +254,10 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
 
         String username = incrementAndGetUserName();
 
+        //the app cannot register (NOT_ALLOWED): the user is created on the server, as from the admin panel
+        holder.userDao.add(username, SHA256Util.makeHash("1", username), AppNameUtil.BLYNK);
         appClient.register(username, "1", AppNameUtil.BLYNK);
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
 
         appClient.login(username, "1", "Android", "RC13");
         appClient.verifyResult(ok(2));
@@ -332,8 +321,10 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
 
         String username = incrementAndGetUserName();
 
+        //the app cannot register (NOT_ALLOWED): the user is created on the server, as from the admin panel
+        holder.userDao.add(username, SHA256Util.makeHash("1", username), AppNameUtil.BLYNK);
         appClient.register(username, "1", AppNameUtil.BLYNK);
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
 
         appClient.login(username, "1", "Android", "RC13");
         appClient.verifyResult(ok(2));
@@ -372,23 +363,15 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
     }
 
     @Test
-    public void doNotAllowUsersWithQuestionMark() throws Exception {
-        TestAppClient appClient = new TestAppClient(properties);
-
-        appClient.start();
-
-        appClient.register("te?st@test.com", "1", AppNameUtil.BLYNK);
-        appClient.verifyResult(illegalCommand(1));
-    }
-
-    @Test
     public void createDashWithDevices() throws Exception {
         TestAppClient appClient = new TestAppClient(properties);
 
         appClient.start();
 
+        //the app cannot register (NOT_ALLOWED): the user is created on the server, as from the admin panel
+        holder.userDao.add("test@test.com", SHA256Util.makeHash("1", "test@test.com"), AppNameUtil.BLYNK);
         appClient.register("test@test.com", "1", AppNameUtil.BLYNK);
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
 
         appClient.login("test@test.com", "1", "Android", "RC13");
         appClient.verifyResult(ok(2));
@@ -420,8 +403,10 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
 
         appClient.start();
 
+        //an account of another app (published apps are gone): it can exist, nobody can register it
+        holder.userDao.add(getUserName(), SHA256Util.makeHash("1", getUserName()), "MyApp");
         appClient.register(getUserName(), "1", "MyApp");
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
 
         appClient.login(getUserName(), "1", "Android", "1.13.3", "MyApp");
         appClient.verifyResult(ok(2));
@@ -531,8 +516,9 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
 
         appClient.start();
 
+        holder.userDao.add("test@test.com", SHA256Util.makeHash("1", "test@test.com"), "MyApp");
         appClient.register("test@test.com", "1", "MyApp");
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
 
         appClient.login("test@test.com", "1", "Android", "1.13.3", "MyApp");
         appClient.verifyResult(ok(2));
@@ -1510,21 +1496,18 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
                                 "Ignoring this notice may affect your projects.")));
     }
 
+    //allow.store.ip=false in the test configuration
     @Test
-    public void newUserReceivesGrettingEmailAndNoIPLogged() throws Exception {
+    public void newUserHasNoIPLogged() throws Exception {
         TestAppClient appClient1 = new TestAppClient(properties);
         appClient1.start();
 
-        appClient1.register("test@blynk.cc", "a", "Blynk");
-        appClient1.verifyResult(ok(1));
-
+        holder.userDao.add("test@blynk.cc", SHA256Util.makeHash("a", "test@blynk.cc"), "Blynk");
         User user = holder.userDao.getByName("test@blynk.cc", "Blynk");
         assertNull(user.lastLoggedIP);
 
-        verify(holder.mailWrapper).sendHtml(eq("test@blynk.cc"), eq("Welcome to TinkerBlink Server"), contains("your account on this server is ready."));
-
         appClient1.login("test@blynk.cc", "a");
-        appClient1.verifyResult(ok(2));
+        appClient1.verifyResult(ok(1));
 
         user = holder.userDao.getByName("test@blynk.cc", "Blynk");
         assertNull(user.lastLoggedIP);

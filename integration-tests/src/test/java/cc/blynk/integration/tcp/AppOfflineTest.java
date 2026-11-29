@@ -3,7 +3,6 @@ package cc.blynk.integration.tcp;
 import cc.blynk.integration.BaseTest;
 import cc.blynk.integration.TestUtil;
 import cc.blynk.integration.model.tcp.ClientPair;
-import cc.blynk.server.Holder;
 import cc.blynk.server.servers.BaseServer;
 import cc.blynk.server.servers.application.MobileAndHttpsServer;
 import cc.blynk.server.servers.hardware.HardwareAndHttpAPIServer;
@@ -33,7 +32,10 @@ public class AppOfflineTest extends BaseTest {
     @Before
     public void init() throws Exception {
         properties.setProperty("app.socket.idle.timeout", "1");
-        Holder holder = createDefaultHolder(properties, "no-db.properties");
+        //a holder with the short idle timeout replaces the one of BaseTest: the user of the test is
+        //created in the holder the servers use
+        holder.close();
+        holder = createDefaultHolder(properties, "no-db.properties");
         this.hardwareServer = new HardwareAndHttpAPIServer(holder).start();
         this.appServer = new MobileAndHttpsServer(holder).start();
 

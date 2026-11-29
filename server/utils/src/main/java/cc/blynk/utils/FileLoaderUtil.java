@@ -56,10 +56,6 @@ public final class FileLoaderUtil {
         return readFileAsString("static/reset/enterNewPassword.html");
     }
 
-    public static String readRegisterEmailTemplate() {
-        return readFileAsString("static/register-email.html");
-    }
-
     public static String readReportEmailTemplate() {
         return readFileAsString("static/report-email.html");
     }

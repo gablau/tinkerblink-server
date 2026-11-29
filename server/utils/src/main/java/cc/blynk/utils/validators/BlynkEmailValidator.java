@@ -4,6 +4,7 @@ package cc.blynk.utils.validators;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 09.03.17.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class BlynkEmailValidator {
 
@@ -13,6 +14,9 @@ public final class BlynkEmailValidator {
     public static boolean isNotValidEmail(String email) {
         return email == null || email.isEmpty() || email.length() > 255
                 || email.contains("?") || !email.contains("@")
+                //the email is part of the file names of the user (profile, reporting folder): no path
+                //separators, and no quoted local part either
+                || email.contains("/") || email.contains("\\") || email.contains("\"")
                 || !EmailValidator.getInstance().isValid(email);
     }
 

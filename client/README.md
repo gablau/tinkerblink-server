@@ -31,7 +31,7 @@ server certificate. Log in with the plain password: the client sends its hash, a
     	loadprofilegzipped
 
 Server answers are printed as they arrive (`responseCode=OK`, `USER_NOT_AUTHENTICATED`…).
-`register email password Blynk` works the same way, when `allow.registration=true`.
+`register email password Blynk` gets `NOT_ALLOWED`: accounts are created from the admin panel.
 The integration tests use `TestAppClient` in `integration-tests`.
 
 ## Hardware Commands

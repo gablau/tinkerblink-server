@@ -8,6 +8,7 @@ import cc.blynk.server.core.model.device.BoardType;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.protocol.model.messages.ResponseMessage;
 import cc.blynk.server.core.protocol.model.messages.common.HardwareMessage;
+import cc.blynk.utils.SHA256Util;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -71,19 +72,19 @@ public class MultiAppTest extends SingleServerInstancePerTest {
     }
 
     private String workflowForUser(TestAppClient appClient, String email, String pass, String appName) throws Exception{
-        appClient.register(email, pass, appName);
-        verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(ok(1)));
+        //accounts of other apps can no longer be registered, but the existing ones keep working
+        holder.userDao.add(email, SHA256Util.makeHash(pass, email), appName);
         appClient.login(email, pass, "Android", "1.10.4", appName);
         //we should wait until login finished. Only after that we can send commands
-        verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(ok(2)));
+        verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(ok(1)));
 
         DashBoard dash = new DashBoard();
         dash.id = 1;
         dash.name = "test";
         appClient.createDash(dash);
-        verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(ok(3)));
+        verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(ok(2)));
         appClient.activate(1);
-        verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(new ResponseMessage(4, DEVICE_NOT_IN_NETWORK)));
+        verify(appClient.responseMock, timeout(1000)).channelRead(any(), eq(new ResponseMessage(3, DEVICE_NOT_IN_NETWORK)));
 
         appClient.waitForPendingMessages();
         appClient.reset();

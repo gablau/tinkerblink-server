@@ -580,7 +580,6 @@ public class AdminApiLogic extends BaseHttpHandler {
                 devices,
                 OpenSsl.isAvailable(),
                 Epoll.isAvailable(),
-                props.isRegistrationAllowed(),
                 ntfyUrl != null && !ntfyUrl.isBlank(),
                 props.isDBEnabled()));
     }

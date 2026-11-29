@@ -58,7 +58,6 @@ export interface ServerStatus {
   devicesConnected: number;
   nativeTls: boolean;
   nativeTransport: boolean;
-  registrationAllowed: boolean;
   pushConfigured: boolean;
   databaseEnabled: boolean;
 }

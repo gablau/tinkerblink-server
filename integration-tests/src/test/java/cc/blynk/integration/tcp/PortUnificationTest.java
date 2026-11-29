@@ -6,10 +6,12 @@ import cc.blynk.integration.model.tcp.TestHardClient;
 import cc.blynk.server.core.model.device.BoardType;
 import cc.blynk.server.core.model.device.Device;
 import cc.blynk.utils.AppNameUtil;
+import cc.blynk.utils.SHA256Util;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import static cc.blynk.integration.TestUtil.notAllowed;
 import static cc.blynk.integration.TestUtil.ok;
 import static org.junit.Assert.assertNotNull;
 
@@ -28,9 +30,12 @@ public class PortUnificationTest extends SingleServerInstancePerTest {
         TestAppClient appClient = new TestAppClient("localhost", appPort, properties);
         appClient.start();
 
-        appClient.register(incrementAndGetUserName(), "1", AppNameUtil.BLYNK);
+        //the app cannot register (NOT_ALLOWED): the user is created on the server, as from the admin panel
+        String user = incrementAndGetUserName();
+        holder.userDao.add(user, SHA256Util.makeHash("1", user), AppNameUtil.BLYNK);
+        appClient.register(user, "1", AppNameUtil.BLYNK);
         appClient.login(getUserName(), "1", "Android", "1.10.4");
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
         appClient.verifyResult(ok(2));
     }
 
@@ -40,14 +45,17 @@ public class PortUnificationTest extends SingleServerInstancePerTest {
         TestAppClient appClient = new TestAppClient("localhost", appPort, properties);
         appClient.start();
 
-        appClient.register(incrementAndGetUserName(), "1", AppNameUtil.BLYNK);
+        //the app cannot register (NOT_ALLOWED): the user is created on the server, as from the admin panel
+        String user = incrementAndGetUserName();
+        holder.userDao.add(user, SHA256Util.makeHash("1", user), AppNameUtil.BLYNK);
+        appClient.register(user, "1", AppNameUtil.BLYNK);
         appClient.login(getUserName(), "1", "Android", "1.10.4");
         appClient.createDash("{\"id\":1, \"createdAt\":1, \"name\":\"test board\"}");
 
         Device device1 = new Device(1, "My Device", BoardType.ESP8266);
         appClient.createDevice(1, device1);
 
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
         appClient.verifyResult(ok(2));
         appClient.verifyResult(ok(3));
 

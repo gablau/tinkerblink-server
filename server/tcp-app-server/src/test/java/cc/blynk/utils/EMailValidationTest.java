@@ -10,6 +10,8 @@ import static org.junit.Assert.assertTrue;
  * User: ddumanskiy
  * Date: 8/11/13
  * Time: 6:43 PM
+ *
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class EMailValidationTest {
 
@@ -59,7 +61,12 @@ public class EMailValidationTest {
                 "mmmm.@gmail.com",
                 "mmmm@mmmm@gmail.com",
                 "ji?pui@gmail.com",
-                "bla@bla"
+                "bla@bla",
+                //they end up in file names
+                "a/b@gmail.com",
+                "../../x@gmail.com",
+                "a\\b@gmail.com",
+                "\"../x\"@gmail.com"
         };
 
         for (String email : mailList) {

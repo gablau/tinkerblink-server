@@ -10,6 +10,7 @@ import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.widgets.notifications.Notification;
 import cc.blynk.server.notifications.push.enums.Priority;
 import cc.blynk.utils.AppNameUtil;
+import cc.blynk.utils.SHA256Util;
 import io.netty.channel.ChannelFuture;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -58,8 +59,10 @@ public class NotificationsLogicTest extends SingleServerInstancePerTest {
 
         appClient.start();
 
+        //the app cannot register (NOT_ALLOWED): the user is created on the server, as from the admin panel
+        holder.userDao.add("test@test.com", SHA256Util.makeHash("1", "test@test.com"), AppNameUtil.BLYNK);
         appClient.register("test@test.com", "1", AppNameUtil.BLYNK);
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
 
         appClient.login("test@test.com", "1", "Android", "RC13");
         appClient.verifyResult(ok(2));

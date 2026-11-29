@@ -4,7 +4,6 @@ import cc.blynk.utils.properties.ServerProperties;
 
 import static cc.blynk.utils.FileLoaderUtil.readAppResetEmailConfirmationTemplateAsString;
 import static cc.blynk.utils.FileLoaderUtil.readAppResetEmailTemplateAsString;
-import static cc.blynk.utils.FileLoaderUtil.readRegisterEmailTemplate;
 import static cc.blynk.utils.FileLoaderUtil.readResetPassLandingTemplateAsString;
 import static cc.blynk.utils.FileLoaderUtil.readTemplateIdMailBody;
 import static cc.blynk.utils.FileLoaderUtil.readTokenMailBody;
@@ -23,7 +22,6 @@ public class TextHolder {
     public final String resetPassLandingTemplate;
     public final String appResetEmailTemplate;
     public final String appResetEmailConfirmationTemplate;
-    public final String registerEmailTemplate;
 
     TextHolder(ServerProperties serverProperties) {
         this.tokenBody = readTokenMailBody();
@@ -32,6 +30,5 @@ public class TextHolder {
         this.resetPassLandingTemplate = readResetPassLandingTemplateAsString();
         this.appResetEmailTemplate = readAppResetEmailTemplateAsString();
         this.appResetEmailConfirmationTemplate = readAppResetEmailConfirmationTemplateAsString();
-        this.registerEmailTemplate = readRegisterEmailTemplate();
     }
 }

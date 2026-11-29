@@ -186,8 +186,7 @@ Answer: the created user, in the `GET /users` format.
 
 `400` errors: invalid email, password too short, user already exists.
 
-It works with registration closed too (`allow.registration=false`): it is the intended way to
-create accounts.
+It is the only way to create accounts: the app cannot register them.
 
 ### PUT /users/{email}/password
 
@@ -467,7 +466,6 @@ project and id. Used by the panel's devices page (`#/devices`).
   "devicesConnected": 4,
   "nativeTls": true,
   "nativeTransport": true,
-  "registrationAllowed": false,
   "pushConfigured": true,
   "databaseEnabled": false
 }
@@ -480,7 +478,6 @@ project and id. Used by the panel's devices page (`#/devices`).
 | `devicesConnected` | open device connections |
 | `nativeTls` | TLS with OpenSSL (BoringSSL): required for ESP8266 devices over TLS |
 | `nativeTransport` | Linux epoll transport (`false` on Windows and macOS) |
-| `registrationAllowed` | value of `allow.registration` |
 | `pushConfigured` | `ntfy.url` is set |
 | `databaseEnabled` | value of `enable.db` |
 
@@ -492,7 +489,7 @@ sorted by name. Read only: the panel no longer changes the configuration.
 ```json
 [
   { "name": "admin.pass", "value": "********", "masked": true },
-  { "name": "allow.registration", "value": "false", "masked": false },
+  { "name": "login.attempts.max", "value": "5", "masked": false },
   { "name": "ntfy.token", "value": "", "masked": true }
 ]
 ```

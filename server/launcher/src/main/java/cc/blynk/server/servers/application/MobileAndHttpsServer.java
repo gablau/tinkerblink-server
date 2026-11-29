@@ -78,7 +78,7 @@ public class MobileAndHttpsServer extends BaseServer {
                 holder.props.getIntProperty("https.port"), holder.transportTypeHolder);
 
         var appChannelStateHandler = new MobileChannelStateHandler(holder.sessionDao);
-        var registerHandler = new MobileRegisterHandler(holder);
+        var registerHandler = new MobileRegisterHandler();
         MobileLoginHandler appLoginHandler = new MobileLoginHandler(holder);
         var appShareLoginHandler = new MobileShareLoginHandler(holder);
         var userNotLoggedHandler = new UserNotLoggedHandler();

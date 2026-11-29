@@ -131,14 +131,12 @@ public final class AdminDto {
         public final int devicesConnected;
         public final boolean nativeTls;
         public final boolean nativeTransport;
-        public final boolean registrationAllowed;
         public final boolean pushConfigured;
         public final boolean databaseEnabled;
 
         ServerStatus(String version, String javaVersion, long startedAt, long uptimeMillis, long memoryUsedBytes,
                      long memoryMaxBytes, int users, int appsConnected, int devicesConnected, boolean nativeTls,
-                     boolean nativeTransport, boolean registrationAllowed, boolean pushConfigured,
-                     boolean databaseEnabled) {
+                     boolean nativeTransport, boolean pushConfigured, boolean databaseEnabled) {
             this.version = version;
             this.javaVersion = javaVersion;
             this.startedAt = startedAt;
@@ -150,7 +148,6 @@ public final class AdminDto {
             this.devicesConnected = devicesConnected;
             this.nativeTls = nativeTls;
             this.nativeTransport = nativeTransport;
-            this.registrationAllowed = registrationAllowed;
             this.pushConfigured = pushConfigured;
             this.databaseEnabled = databaseEnabled;
         }

@@ -57,7 +57,7 @@ still get an answer:
 
 | Command | Answer |
 |---|---|
-| `REGISTER` while registration is closed (`allow.registration=false`, the default) | `NOT_ALLOWED` |
+| `REGISTER` (accounts are created from the admin panel) | `NOT_ALLOWED` |
 | `LOGIN` with app name `facebook` | `NOT_ALLOWED` |
 | `GET_ENERGY` | always `1000000` (energy is no longer checked or spent) |
 | `ADD_ENERGY`, `REDEEM` | `NOT_ALLOWED` |

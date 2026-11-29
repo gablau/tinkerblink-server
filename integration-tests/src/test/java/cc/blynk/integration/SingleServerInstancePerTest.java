@@ -106,7 +106,7 @@ public abstract class SingleServerInstancePerTest extends CounterBase {
     }
 
     public ClientPair initAppAndHardPair() throws Exception {
-        return TestUtil.initAppAndHardPair("localhost",
+        return TestUtil.initAppAndHardPair(holder, "localhost",
                 properties.getHttpsPort(), properties.getHttpPort(),
                 getUserName(), "1", changeProfileTo(), properties, 10000);
     }

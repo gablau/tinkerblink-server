@@ -20,7 +20,7 @@ public class AdminApiLogicTest {
             assertTrue(name, AdminApiLogic.isSecret(name));
         }
         for (String name : new String[] {"reset.password.url", "server.ssl.key", "ntfy.user", "ntfy.topic",
-                "allow.registration", "admin.email", "trusted.proxies", "login.attempts.max"}) {
+                "allow.store.ip", "admin.email", "trusted.proxies", "login.attempts.max"}) {
             assertFalse(name, AdminApiLogic.isSecret(name));
         }
     }

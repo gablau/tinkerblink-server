@@ -20,8 +20,8 @@ and the original app 2.27.34 works unchanged. Response codes mentioned below:
 
 ## Accounts and login
 
-- **Registration closed** by default: `REGISTER` answers `6` NOT_ALLOWED. Accounts are created by
-  the administrator from the admin panel. The app should show a clear message instead of a generic
+- **No registration**: `REGISTER` always answers `6` NOT_ALLOWED. Accounts are created by the
+  administrator from the admin panel. The app should show a clear message instead of a generic
   error.
 - **Wrong password**: `5` USER_NOT_AUTHENTICATED, as always.
 - **Too many failed logins**: after `login.attempts.max` failures (default 5) within

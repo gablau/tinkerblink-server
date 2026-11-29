@@ -121,9 +121,8 @@ empty (the default), it generates a random 24-character password. The admin URL,
 password are printed once on the console (standard output, not the log file): with systemd look
 in the journal, with Docker in `docker compose logs`.
 
-App registration is **closed by default** (`allow.registration=false`): the app gets
-`NOT_ALLOWED` when it tries to register. Create users from the admin panel, or set
-`allow.registration=true` for the time needed and then back to `false`.
+The app cannot register accounts: it gets `NOT_ALLOWED` when it tries. Create users from the
+admin panel.
 
 ## Admin panel
 
@@ -166,7 +165,6 @@ Settings are read in this order, each overriding the previous one:
 | Property | Default | Meaning |
 |---|---|---|
 | `server.host` | IP of `net.interface` | host name of the server, used in links and QR codes |
-| `allow.registration` | `false` | lets the app create accounts |
 | `login.attempts.max`, `login.block.minutes` | 5, 10 | failed logins (app, sharing, admin, OTA) after which the client address is blocked, and for how long |
 | `trusted.proxies` | empty | reverse proxies allowed to pass the client address in `X-Real-IP` / `X-Forwarded-For` (loopback is always trusted) |
 | `share.qr.host`, `share.qr.port` | `server.host`, `https.port` | address written in the QR codes of share links |
@@ -295,8 +293,8 @@ an nginx example, fail2ban and checks to run after the switch.
 - Back up the data folder and the old jar folder.
 - Keep your `server.properties`: properties of removed features (`hardware.mqtt.port`,
   `contact.email`, Twitter and GCM settings…) are ignored. Replace `restore.host` with
-  `reset.password.url`, and review `allowed.administrator.ips`, `allow.registration` and
-  `http.listen.address`.
+  `reset.password.url`, and review `allowed.administrator.ips` and `http.listen.address`
+  (`allow.registration` is gone: the app can no longer register accounts).
 - Start the new jar on the same data folder. The `.user` files stay readable by 0.41.17, so you
   can go back by starting the old jar again.
 

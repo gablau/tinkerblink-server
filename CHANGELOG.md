@@ -39,6 +39,12 @@ get an answer, so old clients don't break.
 - The jar also has the native epoll transport for Linux ARM64: the linux/arm64 Docker image and a
   64-bit Raspberry Pi use it instead of NIO, as Linux x86_64 already did.
 
+### Removed
+
+- Registration from the app: `REGISTER` always answers `NOT_ALLOWED` and accounts are created
+  from the admin panel. `allow.registration` and `hourly.registrations.limit` are gone, with the
+  welcome mail and the "Registration from the app" line of the Status page of the panel.
+
 ### Security
 
 - An app account could read any file the server can read, such as another user's `.user` file
@@ -65,6 +71,11 @@ get an answer, so old clients don't break.
   tokens (OTA requests, token mails at trace level) or the password hash of a refused
   registration. Messages of login, registration, sharing and password reset are written without
   their body at any level.
+- With registration open, the app name and the email of a new account became part of file names
+  without checks: an app name like `/../..` pointed the reporting folder of the user at the data
+  folder, where the weekly cleanup could delete the `.user` files. Registration from the app is
+  gone (see Removed), and emails with `/`, `\` or quotes are refused everywhere, the admin panel
+  included. Also in the upstream server up to 0.41.17.
 - `/{token}/email` and `/{token}/notify` of the HTTP API follow the limits of the firmware
   commands: one mail and one push per device every `notifications.frequency.user.quota.limit`
   seconds, the daily mail limit of the user, and a single valid recipient (the one of the Email

@@ -335,7 +335,7 @@ public class AdminApiTest extends BaseTest {
         JsonNode entries = config.json();
         assertEquals("********", find(entries, "name", "server.ssl.key.pass").get("value").asText());
         assertTrue(find(entries, "name", "server.ssl.key.pass").get("masked").asBoolean());
-        assertEquals("true", find(entries, "name", "allow.registration").get("value").asText());
+        assertEquals("100000", find(entries, "name", "login.attempts.max").get("value").asText());
     }
 
     @Test

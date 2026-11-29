@@ -163,7 +163,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build  
 
 ```bash
 dbstart.cmd                       # test Postgres on 55432 (needed by the DB tests)
-mvn test                          # ~1.5 min: 821 tests, 0 failed, 2 skipped, plus 47 of the admin panel (JDK 21, 2026-11-29)
+mvn test                          # ~1.5 min: 827 tests, 0 failed, 2 skipped, plus 47 of the admin panel (JDK 21, 2026-11-29)
 mvn test -pl server/core -am -Dtest=TestName -DfailIfNoTests=false     # a single test
 dbstop.cmd
 ```
@@ -193,9 +193,11 @@ dbstop.cmd
   - only `CloneWorkFlowTest` uses the test Postgres.
 - A local test server must not listen on the test ports (10443–10943, 18080–18580 with
   6 forks) while the suite runs, or the integration tests fail with `BindException`.
-- The test configuration (`integration-tests/src/test/resources/server.properties`) opens
-  registration and raises `login.attempts.max`: the tests register users and try wrong passwords
-  all the time. Tests that check closed registration and login blocking change the
+- The app cannot register accounts: the tests create their users on the server
+  (`holder.userDao.add`, as `TestUtil.initAppAndHardPair` does); where a test used to register,
+  a `ping` takes the message id of the registration. The test configuration
+  (`integration-tests/src/test/resources/server.properties`) raises `login.attempts.max`: the
+  tests try wrong passwords all the time. Tests that check login blocking change the
   `holder.props` properties on the fly and restore them in a `finally`.
 - Rules against timing failures (each one fixed a test that failed now and then under load):
   - workers of the holder run through `SingleServerInstancePerTest`: `startTimerWorker()` (aligned

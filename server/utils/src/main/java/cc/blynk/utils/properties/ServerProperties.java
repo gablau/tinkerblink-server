@@ -59,11 +59,6 @@ public class ServerProperties extends BaseProperties {
         return getProperty("region", "local");
     }
 
-    //new users can register from the app only when allow.registration=true (default false)
-    public boolean isRegistrationAllowed() {
-        return getBoolProperty("allow.registration");
-    }
-
     public String getNtfyUrl() {
         return getProperty("ntfy.url");
     }

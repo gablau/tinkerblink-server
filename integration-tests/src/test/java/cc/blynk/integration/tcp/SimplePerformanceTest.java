@@ -80,7 +80,7 @@ public class SimplePerformanceTest extends SingleServerInstancePerTest {
         TestAppClient appClient = new TestAppClient(host, appPort, properties, sharedNioEventLoopGroup);
         TestHardClient hardClient = new TestHardClient(host, hardPort, sharedNioEventLoopGroup);
 
-        return TestUtil.initAppAndHardPair(appClient, hardClient, user, pass, jsonProfile, 10000);
+        return TestUtil.initAppAndHardPair(holder, appClient, hardClient, user, pass, jsonProfile, 10000);
     }
 
 }

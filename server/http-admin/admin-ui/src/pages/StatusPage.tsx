@@ -53,8 +53,6 @@ export function StatusPage() {
               </dd>
               <dt>Native transport (epoll)</dt>
               <dd><YesNo value={s.nativeTransport} yes="active" no="no (NIO)" /></dd>
-              <dt>Registration from the app</dt>
-              <dd><YesNo value={!s.registrationAllowed} yes="closed" no="open" /></dd>
               <dt>Push notifications (ntfy)</dt>
               <dd><YesNo value={s.pushConfigured} yes="configured" no="not configured" /></dd>
               <dt>Database</dt>

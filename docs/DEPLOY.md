@@ -12,8 +12,8 @@ current server.
 - **Java 21 is required.** The new jar does not start on Java 11.
 - **Data format unchanged**: the `.user` files stay readable by 0.41.17, so you can roll back
   (step 8).
-- **Registration closed** (`allow.registration=false`): the app can no longer create accounts.
-  Create them from the Users page of the admin panel.
+- **No registration from the app**: the app can no longer create accounts (`allow.registration`
+  is gone). Create them from the Users page of the admin panel.
 - **Admin panel only from loopback and private networks**, stricter cookies and sessions.
 - **Failed logins limited**: after 5 failures within 10 minutes the address is blocked for 10
   minutes.
@@ -73,7 +73,7 @@ To check in the production file:
 | `allowed.administrator.ips` | if the current file has `0.0.0.0/0,::/0`, remove it or allow only the LAN, for instance `127.0.0.1,192.168.1.0/24` |
 | `trusted.proxies` | leave empty if nginx runs on the same machine (loopback is always trusted), otherwise the address of nginx |
 | `http.listen.address` | LAN address of the server, to keep port 8080 (tokens in clear) off the Internet |
-| `allow.registration` | leave `false` and create accounts from the admin panel; to let someone register from the app, set `true` temporarily, then back to `false` |
+| `allow.registration`, `hourly.registrations.limit` | remove: the app can no longer register accounts, create them from the admin panel |
 | `server.ssl.cert`, `server.ssl.key` | real certificate for port 9443 (for instance the Let's Encrypt one used by nginx) |
 | `ntfy.url`, `ntfy.token` (or `ntfy.user` + `ntfy.password`) | optional: push notifications through your private ntfy server |
 | `tls.log.handshakes` | `true` for the first days (see step 7) |

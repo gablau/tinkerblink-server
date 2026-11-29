@@ -10,6 +10,7 @@ import cc.blynk.server.core.model.device.Status;
 import cc.blynk.server.core.model.enums.PinType;
 import cc.blynk.server.core.protocol.model.messages.ResponseMessage;
 import cc.blynk.utils.AppNameUtil;
+import cc.blynk.utils.SHA256Util;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -379,8 +380,10 @@ public class BridgeWorkflowTest extends SingleServerInstancePerTest {
 
         appClient.start();
 
+        //the app cannot register (NOT_ALLOWED): the user is created on the server, as from the admin panel
+        holder.userDao.add("test@test.com", SHA256Util.makeHash("1", "test@test.com"), AppNameUtil.BLYNK);
         appClient.register("test@test.com", "1", AppNameUtil.BLYNK);
-        appClient.verifyResult(ok(1));
+        appClient.verifyResult(notAllowed(1));
 
         appClient.login("test@test.com", "1", "Android", "RC13");
         appClient.verifyResult(ok(2));
