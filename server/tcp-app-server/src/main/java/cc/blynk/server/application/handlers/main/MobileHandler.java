@@ -54,7 +54,6 @@ import cc.blynk.server.common.handlers.logic.PingLogic;
 import cc.blynk.server.core.model.auth.ProjectAssignment;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
 import cc.blynk.server.core.session.StateHolderBase;
-import cc.blynk.server.handlers.common.DeleteUserLogic;
 import io.netty.channel.ChannelHandlerContext;
 
 import static cc.blynk.server.core.protocol.enums.Command.ACTIVATE_DASHBOARD;
@@ -136,7 +135,6 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
     private MobileMailLogic mailLogic;
     private MobileGetProjectByClonedTokenLogic getProjectByCloneCodeLogic;
 
-    private final DeleteUserLogic deleteUserLogic;
 
     public MobileHandler(Holder holder, MobileStateHolder state) {
         super(StringMessage.class);
@@ -146,7 +144,6 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
         this.hardwareLogic = new MobileHardwareLogic(holder, state.user.email);
         this.assignedProjectLogic = new MobileAssignedProjectLogic(holder, hardwareLogic);
         this.mobileAddPushLogic = new MobileAddPushLogic(holder);
-        this.deleteUserLogic = new DeleteUserLogic(holder);
     }
 
     @Override
@@ -244,8 +241,10 @@ public class MobileHandler extends BaseSimpleChannelInboundHandler<StringMessage
                 MobileGetWidgetLogic.messageReceived(ctx, state, msg);
                 break;
 
+            //accounts are deleted only from the admin panel, which also closes the connections and drops
+            //the device tokens
             case DELETE_USER :
-                deleteUserLogic.messageReceived(ctx, state.user, msg);
+                ctx.writeAndFlush(notAllowed(msg.id), ctx.voidPromise());
                 break;
 
             case CREATE_TILE_TEMPLATE :

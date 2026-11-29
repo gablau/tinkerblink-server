@@ -51,6 +51,7 @@ and the original app 2.27.34 works unchanged. Response codes mentioned below:
 | `REDEEM`, `ADD_ENERGY` (purchases) | `6` NOT_ALLOWED |
 | exported apps: `CREATE_APP`, `UPDATE_APP`, `DELETE_APP`, `UPDATE_FACE`, `EMAIL_QR`, `GET_PROJECT_BY_TOKEN`, `ASSIGN_TOKEN` | `6` NOT_ALLOWED |
 | `LOAD_PROFILE_GZIPPED` with the preview of a published app | `6` NOT_ALLOWED |
+| `DELETE_USER` (delete the account from the app) | `6` NOT_ALLOWED: accounts are deleted from the admin panel |
 | `GET_SERVER` | answers with this same server (no more multi-server) |
 
 Twitter, SMS and MQTT were removed on the device side.

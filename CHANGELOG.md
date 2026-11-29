@@ -41,17 +41,18 @@ get an answer, so old clients don't break.
 
 ### Security
 
-Both problems are also in the upstream server up to 0.41.17 and in 0.50.0 and 0.51.0.
-
 - An app account could read any file the server can read, such as another user's `.user` file
   (password hash, device tokens) or `server.properties`: the clone code of
   `GET_PROJECT_BY_CLONE_CODE` became a file name without checks when the database is off. Only
   the codes the server generates are accepted now, and the file must be inside the `clone`
-  folder.
+  folder. Also in the upstream server up to 0.41.17.
 - A share token or a personal share link gave access to every project of the owner, not only
   the shared one: loading another project, its devices, values and charts, and sending commands
   to it with a link that has control. Commands for any other project are refused now
-  (`NOT_ALLOWED`).
+  (`NOT_ALLOWED`). Also in the upstream server up to 0.41.17 (share tokens).
+- Deleting the account from the app (`DELETE_USER`) answers `NOT_ALLOWED`: accounts are deleted
+  from the admin panel. Deleted from the app, an account left its device tokens working and its
+  devices connected until the server restarted. Also in the upstream server up to 0.41.17.
 
 ### Fixed
 

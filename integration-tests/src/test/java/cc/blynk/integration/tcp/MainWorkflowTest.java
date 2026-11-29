@@ -122,6 +122,17 @@ public class MainWorkflowTest extends SingleServerInstancePerTest {
         }
     }
 
+    //accounts are deleted only from the admin panel
+    @Test
+    public void deleteAccountFromTheAppIsRefused() throws Exception {
+        clientPair.appClient.send("deleteUser");
+        clientPair.appClient.verifyResult(notAllowed(1));
+        assertNotNull(holder.userDao.getByName(getUserName(), AppNameUtil.BLYNK));
+
+        clientPair.hardwareClient.send("ping");
+        clientPair.hardwareClient.verifyResult(ok(1));
+    }
+
     @Test
     public void testResetEmail() throws Exception {
         String userName = getUserName();
