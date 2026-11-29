@@ -15,9 +15,9 @@ security, Java and code cleanup upgrade is in progress: plan, decisions and stat
 `.gitignore` and must never be committed, and the published docs must not link to it. Keep
 updating those notes there, in Italian.
 
-Related project: `C:\gitprivate\blynkLegacyApp` (new Expo app for this server). Its
-`docs/protocollo.md` and `docs/PIANO.md` describe the protocol as seen by the client and the
-shared decisions (for example notifications via ntfy).
+Related project: [TinkerBlink](https://github.com/gablau/tinkerblink), the new Expo app for this
+server. Its `docs/protocol.md` describes the protocol as seen by the client; the decisions shared
+with the app (for example notifications via ntfy) are in the owner's local notes.
 
 Working language with the user: Italian. Code, code comments, documentation, admin panel texts
 and commit messages: English (only the local notes in `docs-dev/` are in Italian).
@@ -32,8 +32,7 @@ and commit messages: English (only the local notes in `docs-dev/` are in Italian
 - Profile fields no longer used stay readable: after every model change run the round-trip test
   on the real files (see "Tests").
 - Device tokens, password hashes and URLs with credentials must never be printed or committed.
-  The real `.user` files live outside the repo (`C:\gitprivate\blynkLegacyApp\server-data\`):
-  always work on a copy.
+  The real `.user` files live outside the repo, in a private folder: always work on a copy.
 - The version changes only when the user asks to prepare a release (0.50.0 released on 2026-11-14,
   0.51.0 on 2026-11-28).
 
