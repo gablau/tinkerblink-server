@@ -40,6 +40,7 @@ import cc.blynk.server.core.model.widgets.others.rtc.RTC;
 import cc.blynk.server.core.model.widgets.ui.tiles.DeviceTiles;
 import cc.blynk.server.core.processors.EventorProcessor;
 import cc.blynk.server.core.protocol.exceptions.IllegalCommandBodyException;
+import cc.blynk.server.core.protocol.exceptions.QuotaLimitException;
 import cc.blynk.server.db.DBManager;
 import cc.blynk.server.notifications.mail.MailWrapper;
 import cc.blynk.server.notifications.push.NtfyWrapper;
@@ -47,6 +48,7 @@ import cc.blynk.utils.NumberUtil;
 import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.TokenGeneratorUtil;
 import cc.blynk.utils.http.MediaType;
+import cc.blynk.utils.validators.BlynkEmailValidator;
 import cc.blynk.utils.QRCodeUtil;
 import io.netty.channel.ChannelHandler;
 import io.netty.handler.codec.http.HttpResponse;
@@ -54,6 +56,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.AbstractMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static cc.blynk.core.http.Response.badRequest;
 import static cc.blynk.core.http.Response.ok;
@@ -92,6 +95,13 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
     private final String httpsPort;
     private final HttpCors cors;
 
+    //the HTTP API follows the limits of the firmware commands (Blynk.email, Blynk.notify): one mail and one
+    //push per device every notifications.frequency.user.quota.limit seconds, the daily mail limit of the user
+    //and a single valid recipient, the "to" of the Email widget first. A device token is enough to call them
+    private final long notificationPeriodLimit;
+    private final ConcurrentHashMap<String, Long> lastPush = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long> lastMail = new ConcurrentHashMap<>();
+
     public HttpAPILogic(Holder holder) {
         super(holder.tokenManager, holder.sessionDao, holder.stats, "");
         this.blockingIOProcessor = holder.blockingIOProcessor;
@@ -104,6 +114,7 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
         this.host = holder.props.host;
         this.httpsPort = holder.props.getHttpsPortAsString();
         this.cors = new HttpCors(holder.props.getProperty("http.cors.origins"));
+        this.notificationPeriodLimit = holder.limits.notificationPeriodLimitSec;
     }
 
     @Override
@@ -559,6 +570,10 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
             return badRequest("No notification widget.");
         }
 
+        if (quotaReached(lastPush, token)) {
+            return badRequest("Notification limit reached.");
+        }
+
         log.trace("Sending push for user {}, with message : '{}'.", user.email, message.body);
         notification.push(ntfyWrapper, message.body, dash);
 
@@ -600,10 +615,35 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
             return badRequest("Email body is wrong. Missing or empty fields 'to', 'subj'.");
         }
 
-        log.trace("Sending Mail for user {}, with message : '{}'.", tokenValue.user.email, message.subj);
-        mail(tokenValue.user.email, message.to, message.subj, message.title);
+        User user = tokenValue.user;
+        try {
+            user.checkDailyEmailLimit();
+        } catch (QuotaLimitException e) {
+            return badRequest("Daily email limit reached.");
+        }
+        String to = mail.to == null || mail.to.isEmpty() ? message.to : mail.to;
+        if (BlynkEmailValidator.isNotValidEmail(to)) {
+            return badRequest("Invalid email receiver.");
+        }
+        if (quotaReached(lastMail, token)) {
+            return badRequest("Notification limit reached.");
+        }
+
+        log.trace("Sending Mail for user {}, with message : '{}'.", user.email, message.subj);
+        mail(user.email, to, message.subj, message.title);
+        user.emailMessages++;
 
         return ok();
+    }
+
+    private boolean quotaReached(ConcurrentHashMap<String, Long> lastSent, String token) {
+        long now = System.currentTimeMillis();
+        Long previous = lastSent.get(token);
+        if (previous != null && now - previous < notificationPeriodLimit) {
+            return true;
+        }
+        lastSent.put(token, now);
+        return false;
     }
 
     private void mail(String email, String to, String subj, String body) {

@@ -65,6 +65,11 @@ get an answer, so old clients don't break.
   tokens (OTA requests, token mails at trace level) or the password hash of a refused
   registration. Messages of login, registration, sharing and password reset are written without
   their body at any level.
+- `/{token}/email` and `/{token}/notify` of the HTTP API follow the limits of the firmware
+  commands: one mail and one push per device every `notifications.frequency.user.quota.limit`
+  seconds, the daily mail limit of the user, and a single valid recipient (the one of the Email
+  widget first). Before, a device token was enough to send any number of mails to any number of
+  addresses. Also in the upstream server up to 0.41.17.
 - `POST /resetPassword` gives the same answer whether the account exists or not, and sends no
   new mail while a reset link of the same address is still valid (45 minutes): before, it told
   anyone which emails have an account and sent a mail at every request.
