@@ -13,6 +13,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import static cc.blynk.integration.TestUtil.b;
@@ -29,6 +30,7 @@ import static org.mockito.Mockito.verify;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 13.01.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class WebSocketTest extends BaseTest {
@@ -123,7 +125,11 @@ public class WebSocketTest extends BaseTest {
         clientPair.hardwareClient.send("hardware vw 4 3");
         verify(clientPair.appClient.responseMock, timeout(500)).channelRead(any(), eq(produce(1, HARDWARE, b("1-0 vw 4 3"))));
 
+        //the loop below sends "vw 4 1" with id 1 again: the device and the first web socket must not still
+        //count the one above
         clientPair.appClient.reset();
+        clientPair.hardwareClient.reset();
+        Mockito.reset(webSocketClient.responseMock);
         WebSocketClient webSocketClient2 = new WebSocketClient("localhost", tcpWebSocketPort, StringUtils.WEBSOCKETS_PATH, false);
         webSocketClient2.start();
         webSocketClient2.send("login " + clientPair.token);
