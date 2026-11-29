@@ -316,7 +316,7 @@ public class ReportingTest extends ReportingTestBase {
 
         report = clientPair.appClient.parseReportFromResponse(7);
         assertNotNull(report);
-        assertEquals(now + 86400_000, report.nextReportAt, 3000);
+        assertEquals((double) (now + 86400_000), report.nextReportAt, 3000);
 
         //report wit the same id is not allowed
         Report report6 = new Report(5, "DailyReport6",
