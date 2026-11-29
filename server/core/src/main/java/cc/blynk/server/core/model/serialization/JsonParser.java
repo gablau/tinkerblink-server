@@ -78,9 +78,6 @@ public final class JsonParser {
     public static final ObjectWriter restrictiveDashWriter = init()
             .writerFor(DashBoard.class).withView(View.PublicOnly.class);
 
-    private static final ObjectWriter restrictiveDashWriterForHttp = init()
-            .writerFor(DashBoard.class).withView(View.PublicOnly.class).withView(View.HttpAPIField.class);
-
     private static final ObjectWriter restrictiveProfileWriter = init()
             .writerFor(Profile.class).withView(View.PublicOnly.class);
 
@@ -177,10 +174,6 @@ public final class JsonParser {
 
     public static String toJsonRestrictiveDashboard(DashBoard dashBoard) {
         return toJson(restrictiveDashWriter, dashBoard);
-    }
-
-    public static String toJsonRestrictiveDashboardForHTTP(DashBoard dashBoard) {
-        return toJson(restrictiveDashWriterForHttp, dashBoard);
     }
 
     public static String toJson(Device device) {

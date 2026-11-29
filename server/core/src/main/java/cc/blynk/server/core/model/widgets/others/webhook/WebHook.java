@@ -2,7 +2,9 @@ package cc.blynk.server.core.model.widgets.others.webhook;
 
 import cc.blynk.server.core.model.enums.PinMode;
 import cc.blynk.server.core.model.enums.PinType;
+import cc.blynk.server.core.model.serialization.View;
 import cc.blynk.server.core.model.widgets.OnePinWidget;
+import com.fasterxml.jackson.annotation.JsonView;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 
@@ -14,13 +16,18 @@ import io.netty.channel.ChannelHandlerContext;
  */
 public class WebHook extends OnePinWidget {
 
+    //url, headers and body often hold secrets (a bot token in the url, an Authorization header): only
+    //the owner sees them, not shared accesses, assigned projects, clones or GET /{token}/project
+    @JsonView(View.Private.class)
     public String url;
 
     //GET is always default so we don't do null checks
     public SupportedWebhookMethod method = SupportedWebhookMethod.GET;
 
+    @JsonView(View.Private.class)
     public Header[] headers;
 
+    @JsonView(View.Private.class)
     public String body;
 
     public transient volatile int failureCounter = 0;

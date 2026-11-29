@@ -1,5 +1,12 @@
 package cc.blynk.server.core.model.serialization;
 
+/**
+ * Views of the JSON: PublicOnly for whoever is not the owner (shared accesses, assigned projects, clones,
+ * the HTTP API), which leaves out the fields marked Private.
+ *
+ * The Blynk Project.
+ * Modified by Gabriele Lauricella, 2026.
+ */
 public class View {
 
     /**
@@ -14,9 +21,6 @@ public class View {
      * that should not always be visible to the end users.
      */
     public static class Private {
-    }
-
-    public static class HttpAPIField {
     }
 
 }

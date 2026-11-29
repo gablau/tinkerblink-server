@@ -94,6 +94,11 @@ get an answer, so old clients don't break.
   random characters now, and the zips of the reports are deleted after
   `store.export.csv.report.days` like the exports (before, they were never deleted). Also in the
   upstream server up to 0.41.17.
+- The url, headers and body of the Webhook widgets (often a bot token or an `Authorization`
+  header) reached shared accesses, assigned projects, clones and `GET /{token}/project`; only the
+  owner gets them now. `GET /{token}/project` no longer shows the push tokens of the Notification
+  widget either. A cloned project arrives with its webhooks to configure again. Also in the
+  upstream server up to 0.41.17.
 - `mail.properties` requires STARTTLS by default (`mail.smtp.starttls.required=true`): whoever was
   in the middle could remove it and read the SMTP password in clear. A relay without TLS in the
   LAN needs `mail.smtp.starttls.required=false`.

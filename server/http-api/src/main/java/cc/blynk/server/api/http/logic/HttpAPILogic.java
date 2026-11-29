@@ -144,7 +144,8 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
             return badRequest("Invalid token.");
         }
 
-        return ok(JsonParser.toJsonRestrictiveDashboardForHTTP(tokenValue.dash));
+        //as for a shared access: no device tokens, push tokens or webhook secrets
+        return ok(JsonParser.toJsonRestrictiveDashboard(tokenValue.dash));
     }
 
     @GET

@@ -19,10 +19,10 @@ public class Notification extends NoPinWidget {
 
     private static final int MAX_PUSH_BODY_SIZE = 255;
 
-    @JsonView({View.Private.class, View.HttpAPIField.class})
+    @JsonView(View.Private.class)
     public volatile ConcurrentHashMap<String, String> androidTokens = new ConcurrentHashMap<>();
 
-    @JsonView({View.Private.class, View.HttpAPIField.class})
+    @JsonView(View.Private.class)
     public volatile ConcurrentHashMap<String, String> iOSTokens = new ConcurrentHashMap<>();
 
     public boolean notifyWhenOffline;
