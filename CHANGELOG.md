@@ -36,6 +36,8 @@ get an answer, so old clients don't break.
   as the password. It needs HTTPS, as the links in the reset mails already use.
 - `static/reset/site.css`, a 680 KB stylesheet of the old Blynk website that no page used, is no
   longer in the jar.
+- The jar also has the native epoll transport for Linux ARM64: the linux/arm64 Docker image and a
+  64-bit Raspberry Pi use it instead of NIO, as Linux x86_64 already did.
 
 ### Fixed
 

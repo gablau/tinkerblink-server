@@ -44,36 +44,6 @@
         <module>integration-tests</module>
     </modules>
 
-    <profiles>
-        <profile>
-            <id>win</id>
-            <activation>
-                <os>
-                    <family>Windows</family>
-                </os>
-            </activation>
-            <properties>
-                <script.extension>.bat</script.extension>
-                <!--Just to enable build under windows. EPOLL CODE SHOULD NOT BE USED UNDER WINDOWS-->
-                <epoll.os>linux-x86_64</epoll.os>
-            </properties>
-        </profile>
-
-        <profile>
-            <id>unix</id>
-            <activation>
-                <os>
-                    <family>unix</family>
-                </os>
-            </activation>
-            <properties>
-                <script.extension>.sh</script.extension>
-                <epoll.os>linux-x86_64</epoll.os>
-            </properties>
-        </profile>
-
-    </profiles>
-
     <build>
         <plugins>
             <plugin>
@@ -145,7 +115,6 @@
                 <directory>src/main/resources</directory>
                 <excludes>
                     <exclude>*.sql</exclude>
-                    <exclude>*.temp</exclude>
                 </excludes>
             </resource>
         </resources>
@@ -161,6 +130,7 @@
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
         <maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+        <maven-antrun-plugin.version>3.2.0</maven-antrun-plugin.version>
 
         <!-- dependencies -->
         <netty.version>4.2.18.Final</netty.version>

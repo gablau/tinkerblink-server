@@ -29,7 +29,6 @@
                                     <manifestEntries>
                                         <Main-Class>cc.blynk.client.ClientLauncher</Main-Class>
                                         <Build-Number>${project.version}</Build-Number>
-                                        <Build-By>Blynk Inc.</Build-By>
                                     </manifestEntries>
                                 </transformer>
                             </transformers>
