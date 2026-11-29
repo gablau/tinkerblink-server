@@ -2,7 +2,10 @@ package cc.blynk.integration.https;
 
 import cc.blynk.integration.BaseTest;
 import cc.blynk.integration.TestUtil;
+import cc.blynk.integration.model.tcp.TestAppClient;
+import cc.blynk.server.notifications.mail.QrHolder;
 import cc.blynk.server.servers.BaseServer;
+import cc.blynk.server.servers.application.MobileAndHttpsServer;
 import cc.blynk.server.servers.hardware.HardwareAndHttpAPIServer;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.SHA256Util;
@@ -27,6 +30,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static cc.blynk.integration.TestUtil.ok;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -35,6 +39,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.contains;
 import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
 /**
@@ -128,6 +133,45 @@ public class HttpResetPassTest extends BaseTest {
     }
 
     //from the mail to the new password: the page computes the hash itself and loads no external script
+    //behind nginx the links of the mails use reset.password.url, for the resets started from the web
+    //page and from the app
+    @Test
+    public void mailLinksUseTheConfiguredResetUrl() throws Exception {
+        httpServer.close();
+        properties.setProperty("reset.password.url", "https://iot.example.com/");
+        BaseServer appServer = null;
+        try {
+            httpServer = new HardwareAndHttpAPIServer(holder).start();
+            appServer = new MobileAndHttpsServer(holder).start();
+
+            HttpPost resetPassRequest = new HttpPost(httpServerUrl + "/resetPassword");
+            resetPassRequest.setEntity(new UrlEncodedFormEntity(List.of(
+                    new BasicNameValuePair("email", "dmitriy@blynk.cc"),
+                    new BasicNameValuePair("appName", AppNameUtil.BLYNK))));
+            try (CloseableHttpResponse response = httpclient.execute(resetPassRequest)) {
+                assertEquals(200, response.getStatusLine().getStatusCode());
+            }
+            ArgumentCaptor<String> mail = ArgumentCaptor.forClass(String.class);
+            verify(holder.mailWrapper).sendHtml(eq("dmitriy@blynk.cc"), any(), mail.capture());
+            assertTrue(mail.getValue(), mail.getValue().contains("https://iot.example.com/landing?token="));
+
+            String appUser = "reset-from-app@example.com";
+            holder.userDao.add(appUser, SHA256Util.makeHash("1", appUser), AppNameUtil.BLYNK);
+            TestAppClient app = new TestAppClient(properties);
+            app.start();
+            app.send("resetPass start " + appUser + " " + AppNameUtil.BLYNK);
+            app.verifyResult(ok(1));
+            app.stop();
+            verify(holder.mailWrapper, timeout(1000)).sendWithAttachment(eq(appUser), any(),
+                    contains("https://iot.example.com/restore?token="), any(QrHolder.class));
+        } finally {
+            properties.remove("reset.password.url");
+            if (appServer != null) {
+                appServer.close();
+            }
+        }
+    }
+
     @Test
     public void resetFromTheMailLink() throws Exception {
         String email = "dmitriy@blynk.cc";

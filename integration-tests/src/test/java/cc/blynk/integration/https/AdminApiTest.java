@@ -530,6 +530,104 @@ public class AdminApiTest extends BaseTest {
         throw new AssertionError("No element with " + field + "=" + value + " in " + array);
     }
 
+    //the apps of the viewer are disconnected by a new or removed assignment: they reconnect and load
+    //the profile with or without the project
+    @Test
+    public void assignmentsReconnectTheAppsOfTheViewer() throws Exception {
+        login();
+        String owner = getUserName();
+        String viewer = "viewer-app@example.com";
+        holder.userDao.add(viewer, SHA256Util.makeHash("viewer-pass", viewer), AppNameUtil.BLYNK);
+        TestAppClient viewerApp = viewerApp(viewer);
+        viewerApp.send("loadProfileGzipped");
+        assertEquals(0, viewerApp.parseProfile(2).dashBoards.length);
+
+        String assign = "{\"viewer\":\"%s\",\"owner\":\"%s\",\"dashId\":1,\"control\":false}";
+        assertEquals(200, call(json(new HttpPost(api + "/assignments"), String.format(assign, viewer, owner))).status);
+        waitClosed(viewerApp);
+        viewerApp = viewerApp(viewer);
+        viewerApp.send("loadProfileGzipped");
+        assertEquals("My Dashboard", viewerApp.parseProfile(2).dashBoards[0].name);
+
+        //another owner with a project 1: the viewer already has a project with that id
+        String other = "other-owner@example.com";
+        holder.userDao.add(other, SHA256Util.makeHash("other-pass", other), AppNameUtil.BLYNK);
+        DashBoard dash = new DashBoard();
+        dash.id = 1;
+        holder.userDao.getByName(other, AppNameUtil.BLYNK).profile.dashBoards = new DashBoard[] {dash};
+        assertEquals(400, call(json(new HttpPost(api + "/assignments"), String.format(assign, viewer, other))).status);
+        assertFalse(viewerApp.isClosed());
+
+        assertEquals(200, call(csrf(new HttpDelete(api + "/assignments/" + viewer + "/" + owner + "/1"))).status);
+        waitClosed(viewerApp);
+        viewerApp = viewerApp(viewer);
+        viewerApp.send("loadProfileGzipped");
+        assertEquals(0, viewerApp.parseProfile(2).dashBoards.length);
+        viewerApp.stop();
+    }
+
+    private TestAppClient viewerApp(String viewer) throws Exception {
+        TestAppClient app = new TestAppClient(properties);
+        app.start();
+        app.login(viewer, "viewer-pass", "Android", "2.27.34");
+        app.verifyResult(ok(1));
+        return app;
+    }
+
+    //a deleted user takes away the projects assigned to others and the personal links: their apps are
+    //disconnected
+    @Test
+    public void deletingTheOwnerEndsItsAssignmentsAndLinks() throws Exception {
+        login();
+        String owner = getUserName();
+        String viewer = "viewer-of-deleted@example.com";
+        holder.userDao.add(viewer, SHA256Util.makeHash("viewer-pass", viewer), AppNameUtil.BLYNK);
+        assertEquals(200, call(json(new HttpPost(api + "/assignments"),
+                "{\"viewer\":\"" + viewer + "\",\"owner\":\"" + owner + "\",\"dashId\":1,\"control\":true}")).status);
+        Answer link = call(json(new HttpPost(api + "/sharelinks"),
+                "{\"owner\":\"" + owner + "\",\"dashId\":1,\"name\":\"Mamma\",\"control\":true}"));
+        String token = link.json().get("token").asText();
+
+        TestAppClient viewerApp = viewerApp(viewer);
+        TestAppClient linkApp = new TestAppClient(properties);
+        linkApp.start();
+        linkApp.send("shareLogin " + owner + " " + token + " Android 24");
+        linkApp.verifyResult(ok(1));
+
+        assertEquals(200, call(csrf(new HttpDelete(api + "/users/" + owner))).status);
+        waitClosed(viewerApp);
+        waitClosed(linkApp);
+        assertEquals(0, call(new HttpGet(api + "/assignments")).json().size());
+        assertEquals(0, call(new HttpGet(api + "/sharelinks")).json().size());
+
+        //the viewer itself is still there, without the project
+        viewerApp = viewerApp(viewer);
+        viewerApp.send("loadProfileGzipped");
+        assertEquals(0, viewerApp.parseProfile(2).dashBoards.length);
+        viewerApp.stop();
+    }
+
+    @Test
+    public void refusalsOfUnknownUsersLinksAndNames() throws Exception {
+        login();
+        String user = getUserName();
+        assertEquals(404, call(new HttpGet(api + "/users/nobody@example.com/projects")).status);
+        assertEquals(404, call(new HttpGet(api + "/users/nobody@example.com/projects/1/devices/0/token")).status);
+        assertEquals(404, call(csrf(new HttpPost(api + "/users/nobody@example.com/projects/1/devices/0/token")))
+                .status);
+        assertEquals(404, call(json(new HttpPut(api + "/users/nobody@example.com/superadmin"),
+                "{\"isSuperAdmin\":true}")).status);
+        assertEquals(404, call(new HttpGet(api + "/sharelinks/no-such-token/qr")).status);
+        assertEquals(404, call(csrf(new HttpDelete(api + "/assignments/nobody@example.com/" + user + "/1"))).status);
+
+        String longName = "x".repeat(61);
+        assertEquals(400, call(json(new HttpPost(api + "/sharelinks"),
+                "{\"owner\":\"" + user + "\",\"dashId\":1,\"name\":\"" + longName + "\",\"control\":true}")).status);
+        assertEquals(200, call(json(new HttpPost(api + "/sharelinks"),
+                "{\"owner\":\"" + user + "\",\"dashId\":1,\"name\":\"" + longName.substring(1)
+                        + "\",\"control\":true}")).status);
+    }
+
     private static void waitClosed(cc.blynk.client.core.BaseClient client) throws InterruptedException {
         for (int i = 0; i < 100 && !client.isClosed(); i++) {
             Thread.sleep(50);

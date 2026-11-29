@@ -5,6 +5,7 @@ import cc.blynk.integration.model.tcp.TestAppClient;
 import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.Profile;
 import cc.blynk.server.core.model.auth.ProjectAssignment;
+import cc.blynk.server.core.model.auth.ShareLink;
 import cc.blynk.utils.AppNameUtil;
 import cc.blynk.utils.SHA256Util;
 import org.junit.After;
@@ -178,6 +179,93 @@ public class AssignedProjectsTest extends SingleServerInstancePerTest {
         viewerApp.send("loadProfileGzipped");
         Profile profile = viewerApp.parseProfile(1);
         assertEquals(1, profile.dashBoards.length);
+    }
+
+    //every command on the project that is not a read, a sync or (with control) a widget command: refused
+    //even with control, before its body is read, and the owner's project does not change
+    @Test
+    public void everyChangeOfTheProjectIsRefusedEvenWithControl() throws Exception {
+        String before = ownerDash().toString();
+        loginViewer(true);
+        String[] commands = {
+            "createDash {\"id\":1,\"name\":\"mine\"}", "updateDash {\"id\":1,\"name\":\"renamed\"}",
+            "deleteDash 1", "deleteEnhancedData 1", "export 1", "deleteDeviceData 1-0",
+            "createWidget 1", "updateWidget 1", "deleteWidget 1",
+            "createTemplate 1", "updateTemplate 1", "deleteTemplate 1", "updateSettings 1",
+            "createDevice 1", "updateDevice 1", "deleteDevice 1", "getDevice 1",
+            "createTag 1", "updateTag 1", "deleteTag 1", "getTags 1",
+            "refreshToken 1", "sharing 1 off", "getShareToken 1", "refreshShareToken 1", "getCloneCode 1",
+            "setProperty 1 4 label x", "hardwarebt 1 vw 1 1", "getProvisionToken 1", "email 1",
+            "createReport 1", "updateReport 1", "deleteReport 1", "exportReport 1"
+        };
+        for (int i = 0; i < commands.length; i++) {
+            viewerApp.send(commands[i]);
+            viewerApp.verifyResult(notAllowed(i + 1));
+        }
+        //the connection stays open
+        viewerApp.send("ping");
+        viewerApp.verifyResult(ok(commands.length + 1));
+        assertEquals(before, ownerDash().toString());
+        assertEquals(1, holder.projectAssignments.getAll().stream()
+                .filter(a -> a.viewer.equals(viewer)).count());
+    }
+
+    private DashBoard ownerDash() {
+        return holder.userDao.getByName(getUserName(), AppNameUtil.BLYNK).profile.getDashById(1);
+    }
+
+    //the viewer reads the owner's project: a change shows at the next load, without new assignments
+    @Test
+    public void changesOfTheOwnerShowAtTheNextLoad() throws Exception {
+        loginViewer(false);
+        clientPair.appClient.send("updateDash {\"id\":1,\"name\":\"Garden\"}");
+        clientPair.appClient.verifyResult(ok(1));
+
+        viewerApp.send("loadProfileGzipped");
+        Profile profile = viewerApp.parseProfile(1);
+        assertEquals("Garden", profile.dashBoards[0].name);
+    }
+
+    //deleting the project from the app ends its assignments and its personal links: the apps that use
+    //them are disconnected, and reconnect without the project
+    @Test
+    public void deletingTheProjectEndsAssignmentsAndLinks() throws Exception {
+        loginViewer(true);
+        String token = "link" + Integer.toHexString(getUserName().hashCode()) + "d";
+        holder.shareLinks.add(new ShareLink(token, getUserName(), 1, "Mamma", true, System.currentTimeMillis()));
+        TestAppClient linkApp = new TestAppClient(properties);
+        linkApp.start();
+        linkApp.send("shareLogin " + getUserName() + " " + token + " Android 24");
+        linkApp.verifyResult(ok(1));
+
+        clientPair.appClient.send("deleteDash 1");
+        clientPair.appClient.verifyResult(ok(1));
+
+        waitClosed(viewerApp);
+        waitClosed(linkApp);
+        assertTrue(holder.projectAssignments.getAll().stream().noneMatch(a -> a.viewer.equals(viewer)));
+        assertNull(holder.shareLinks.getByToken(token));
+
+        viewerApp = new TestAppClient(properties);
+        viewerApp.start();
+        viewerApp.login(viewer, "1", "Android", "2.27.34");
+        viewerApp.verifyResult(ok(1));
+        viewerApp.reset();
+        viewerApp.send("loadProfileGzipped");
+        assertEquals(0, viewerApp.parseProfile(1).dashBoards.length);
+
+        linkApp = new TestAppClient(properties);
+        linkApp.start();
+        linkApp.send("shareLogin " + getUserName() + " " + token + " Android 24");
+        linkApp.verifyResult(notAllowed(1));
+        linkApp.stop();
+    }
+
+    private static void waitClosed(TestAppClient client) throws InterruptedException {
+        for (int i = 0; i < 100 && !client.isClosed(); i++) {
+            Thread.sleep(50);
+        }
+        assertTrue("the connection is still open", client.isClosed());
     }
 
 }

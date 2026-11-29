@@ -29,6 +29,7 @@ public class ListenAddressTest extends BaseTest {
     private BaseServer appServer;
     private Holder serversHolder;
     private String httpPort;
+    private String httpsPort;
 
     @After
     public void shutdown() {
@@ -42,9 +43,32 @@ public class ListenAddressTest extends BaseTest {
             serversHolder.close();
         }
         properties.remove("http.listen.address");
+        properties.remove("listen.address");
         if (httpPort != null) {
             properties.setProperty("http.port", httpPort);
         }
+        if (httpsPort != null) {
+            properties.setProperty("https.port", httpsPort);
+        }
+    }
+
+    //listen.address binds the app port, and the plain port follows it when http.listen.address is
+    //empty
+    @Test
+    public void bothPortsBoundToListenAddress() throws Exception {
+        httpPort = properties.getProperty("http.port");
+        httpsPort = properties.getProperty("https.port");
+        properties.setProperty("http.port", String.valueOf(Integer.parseInt(httpPort) + OWN_PORT_SHIFT));
+        properties.setProperty("https.port", String.valueOf(Integer.parseInt(httpsPort) + OWN_PORT_SHIFT));
+        properties.setProperty("listen.address", "127.0.0.1");
+        serversHolder = createDefaultHolder(properties, "no-db.properties");
+        httpServer = new HardwareAndHttpAPIServer(serversHolder).start();
+        appServer = new MobileAndHttpsServer(serversHolder).start();
+
+        InetSocketAddress app = appServer.localAddress();
+        assertEquals("127.0.0.1", app.getAddress().getHostAddress());
+        assertEquals(properties.getHttpsPort(), app.getPort());
+        assertEquals("127.0.0.1", httpServer.localAddress().getAddress().getHostAddress());
     }
 
     @Test

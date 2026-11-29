@@ -4,7 +4,11 @@ import cc.blynk.integration.BaseTest;
 import cc.blynk.integration.TestUtil;
 import cc.blynk.server.api.http.pojo.EmailPojo;
 import cc.blynk.server.api.http.pojo.PushMessagePojo;
+import cc.blynk.server.core.model.DashBoard;
 import cc.blynk.server.core.model.serialization.JsonParser;
+import cc.blynk.server.core.model.widgets.Widget;
+import cc.blynk.server.core.model.widgets.notifications.Notification;
+import cc.blynk.server.notifications.push.enums.Priority;
 import cc.blynk.server.servers.BaseServer;
 import cc.blynk.server.servers.hardware.HardwareAndHttpAPIServer;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -19,8 +23,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.util.Arrays;
+
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.never;
@@ -30,7 +37,8 @@ import static org.mockito.Mockito.verify;
 
 /**
  * /{token}/email and /{token}/notify follow the limits of the firmware commands: a device token must not
- * be enough to send mails to anyone or to flood the pushes.
+ * be enough to send mails to anyone or to flood the pushes. /{token}/notify sends to ntfy the push of the
+ * project of the token, and refuses it without an active project with a Notification widget.
  *
  * Created by Gabriele Lauricella, 2026.
  */
@@ -87,6 +95,38 @@ public class HttpNotificationLimitsTest extends BaseTest {
 
         assertEquals("200 ", post("notify", new PushMessagePojo("hello")));
         assertEquals("400 Notification limit reached.", post("notify", new PushMessagePojo("hello")));
+    }
+
+    //the push goes to ntfy with the project and the priority of its Notification widget
+    @Test
+    public void notifyReachesNtfyWithTheProjectOfTheToken() throws Exception {
+        DashBoard dash = holder.tokenManager.getTokenValueByToken(TOKEN).dash;
+        Notification notification = dash.getNotificationWidget();
+        notification.priority = Priority.high;
+
+        assertEquals("200 ", post("notify", new PushMessagePojo("Door open")));
+        verify(holder.ntfyWrapper, timeout(1000)).send(eq(dash.id), eq(dash.name), eq(Priority.high), eq("Door open"));
+    }
+
+    @Test
+    public void notifyRefusals() throws Exception {
+        DashBoard dash = holder.tokenManager.getTokenValueByToken(TOKEN).dash;
+
+        url = String.format("http://localhost:%s/%s/", properties.getHttpPort(), "0123456789abcdef0123456789abcdef");
+        assertEquals("400 Invalid token.", post("notify", new PushMessagePojo("hello")));
+        url = String.format("http://localhost:%s/%s/", properties.getHttpPort(), TOKEN);
+
+        assertEquals("400 Body is empty or larger than 255 chars.", post("notify", new PushMessagePojo("")));
+
+        dash.isActive = false;
+        assertEquals("400 Project is not active.", post("notify", new PushMessagePojo("hello")));
+        dash.isActive = true;
+
+        Notification notification = dash.getNotificationWidget();
+        dash.widgets = Arrays.stream(dash.widgets).filter(w -> w != notification).toArray(Widget[]::new);
+        assertEquals("400 No notification widget.", post("notify", new PushMessagePojo("hello")));
+
+        verify(holder.ntfyWrapper, after(300).never()).send(anyInt(), any(), any(), any());
     }
 
 }
