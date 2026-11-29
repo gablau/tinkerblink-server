@@ -25,6 +25,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
@@ -34,11 +35,13 @@ import static cc.blynk.integration.TestUtil.consumeJsonPinValues;
 import static cc.blynk.integration.TestUtil.createHolderWithIOMock;
 import static cc.blynk.integration.TestUtil.hardware;
 import static cc.blynk.integration.TestUtil.ok;
+import static cc.blynk.integration.TestUtil.sleep;
 import static cc.blynk.server.core.model.widgets.others.webhook.SupportedWebhookMethod.GET;
 import static cc.blynk.server.core.model.widgets.others.webhook.SupportedWebhookMethod.PUT;
 import static cc.blynk.server.core.protocol.enums.Command.HARDWARE;
 import static cc.blynk.server.core.protocol.model.messages.MessageFactory.produce;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.any;
@@ -109,6 +112,32 @@ public class WebhookTest extends SingleServerInstancePerTest {
         webHook.width = 2;
         webHook.height = 1;
         return webHook;
+    }
+
+    //every webhook call opens a new connection: a pooled one (opened by ntfy to a LAN host, for instance)
+    //would skip the check of the address
+    @Test
+    public void webhookCallsDoNotReuseConnections() throws Exception {
+        List<Integer> clientPorts = new CopyOnWriteArrayList<>();
+        CountDownLatch requested = new CountDownLatch(2);
+        webhookTarget.createContext("/no-keep-alive", exchange -> {
+            clientPorts.add(exchange.getRemoteAddress().getPort());
+            exchange.sendResponseHeaders(200, -1);
+            exchange.close();
+            requested.countDown();
+        });
+        String url = "http://127.0.0.1:" + webhookTarget.getAddress().getPort() + "/no-keep-alive";
+        clientPair.appClient.createWidget(1, getWebhookOnV123(url));
+        clientPair.appClient.verifyResult(ok(1));
+
+        clientPair.hardwareClient.send("hardware vw 123 1");
+        //webhooks.frequency.user.quota.limit: one call per second
+        sleep(1100);
+        clientPair.hardwareClient.send("hardware vw 123 2");
+
+        assertTrue(requested.await(5, TimeUnit.SECONDS));
+        assertEquals(2, clientPorts.size());
+        assertNotEquals(clientPorts.get(0), clientPorts.get(1));
     }
 
     //the body of the answer goes to the device as a write on the webhook pin, message id 888

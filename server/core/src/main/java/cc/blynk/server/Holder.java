@@ -71,6 +71,9 @@ public class Holder {
 
     public final EventorProcessor eventorProcessor;
     public final DefaultAsyncHttpClient asyncHttpClient;
+    //webhooks only: no pooled connections, so every call resolves the name again through
+    //WebhookNameResolver (a connection opened by ntfy to a LAN host must not serve a webhook)
+    public final DefaultAsyncHttpClient webhookHttpClient;
 
 
     public final Limits limits;
@@ -127,6 +130,7 @@ public class Holder {
         this.transportTypeHolder = new TransportTypeHolder(serverProperties);
 
         this.asyncHttpClient = newHttpClient();
+        this.webhookHttpClient = newHttpClient(false);
 
         this.mailWrapper = new MailWrapper(mailProperties, serverProperties.productName);
         this.ntfyWrapper = new NtfyWrapper(serverProperties.getNtfyUrl(), serverProperties.getNtfyToken(),
@@ -189,6 +193,7 @@ public class Holder {
         this.eventorProcessor = new EventorProcessor(
                 ntfyWrapper, mailWrapper, blockingIOProcessor, stats);
         this.asyncHttpClient = newHttpClient();
+        this.webhookHttpClient = newHttpClient(false);
 
         this.timerWorker = new TimerWorker(userDao, sessionDao, ntfyWrapper);
         this.readingWidgetsWorker = new ReadingWidgetsWorker(sessionDao, userDao, props.getAllowWithoutActiveApp());
@@ -224,9 +229,13 @@ public class Holder {
      * set by a webhook target would be sent back with the later calls of every user to that host.
      */
     static DefaultAsyncHttpClient newHttpClient() {
+        return newHttpClient(true);
+    }
+
+    static DefaultAsyncHttpClient newHttpClient(boolean keepAlive) {
         return new DefaultAsyncHttpClient(new DefaultAsyncHttpClientConfig.Builder()
                 .setUserAgent(null)
-                .setKeepAlive(true)
+                .setKeepAlive(keepAlive)
                 .setCookieStore(null)
                 .setUseNativeTransport(Epoll.isAvailable())
                 .setUseOpenSsl(SslContextHolder.isOpenSslAvailable())
@@ -239,6 +248,7 @@ public class Holder {
 
         transportTypeHolder.close();
         asyncHttpClient.close();
+        webhookHttpClient.close();
 
         reportingDiskDao.close();
 

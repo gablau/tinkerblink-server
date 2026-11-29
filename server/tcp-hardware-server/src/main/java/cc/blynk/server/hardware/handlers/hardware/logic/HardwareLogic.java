@@ -37,7 +37,7 @@ public class HardwareLogic extends BaseProcessorHandler {
     private final SessionDao sessionDao;
 
     public HardwareLogic(Holder holder, String email) {
-        super(holder.eventorProcessor, new WebhookProcessor(holder.asyncHttpClient, holder.webhookNameResolver,
+        super(holder.eventorProcessor, new WebhookProcessor(holder.webhookHttpClient, holder.webhookNameResolver,
                 holder.limits.webhookPeriodLimitation,
                 holder.limits.webhookResponseSizeLimitBytes,
                 holder.limits.webhookFailureLimit,
