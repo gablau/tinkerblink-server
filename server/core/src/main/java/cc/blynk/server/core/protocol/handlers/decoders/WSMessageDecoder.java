@@ -23,6 +23,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 11.01.16.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class WSMessageDecoder extends ChannelInboundHandlerAdapter {
 
@@ -54,8 +55,8 @@ public class WSMessageDecoder extends ChannelInboundHandlerAdapter {
                 if (command == Command.RESPONSE) {
                     message = new ResponseMessage(messageId, (int) in.readUnsignedInt());
                 } else {
-                    int codeOrLength = in.capacity() - 3;
-                    message = produce(messageId, command, (String) in.readCharSequence(codeOrLength, UTF_8));
+                    //the body is what is left after command and id (the capacity of the buffer may be larger)
+                    message = produce(messageId, command, (String) in.readCharSequence(in.readableBytes(), UTF_8));
                 }
 
                 log.trace("Incoming websocket msg {}", message);
@@ -73,6 +74,10 @@ public class WSMessageDecoder extends ChannelInboundHandlerAdapter {
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
         if (cause instanceof WebSocketHandshakeException) {
             log.debug("Web Socket Handshake Exception.", cause);
+            ctx.close();
+        } else {
+            //the login and app handlers after this one log the error and close the channel when needed
+            ctx.fireExceptionCaught(cause);
         }
     }
 

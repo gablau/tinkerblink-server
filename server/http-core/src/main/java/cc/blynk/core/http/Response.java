@@ -1,8 +1,5 @@
 package cc.blynk.core.http;
 
-import cc.blynk.server.core.model.DashBoard;
-import cc.blynk.server.core.model.auth.User;
-import cc.blynk.server.core.model.serialization.JsonParser;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.http.DefaultFullHttpResponse;
 import io.netty.handler.codec.http.HttpHeaderValues;
@@ -10,8 +7,6 @@ import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpVersion;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Collection;
-import java.util.Map;
 
 import static cc.blynk.utils.http.MediaType.APPLICATION_JSON;
 import static cc.blynk.utils.http.MediaType.TEXT_PLAIN;
@@ -129,24 +124,6 @@ public final class Response extends DefaultFullHttpResponse {
 
     public static Response ok(boolean bool) {
         return new Response(HTTP_1_1, OK, String.valueOf(bool), JSON);
-    }
-
-    public static Response ok(User user) {
-        return ok(JsonParser.toJson(user));
-    }
-
-    public static Response ok(DashBoard dashBoard) {
-        return ok(JsonParser.toJson(dashBoard));
-    }
-
-    public static Response ok(Map<?, ?> map) {
-        String data = JsonParser.toJson(map);
-        return ok(data == null ? "{}" : data);
-    }
-
-    public static Response ok(Collection<?> list) {
-        String data = JsonParser.toJson(list);
-        return ok(data == null ? "[]" : data);
     }
 
 }

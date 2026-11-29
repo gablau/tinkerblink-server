@@ -1,8 +1,6 @@
 package cc.blynk.server.core.model.auth;
 
 import cc.blynk.server.common.BaseSimpleChannelInboundHandler;
-import cc.blynk.server.core.protocol.handlers.decoders.MessageDecoder;
-import cc.blynk.server.core.protocol.handlers.decoders.MobileMessageDecoder;
 import cc.blynk.server.core.protocol.model.messages.StringMessage;
 import cc.blynk.server.core.session.HardwareStateHolder;
 import cc.blynk.server.core.session.StateHolderBase;
@@ -64,22 +62,6 @@ public class Session {
         return initialEventLoop == channel.eventLoop();
     }
 
-    private static int getRequestRate(Set<Channel> channels) {
-        double sum = 0;
-        for (Channel ch : channels) {
-            MessageDecoder messageDecoder = ch.pipeline().get(MessageDecoder.class);
-            if (messageDecoder != null) {
-                sum += messageDecoder.getQuotaMeter().getOneMinuteRateNoTick();
-            } else {
-                MobileMessageDecoder mobileMessageDecoder = ch.pipeline().get(MobileMessageDecoder.class);
-                if (mobileMessageDecoder != null) {
-                    sum += mobileMessageDecoder.getQuotaMeter().getOneMinuteRateNoTick();
-                }
-            }
-        }
-        return (int) sum;
-    }
-
     public static boolean needSync(Channel channel, String sharedToken) {
         BaseSimpleChannelInboundHandler appHandler = channel.pipeline().get(BaseSimpleChannelInboundHandler.class);
         return appHandler != null && appHandler.getState().contains(sharedToken);
@@ -99,10 +81,6 @@ public class Session {
 
     public boolean hasViewers() {
         return !viewerChannels.isEmpty();
-    }
-
-    public int countViewerChannels() {
-        return viewerChannels.size();
     }
 
     private Set<Channel> viewersOf(int dashId, Channel except) {
@@ -274,14 +252,6 @@ public class Session {
 
     public boolean isAppConnected() {
         return appChannels.size() > 0;
-    }
-
-    public int getAppRequestRate() {
-        return getRequestRate(appChannels);
-    }
-
-    public int getHardRequestRate() {
-        return getRequestRate(hardwareChannels);
     }
 
     public void closeHardwareChannelByDeviceId(int dashId, int deviceId) {

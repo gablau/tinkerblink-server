@@ -142,12 +142,6 @@ public final class StringUtils {
         return randomString(IN_DATA, len);
     }
 
-    public static String randomString(int len) {
-        //using only lowercase chars for app id.
-        String dataForId = IN_DATA.substring(0, 26);
-        return randomString(dataForId, len);
-    }
-
     private static String randomString(String inData, int len) {
         StringBuilder sb = new StringBuilder(len);
         int inDataLength = inData.length();

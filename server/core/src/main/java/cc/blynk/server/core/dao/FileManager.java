@@ -21,10 +21,7 @@ import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
-import java.text.SimpleDateFormat;
 import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
@@ -105,11 +102,6 @@ public class FileManager {
 
     public Path generateFileName(String email, String appName) {
         return Paths.get(dataDir.toString(), email + "." + appName + USER_FILE_EXTENSION);
-    }
-
-    public Path generateBackupFileName(String email, String appName) {
-        return Paths.get(backupDataDir.toString(), email + "." + appName + ".user."
-                + new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
     }
 
     private Path generateOldFileName(String userName) {
@@ -239,19 +231,6 @@ public class FileManager {
                 dash.pinsStorage = Collections.emptyMap();
             }
         }
-    }
-
-    public Map<String, Integer> getUserProfilesSize() {
-        Map<String, Integer> userProfileSize = new HashMap<>();
-        File[] files = dataDir.toFile().listFiles();
-        if (files != null) {
-            for (File file : files) {
-                if (file.isFile() && file.getName().endsWith(USER_FILE_EXTENSION)) {
-                    userProfileSize.put(file.getName(), (int) file.length());
-                }
-            }
-        }
-        return userProfileSize;
     }
 
     public boolean writeCloneProjectToDisk(String token, String json) {

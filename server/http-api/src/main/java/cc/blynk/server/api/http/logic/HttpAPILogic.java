@@ -289,41 +289,20 @@ public class HttpAPILogic extends TokenBaseHttpHandler {
     @Metric(HTTP_GET_HISTORY_DATA)
     public Response getPinHistoryData(@PathParam("token") String token,
                                       @PathParam("pin") String pinString) {
-        TokenValue tokenValue = tokenManager.getTokenValueByToken(token);
-
-        if (tokenValue == null) {
+        //the history download of the original server (CSV of a pin) is gone; the token and the pin are still
+        //checked, so the answers to wrong requests stay the same
+        if (tokenManager.getTokenValueByToken(token) == null) {
             log.debug("Requested token {} not found.", token);
             return badRequest("Invalid token.");
         }
-
-        User user = tokenValue.user;
-        int dashId = tokenValue.dash.id;
-        int deviceId = tokenValue.device.id;
-
-        PinType pinType;
-        short pin;
-
         try {
-            pinType = PinType.getPinType(pinString.charAt(0));
-            pin = NumberUtil.parsePin(pinString.substring(1));
+            PinType.getPinType(pinString.charAt(0));
+            NumberUtil.parsePin(pinString.substring(1));
         } catch (NumberFormatException | IllegalCommandBodyException e) {
             log.debug("Wrong pin format. {}", pinString);
             return badRequest("Wrong pin format.");
         }
-
         return badRequest("This API is no longer supported.");
-        //todo may be optimized
-        //try {
-        //    java.nio.file.Path path = reportingDao.csvGenerator.createCSV(
-        //            user, dashId, deviceId, pinType, pin, deviceId);
-        //    return redirect("/" + path.getFileName().toString());
-        //} catch (NoDataException | IllegalStateException noData) {
-        //    log.debug(noData.getMessage());
-        //    return badRequest(noData.getMessage());
-        //} catch (Exception e) {
-        //    log.debug("Error getting pin data.", e);
-        //    return badRequest("Error getting pin data.");
-        //}
     }
 
     public Response updateWidgetProperty(String token,

@@ -35,7 +35,6 @@ import cc.blynk.utils.ArrayUtil;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
@@ -219,15 +218,6 @@ public class DashBoard {
         return getWidgetIndexByIdOrThrow(widgets, id);
     }
 
-    public boolean hasWidgetsByDeviceId(int deviceId) {
-        for (Widget widget : widgets) {
-            if (widget.isAssignedToDevice(deviceId)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public DeviceSelector getDeviceSelector(long targetId) {
         Widget widget = getWidgetById(targetId);
         if (widget instanceof DeviceSelector) {
@@ -371,49 +361,6 @@ public class DashBoard {
         }
 
         this.widgets = updatedDashboard.widgets;
-    }
-
-    public void updateFaceFields(DashBoard parent) {
-        this.name = parent.name;
-        this.isShared = parent.isShared;
-        this.theme = parent.theme;
-        this.keepScreenOn = parent.keepScreenOn;
-        this.isAppConnectedOn = parent.isAppConnectedOn;
-        this.isNotificationsOff = parent.isNotificationsOff;
-        this.widgetBackgroundOn = parent.widgetBackgroundOn;
-        this.color = parent.color;
-        this.isDefaultColor = parent.isDefaultColor;
-        //do not update devices by purpose
-        //this.devices = parent.devices;
-        this.widgets = copyWidgetsAndPreservePrevValues(this.widgets, parent.widgets);
-        //export app specific requirement
-        for (Widget widget : widgets) {
-            widget.isDefaultColor = false;
-        }
-        this.updatedAt = System.currentTimeMillis();
-    }
-
-    private static Widget[] copyWidgetsAndPreservePrevValues(Widget[] oldWidgets, Widget[] newWidgets) {
-        ArrayList<Widget> copy = new ArrayList<>(newWidgets.length);
-        for (Widget newWidget : newWidgets) {
-            Widget oldWidget = getWidgetById(oldWidgets, newWidget.id);
-
-            Widget copyWidget = newWidget.copy();
-
-            //for now erasing only for this types, not sure about DeviceTiles
-            if (copyWidget instanceof OnePinWidget
-                    || copyWidget instanceof MultiPinWidget
-                    || copyWidget instanceof ReportingWidget) {
-                copyWidget.erase();
-            }
-
-            if (oldWidget != null) {
-                copyWidget.updateValue(oldWidget);
-            }
-            copy.add(copyWidget);
-        }
-
-        return copy.toArray(new Widget[newWidgets.length]);
     }
 
     public Widget updateProperty(int deviceId, short pin, WidgetProperty widgetProperty, String propertyValue) {

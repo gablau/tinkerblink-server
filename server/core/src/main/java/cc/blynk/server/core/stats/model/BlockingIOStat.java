@@ -7,6 +7,7 @@ import cc.blynk.server.core.model.widgets.ui.reporting.ReportScheduler;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 03.05.17.
+ * Modified by Gabriele Lauricella, 2026.
  */
 class BlockingIOStat {
 
@@ -21,14 +22,6 @@ class BlockingIOStat {
     private final int dbActiveTasks;
 
     private final long dbExecutedTasks;
-
-    private final int reportingActiveTasks;
-
-    private final long reportingExecutedTasks;
-
-    private final int getServerActiveTasks;
-
-    private final long getServerExecutedTasks;
 
     private final int reportsActive;
 
@@ -46,12 +39,6 @@ class BlockingIOStat {
              blockingIOProcessor.dbExecutor.getQueue().size(),
              blockingIOProcessor.dbExecutor.getCompletedTaskCount(),
 
-             blockingIOProcessor.dbReportingExecutor.getQueue().size(),
-             blockingIOProcessor.dbReportingExecutor.getCompletedTaskCount(),
-
-             blockingIOProcessor.dbGetServerExecutor.getQueue().size(),
-             blockingIOProcessor.dbGetServerExecutor.getCompletedTaskCount(),
-
              reportScheduler.getQueue().size(),
              reportScheduler.getCompletedTaskCount(),
              reportScheduler.map.size()
@@ -61,8 +48,6 @@ class BlockingIOStat {
     private BlockingIOStat(int messagingActiveTasks, long messagingExecutedTasks,
                           int historyActiveTasks, long historyExecutedTasks,
                           int dbActiveTasks, long dbExecutedTasks,
-                          int reportingActiveTasks, long reportingExecutedTasks,
-                          int getServerActiveTasks, long getServerExecutedTasks,
                           int reportsActive, long reportsExecuted, int reportsFutureMapSize) {
         this.messagingActiveTasks = messagingActiveTasks;
         this.messagingExecutedTasks = messagingExecutedTasks;
@@ -70,10 +55,6 @@ class BlockingIOStat {
         this.historyExecutedTasks = historyExecutedTasks;
         this.dbActiveTasks = dbActiveTasks;
         this.dbExecutedTasks = dbExecutedTasks;
-        this.reportingActiveTasks = reportingActiveTasks;
-        this.reportingExecutedTasks = reportingExecutedTasks;
-        this.getServerActiveTasks = getServerActiveTasks;
-        this.getServerExecutedTasks = getServerExecutedTasks;
         this.reportsActive = reportsActive;
         this.reportsExecuted = reportsExecuted;
         this.reportsFutureMapSize = reportsFutureMapSize;

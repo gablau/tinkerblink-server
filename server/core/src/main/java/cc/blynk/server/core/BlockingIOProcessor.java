@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 07.04.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class BlockingIOProcessor implements Closeable {
 
@@ -26,11 +27,6 @@ public class BlockingIOProcessor implements Closeable {
 
     //DB pool is needed as in case DB goes down messaging still should work
     public final ThreadPoolExecutor dbExecutor;
-
-    //DB pool is needed as in case DB goes down messaging still should work
-    public final ThreadPoolExecutor dbReportingExecutor;
-
-    public final ThreadPoolExecutor dbGetServerExecutor;
 
     //separate pool for history graph data
     public final ThreadPoolExecutor historyExecutor;
@@ -54,17 +50,6 @@ public class BlockingIOProcessor implements Closeable {
         //local server doesn't use DB usually, so this thread may be not necessary
         this.dbExecutor.allowCoreThreadTimeOut(true);
 
-        this.dbReportingExecutor = new ThreadPoolExecutor(
-                1,
-                1, 2L,
-                TimeUnit.MINUTES,
-                new ArrayBlockingQueue<>(100),
-                BlynkTPFactory.build("reporting-db"));
-
-        this.dbGetServerExecutor = new ThreadPoolExecutor(poolSize, poolSize, 2L,
-                TimeUnit.MINUTES, new ArrayBlockingQueue<>(250),
-                BlynkTPFactory.build("getServer"));
-
         this.historyExecutor = new ThreadPoolExecutor(poolSize / 4, poolSize / 2, 2L,
                 TimeUnit.MINUTES, new ArrayBlockingQueue<>(250),
                 BlynkTPFactory.build("history"));
@@ -78,6 +63,8 @@ public class BlockingIOProcessor implements Closeable {
         dbExecutor.execute(task);
     }
 
+    //the reporting DB shares the pool of the main DB: a single thread with a short queue refused the
+    //bursts of inserts
     public void executeReportingDB(Runnable task) {
         dbExecutor.execute(task);
     }
@@ -86,15 +73,10 @@ public class BlockingIOProcessor implements Closeable {
         historyExecutor.execute(task);
     }
 
-    public void executeDBGetServer(Runnable task) {
-        dbGetServerExecutor.execute(task);
-    }
-
     @Override
     public void close() {
         dbExecutor.shutdown();
         messagingExecutor.shutdown();
         historyExecutor.shutdown();
-        dbGetServerExecutor.shutdown();
     }
 }

@@ -47,6 +47,9 @@ get an answer, so old clients don't break.
 - With `store.minute.record.days=0` the minute files of the graphs are emptied; before, they
   were never truncated and every run of the weekly cleanup logged an error. A user folder with
   only hourly or daily files no longer logs an error either.
+- App messages over WebSocket are read with the length of their frame: the old code used the
+  capacity of the buffer and could fail on a frame with room left. Errors on a WebSocket of the
+  app reach the handlers that log them and close the connection, instead of being ignored.
 
 ## 0.51.0 (2026-11-28)
 

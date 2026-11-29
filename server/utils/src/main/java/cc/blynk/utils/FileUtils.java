@@ -40,13 +40,11 @@ public final class FileUtils {
     }
 
     private static final String[] POSSIBLE_LOCAL_PATHS = new String[] {
-            "./server/http-dashboard/target/classes",
             "./server/http-api/target/classes",
             "./server/http-admin/target/classes",
             "./server/http-core/target/classes",
             "./server/core/target",
             "../server/http-admin/target/classes",
-            "../server/http-dashboard/target/classes",
             "../server/http-core/target/classes",
             "../server/core/target",
             "./server/utils/target",
