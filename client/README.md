@@ -23,8 +23,9 @@ All client's commands are human-friendly, so you don't have to remember the code
 
 ## App mode
 
-`-mode app` connects to the TLS port (9443 by default) with the app protocol, accepting any
-server certificate. Log in with the plain password: the client sends its hash, as the app does.
+`-mode app` connects to the TLS port (9443 by default) with the app protocol and checks the
+certificate of the server (trusted chain and host name): add `-insecure` for a test server with a
+self-signed certificate. Log in with the plain password: the client sends its hash, as the app does.
 
     	java -jar client-0.51.0.jar -mode app -host localhost -port 9443
     	login user@example.com mypassword Android 2.27.34 Blynk

@@ -117,9 +117,9 @@ shows the address each port is bound to.
 
 If the data folder has no super admin, the server creates one at startup with the email in
 `admin.email` (default `admin@example.com`) and the password in `admin.pass`. If `admin.pass` is
-empty (the default), it generates a random 24-character password. The admin URL, email and
-password are printed once on the console (standard output, not the log file): with systemd look
-in the journal, with Docker in `docker compose logs`.
+empty (the default), it generates a random 24-character password. The admin URL and email, and
+the password only when generated, are printed once on the console (standard output, not the log
+file): with systemd look in the journal, with Docker in `docker compose logs`.
 
 The app cannot register accounts: it gets `NOT_ALLOWED` when it tries. Create users from the
 admin panel.

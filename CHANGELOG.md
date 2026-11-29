@@ -106,6 +106,10 @@ get an answer, so old clients don't break.
   change address at every attempt.
 - Clone codes (QR) of the projects work for 30 days: their files are deleted afterwards. Before,
   they were never deleted and an old QR kept working.
+- At the first start the console shows the admin password only when it is generated, not the one
+  written in `admin.pass` (the console ends up in the journal or in `docker logs`).
+- The command-line client checks the certificate of the server in app mode; `-insecure` accepts
+  any, for a test server with a self-signed one.
 - `mail.properties` requires STARTTLS by default (`mail.smtp.starttls.required=true`): whoever was
   in the middle could remove it and read the SMTP password in clear. A relay without TLS in the
   LAN needs `mail.smtp.starttls.required=false`.

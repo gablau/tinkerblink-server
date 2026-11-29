@@ -122,14 +122,17 @@ public final class ServerLauncher {
         String pass = props.getProperty("admin.pass");
 
         if (!holder.userDao.isSuperAdminExists()) {
-            if (pass == null || pass.isEmpty()) {
-                System.out.println("Admin password not specified. Random password generated.");
-                pass = StringUtils.randomPassword(24);
-            }
-
             System.out.println("Your Admin url is " + url);
             System.out.println("Your Admin login email is " + email);
-            System.out.println("Your Admin password is " + pass);
+            //the console ends up in the journal or in docker logs: only a generated password is shown, the one
+            //written in admin.pass is already known to whoever configured it
+            if (pass == null || pass.isEmpty()) {
+                pass = StringUtils.randomPassword(24);
+                System.out.println("Admin password not specified. Random password generated.");
+                System.out.println("Your Admin password is " + pass);
+            } else {
+                System.out.println("Your Admin password is the one in admin.pass.");
+            }
 
             String hash = SHA256Util.makeHash(pass, email);
             holder.userDao.add(email, hash, AppNameUtil.BLYNK, true);

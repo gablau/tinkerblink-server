@@ -35,12 +35,14 @@ public class AppClient extends BaseClient {
     protected SslContext sslCtx;
 
     /**
-     * Interactive client of the app protocol (TLS port), used by the command-line launcher.
+     * Interactive client of the app protocol (TLS port), used by the command-line launcher. The certificate
+     * of the server is checked (trusted chain and host name), unless insecure: a test server with a
+     * self-signed certificate. Without the check whoever is in the middle gets the login hash.
      */
-    public AppClient(String host, int port) {
+    public AppClient(String host, int port, boolean insecure) {
         super(host, port, new Random());
         log.info("Creating app client. Host {}, sslPort : {}", host, port);
-        this.sslCtx = insecureSslContext();
+        this.sslCtx = insecure ? insecureSslContext() : verifyingSslContext();
     }
 
     protected AppClient(String host, int port, Random msgIdGenerator, ServerProperties properties) {
@@ -63,6 +65,14 @@ public class AppClient extends BaseClient {
             } catch (SSLException e) {
                 throw sslError(e);
             }
+        }
+    }
+
+    private static SslContext verifyingSslContext() {
+        try {
+            return SslContextBuilder.forClient().sslProvider(SslProvider.JDK).build();
+        } catch (SSLException e) {
+            throw sslError(e);
         }
     }
 

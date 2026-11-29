@@ -16,6 +16,7 @@ import java.io.InputStreamReader;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 11.03.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public final class ClientLauncher {
 
@@ -29,7 +30,9 @@ public final class ClientLauncher {
         options.addOption("host", true, "Server host or ip.")
                .addOption("port", true, "Port client should connect to.")
                .addOption("mode", true, "Client mode. 'hardware' or 'app'.")
-               .addOption("tokens", true, "Tokens");
+               .addOption("tokens", true, "Tokens")
+               .addOption("insecure", false, "App mode: accept any certificate of the server (a test server "
+                       + "with a self-signed one).");
     }
 
     private ClientLauncher() {
@@ -48,7 +51,8 @@ public final class ClientLauncher {
 
         switch (mode) {
             case APP :
-                new AppClient(host, port).start(new BufferedReader(new InputStreamReader(System.in)));
+                new AppClient(host, port, cmd.hasOption("insecure"))
+                        .start(new BufferedReader(new InputStreamReader(System.in)));
                 break;
             case HARDWARE :
                 new HardwareClient(host, port).start(new BufferedReader(new InputStreamReader(System.in)));
