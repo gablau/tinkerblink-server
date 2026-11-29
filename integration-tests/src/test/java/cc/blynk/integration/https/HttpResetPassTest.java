@@ -5,6 +5,7 @@ import cc.blynk.integration.TestUtil;
 import cc.blynk.server.servers.BaseServer;
 import cc.blynk.server.servers.hardware.HardwareAndHttpAPIServer;
 import cc.blynk.utils.AppNameUtil;
+import cc.blynk.utils.SHA256Util;
 import cc.blynk.utils.TokenGeneratorUtil;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
@@ -18,13 +19,19 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.contains;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.verify;
@@ -33,6 +40,7 @@ import static org.mockito.Mockito.verify;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 24.12.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class HttpResetPassTest extends BaseTest {
@@ -90,6 +98,50 @@ public class HttpResetPassTest extends BaseTest {
         verify(holder.mailWrapper).sendHtml(eq(email),
                 eq("Password reset request for the " + productName + " app."),
                 contains("If you did not request a password reset from " + productName + ", please ignore this message."));
+    }
+
+    //from the mail to the new password: the page computes the hash itself and loads no external script
+    @Test
+    public void resetFromTheMailLink() throws Exception {
+        String email = "dmitriy@blynk.cc";
+        HttpPost resetPassRequest = new HttpPost(httpServerUrl + "/resetPassword");
+        resetPassRequest.setEntity(new UrlEncodedFormEntity(List.of(
+                new BasicNameValuePair("email", email),
+                new BasicNameValuePair("appName", AppNameUtil.BLYNK))));
+        try (CloseableHttpResponse response = httpclient.execute(resetPassRequest)) {
+            assertEquals(200, response.getStatusLine().getStatusCode());
+        }
+
+        ArgumentCaptor<String> mail = ArgumentCaptor.forClass(String.class);
+        verify(holder.mailWrapper).sendHtml(eq(email), any(), mail.capture());
+        Matcher link = Pattern.compile("/landing\\?token=([A-Za-z0-9_-]{64})").matcher(mail.getValue());
+        assertTrue(link.find());
+        String token = link.group(1);
+
+        try (CloseableHttpResponse response = httpclient.execute(new HttpGet(httpServerUrl + "landing?token=" + token))) {
+            assertEquals(200, response.getStatusLine().getStatusCode());
+            String page = TestUtil.consumeText(response);
+            assertTrue(page.contains("value=\"" + email + "\""));
+            assertTrue(page.contains("crypto.subtle.digest"));
+            assertFalse(page, page.contains("<script src"));
+        }
+
+        String hash = SHA256Util.makeHash("new-password", email);
+        HttpPost update = new HttpPost(httpServerUrl + "updatePassword");
+        update.setEntity(new UrlEncodedFormEntity(List.of(
+                new BasicNameValuePair("password", hash),
+                new BasicNameValuePair("token", token),
+                new BasicNameValuePair("email", email))));
+        try (CloseableHttpResponse response = httpclient.execute(update)) {
+            assertEquals(200, response.getStatusLine().getStatusCode());
+            assertEquals("Password was successfully reset.", TestUtil.consumeText(response));
+        }
+        assertEquals(hash, holder.userDao.getByName(email, AppNameUtil.BLYNK).pass);
+
+        //the token works once
+        try (CloseableHttpResponse response = httpclient.execute(new HttpGet(httpServerUrl + "landing?token=" + token))) {
+            assertEquals(400, response.getStatusLine().getStatusCode());
+        }
     }
 
     @Test

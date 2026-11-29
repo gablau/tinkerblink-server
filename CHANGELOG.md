@@ -30,6 +30,12 @@ get an answer, so old clients don't break.
 - The default `server.properties` lists, commented out with their defaults, the other keys the
   server reads (`reporting.enable.db`, `store.minute.record.days`, `server.worker.threads`,
   `region`, `vendor.email`, …), and its comments no longer mention tweets.
+- The page where a new password is chosen after a reset computes the password hash with the
+  browser's Web Crypto API instead of loading CryptoJS 3.1.2 from cdnjs, so it loads nothing from
+  other sites. It also refuses two different passwords and keeps the browser from saving the hash
+  as the password. It needs HTTPS, as the links in the reset mails already use.
+- `static/reset/site.css`, a 680 KB stylesheet of the old Blynk website that no page used, is no
+  longer in the jar.
 
 ### Fixed
 
