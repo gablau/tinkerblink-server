@@ -3,6 +3,7 @@ package cc.blynk.server.application.handlers.sharing;
 import cc.blynk.server.Holder;
 import cc.blynk.server.application.handlers.main.logic.LoadSharedProfileGzippedLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileAddPushLogic;
+import cc.blynk.server.application.handlers.main.logic.MobileAssignedProjectLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileLogoutLogic;
 import cc.blynk.server.application.handlers.main.logic.MobileSyncLogic;
 import cc.blynk.server.application.handlers.main.logic.dashboard.device.MobileGetDevicesLogic;
@@ -52,6 +53,15 @@ public class MobileShareHandler extends BaseSimpleChannelInboundHandler<StringMe
     @Override
     public void messageReceived(ChannelHandlerContext ctx, StringMessage msg) {
         holder.stats.incrementAppStat();
+        //a share token or link opens one project: the commands name the project in their body, and any
+        //other project of the owner is refused. Without a project in the body (LOAD_PROFILE_GZIPPED
+        //with an empty body) the logic uses the shared project itself.
+        Integer dashId = MobileAssignedProjectLogic.dashIdOf(msg);
+        if (dashId != null && !state.isSameDash(dashId)) {
+            log.debug("Shared access to project {} refused: the share is for project {}.", dashId, state.dashId);
+            ctx.writeAndFlush(notAllowed(msg.id), ctx.voidPromise());
+            return;
+        }
         switch (msg.command) {
             case HARDWARE:
                 hardwareApp.messageReceived(ctx, state, msg);

@@ -10,6 +10,7 @@ import cc.blynk.server.core.model.device.Device;
 import cc.blynk.server.core.model.enums.PinType;
 import cc.blynk.server.core.model.enums.Theme;
 import cc.blynk.server.core.model.serialization.JsonParser;
+import cc.blynk.server.core.protocol.model.messages.ResponseMessage;
 import cc.blynk.server.core.model.widgets.OnePinWidget;
 import cc.blynk.server.core.model.widgets.Widget;
 import cc.blynk.server.core.model.widgets.notifications.Notification;
@@ -43,6 +44,7 @@ import static cc.blynk.server.core.protocol.enums.Command.DEACTIVATE_DASHBOARD;
 import static cc.blynk.server.core.protocol.enums.Command.GET_ENERGY;
 import static cc.blynk.server.core.protocol.enums.Command.HARDWARE;
 import static cc.blynk.server.core.protocol.enums.Command.SHARING;
+import static cc.blynk.server.core.protocol.enums.Response.DEVICE_NOT_IN_NETWORK;
 import static cc.blynk.server.core.protocol.model.messages.MessageFactory.produce;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -179,6 +181,54 @@ public class ShareProfileWorkflowTest extends SingleServerInstancePerTest {
         clientPair.appClient.send("hardware 1 pm 2 2");
         verify(appClient2.responseMock, after(250).never()).channelRead(any(), any());
         verify(clientPair.hardwareClient.responseMock, after(250).never()).channelRead(any(), eq(produce(3, HARDWARE, b("pm 2 2"))));
+    }
+
+    //the share token of project 1 does not open the other projects of the owner
+    @Test
+    public void shareTokenOpensOnlyItsProject() throws Exception {
+        DashBoard dash = new DashBoard();
+        dash.id = 2;
+        dash.name = "private";
+        clientPair.appClient.createDash(dash);
+        clientPair.appClient.verifyResult(ok(1));
+        DashboardSettings settings = new DashboardSettings(dash.name,
+                true, Theme.Blynk, false, false, false, false, 0, false);
+        clientPair.appClient.send("updateSettings 2\0" + JsonParser.toJson(settings));
+        clientPair.appClient.verifyResult(ok(2));
+        //active, without devices online: the answer is DEVICE_NOT_IN_NETWORK
+        clientPair.appClient.send("activate 2");
+        clientPair.appClient.verifyResult(new ResponseMessage(3, DEVICE_NOT_IN_NETWORK));
+
+        clientPair.appClient.send("getShareToken 1");
+        String token = clientPair.appClient.getBody(4);
+
+        TestAppClient shared = new TestAppClient(properties);
+        shared.start();
+        shared.send("shareLogin " + getUserName() + " " + token + " Android 24");
+        shared.verifyResult(ok(1));
+
+        shared.send("loadProfileGzipped 2");
+        shared.verifyResult(notAllowed(2));
+        shared.send("getDevices 2");
+        shared.verifyResult(notAllowed(3));
+        shared.send("appSync 2");
+        shared.verifyResult(notAllowed(4));
+        shared.send("hardware 2 vw 1 1");
+        shared.verifyResult(notAllowed(5));
+        shared.send("getEnhancedData 2\0" + 432 + "\0DAY");
+        shared.verifyResult(notAllowed(6));
+        shared.send("addPushToken 2\0uid\0push-token");
+        shared.verifyResult(notAllowed(7));
+        verify(clientPair.appClient.responseMock, after(300).never())
+                .channelRead(any(), eq(produce(5, APP_SYNC, b("2 vw 1 1"))));
+
+        //its own project keeps working
+        shared.send("appSync 1");
+        shared.verifyResult(ok(8));
+        shared.send("hardware 1 vw 1 1");
+        verify(clientPair.appClient.responseMock, timeout(1000))
+                .channelRead(any(), eq(produce(9, APP_SYNC, b("1 vw 1 1"))));
+        shared.stop();
     }
 
     @Test

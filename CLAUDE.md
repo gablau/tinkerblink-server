@@ -72,7 +72,7 @@ client/                    command-line client, used by the integration tests
 integration-tests/         integration tests: start real servers on test ports
 CHANGELOG.md               changes since upstream 0.41.17
 docs-dev/                  local, not committed: PIANO.md (plan, decisions, status) and
-                           SICUREZZA.md (security analysis S1–S14), in Italian
+                           SICUREZZA.md (security analysis S1–S33), in Italian
 docs/DEPLOY.md             moving production from 0.41.17 and rolling back
 docs/ADMIN-API.md          JSON API of the new admin panel (/admin/api)
 docs/ADMIN-PANEL.md        tour of the admin panel; screenshots in docs/images/ (demo data only)
@@ -163,7 +163,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build  
 
 ```bash
 dbstart.cmd                       # test Postgres on 55432 (needed by the DB tests)
-mvn test                          # ~1.5 min: 819 tests, 0 failed, 2 skipped, plus 47 of the admin panel (JDK 21, 2026-11-29)
+mvn test                          # ~1.5 min: 821 tests, 0 failed, 2 skipped, plus 47 of the admin panel (JDK 21, 2026-11-29)
 mvn test -pl server/core -am -Dtest=TestName -DfailIfNoTests=false     # a single test
 dbstop.cmd
 ```
