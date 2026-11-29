@@ -69,7 +69,7 @@ of the repository.
 
 ## Tags
 
-`latest`, the version (for instance `0.51.0`) and the minor version (`0.51`, which follows its patch
+`latest`, the version (for instance `0.52.0`) and the minor version (`0.52`, which follows its patch
 releases). Pin a version to update only when you choose. Changes:
 [CHANGELOG.md](https://github.com/gablau/tinkerblink-server/blob/master/CHANGELOG.md).
 

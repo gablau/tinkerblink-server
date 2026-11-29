@@ -7,7 +7,7 @@ release is published as:
 - `gablau/tinkerblink-server` on Docker Hub;
 - `ghcr.io/gablau/tinkerblink-server` on GitHub Container Registry.
 
-Tags: the version (`0.51.0`), the minor version (`0.51`, which follows its patch releases) and
+Tags: the version (`0.52.0`), the minor version (`0.52`, which follows its patch releases) and
 `latest`.
 
 ## Quick start without the repository

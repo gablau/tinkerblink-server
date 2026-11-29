@@ -134,7 +134,7 @@ Firewall: port 9443 stays open (original app and devices over TLS), port 8080 on
 ## 6. systemd service
 
 Dedicated user, no privileges, write access only to the folders it needs. The jar is
-`server/launcher/target/server-0.51.0.jar`, copied as `/opt/blynk/server.jar`. The jar folder must
+`server/launcher/target/server-0.52.0.jar`, copied as `/opt/blynk/server.jar`. The jar folder must
 be writable: at every start the server unpacks `static/` there (admin panel, favicon, password
 reset pages) and deletes the static files of older versions, including the old 0.41.17 panel and
 the firmware uploaded for the removed OTA updates (`static/ota/`): it was served to anyone.

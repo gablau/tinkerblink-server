@@ -7,7 +7,7 @@ Bug reports, test reports and pull requests are welcome. Please open them on
 
 Please include:
 
-* the server version: it is in the jar name (`server-0.51.0.jar`), in the first lines of the log
+* the server version: it is in the jar name (`server-0.52.0.jar`), in the first lines of the log
   and on the Status page of the admin panel;
 * the output of `java -version` and the operating system (`uname -a` on Linux), or the Docker
   image if you use Docker;
@@ -22,7 +22,7 @@ and real email addresses must not appear in a public issue.
 ### Example
 
 ```
-Server version: 0.51.0 (jar, behind nginx)
+Server version: 0.52.0 (jar, behind nginx)
 
 Context:
 A webhook on V5 stopped firing after the update.

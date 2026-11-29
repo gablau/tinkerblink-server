@@ -1,7 +1,7 @@
 # Command line client
 
 A small client used by the integration tests and, interactively, to emulate a device. It is
-built with the server (`mvn package`) as `client/target/client-0.51.0.jar` and needs Java 21.
+built with the server (`mvn package`) as `client/target/client-0.52.0.jar` and needs Java 21.
 
 ## Hardware Client (emulates Hardware)
 
@@ -10,7 +10,7 @@ built with the server (`mvn package`) as `client/target/client-0.51.0.jar` and n
 
 + Start the client and log in with the token
 
-    	java -jar client-0.51.0.jar -mode hardware -host localhost -port 8080
+    	java -jar client-0.52.0.jar -mode hardware -host localhost -port 8080
     	login 33bcbe756b994a6768494d55d1543c74
    
 
@@ -27,7 +27,7 @@ All client's commands are human-friendly, so you don't have to remember the code
 certificate of the server (trusted chain and host name): add `-insecure` for a test server with a
 self-signed certificate. Log in with the plain password: the client sends its hash, as the app does.
 
-    	java -jar client-0.51.0.jar -mode app -host localhost -port 9443
+    	java -jar client-0.52.0.jar -mode app -host localhost -port 9443
     	login user@example.com mypassword Android 2.27.34 Blynk
     	loadprofilegzipped
 

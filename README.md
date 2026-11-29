@@ -67,7 +67,7 @@ trademark of Blynk Inc. and is used here only to describe compatibility.
 mvn clean package -DskipTests
 ```
 
-The server jar is `server/launcher/target/server-0.51.0.jar`. Add `-DskipUi` to skip the admin
+The server jar is `server/launcher/target/server-0.52.0.jar`. Add `-DskipUi` to skip the admin
 panel build when working only on the Java code (the jar is then built without the panel).
 
 If the system JDK or Maven is older, unpack a JDK 21 (`jdk-21*`) and a Maven 3.9
@@ -80,7 +80,7 @@ against the [OSV](https://osv.dev) database (needs Internet; exits with 1 when i
 ## Run
 
 ```bash
-java -jar server-0.51.0.jar -dataFolder /path/to/data
+java -jar server-0.52.0.jar -dataFolder /path/to/data
 ```
 
 The data folder holds the `.user` files and is created if missing. At every start the server

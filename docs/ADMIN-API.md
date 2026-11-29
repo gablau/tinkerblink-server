@@ -455,7 +455,7 @@ project and id. Used by the panel's devices page (`#/devices`).
 
 ```json
 {
-  "version": "0.51.0",
+  "version": "0.52.0",
   "javaVersion": "21.0.12.1+1-LTS",
   "startedAt": 1791103225249,
   "uptimeMillis": 15067,

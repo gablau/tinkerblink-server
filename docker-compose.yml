@@ -7,7 +7,7 @@ name: tinkerblink
 
 services:
   tinkerblink:
-    # pin a version (TINKERBLINK_VERSION=0.51.0) to update only when you choose
+    # pin a version (TINKERBLINK_VERSION=0.52.0) to update only when you choose
     image: gablau/tinkerblink-server:${TINKERBLINK_VERSION:-latest}
     restart: unless-stopped
     ports:
