@@ -61,6 +61,10 @@ get an answer, so old clients don't break.
   before the body is read now: messages of the app may be up to twice `user.profile.max.size`
   (512 KB by default), longer ones close the connection. Also in the upstream server up to
   0.41.17.
+- The log no longer contains share tokens (they were written at every new share token), device
+  tokens (OTA requests, token mails at trace level) or the password hash of a refused
+  registration. Messages of login, registration, sharing and password reset are written without
+  their body at any level.
 
 ### Fixed
 

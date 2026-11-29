@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 22.09.15.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class SharedTokenManager {
 
@@ -46,7 +47,8 @@ public class SharedTokenManager {
 
         cache.put(newToken, new SharedTokenValue(user, dash.id));
 
-        log.info("Generated shared token for user {} and dashId {} is {}.", user.email, dash.id, newToken);
+        //not the token: with the email it opens the project
+        log.info("Generated shared token for user {} and dashId {}.", user.email, dash.id);
     }
 
     SharedTokenValue getUserByToken(String token) {
@@ -56,7 +58,7 @@ public class SharedTokenManager {
     void deleteProject(DashBoard dash) {
         if (dash.sharedToken != null) {
             cache.remove(dash.sharedToken);
-            log.info("Deleted {} shared token.", dash.sharedToken);
+            log.info("Deleted the shared token of dashId {}.", dash.id);
         }
     }
 

@@ -26,6 +26,7 @@ import static cc.blynk.server.internal.CommonByteBufUtil.ok;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 2/1/2015.
+ * Modified by Gabriele Lauricella, 2026.
  *
  */
 public class MobileMailLogic {
@@ -105,7 +106,7 @@ public class MobileMailLogic {
         String subj = "Auth Token for " + dashName + " project and device " + deviceName;
         String body = "Auth Token : " + device.token + "\n";
 
-        log.trace("Sending single token mail for user {}, with token : '{}'.", to, device.token);
+        log.trace("Sending single token mail for user {}.", to);
         mail(ctx.channel(), to, subj, body + tokenMailBody, msgId, false);
     }
 

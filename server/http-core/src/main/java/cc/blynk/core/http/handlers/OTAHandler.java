@@ -88,7 +88,7 @@ public class OTAHandler extends UploadHandler {
     public Response afterUpload(ChannelHandlerContext ctx, String pathToFirmware) {
         String token = getParam("token");
         if (token != null) {
-            log.info("Requested OTA for single device {}.", token);
+            log.info("Requested OTA for a single device.");
             return singleDeviceOTA(ctx, token, pathToFirmware);
         }
 
