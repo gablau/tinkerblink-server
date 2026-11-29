@@ -158,6 +158,10 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build  
   comment), GitHub setting: only GitHub and `docker/*` actions allowed. The Maven stage runs on
   `$BUILDPLATFORM`, so arm64 only emulates the JRE stage. Local check of both platforms:
   `docker buildx build --platform linux/arm64 -t tinkerblink-test:arm64 --load .`
+- Smoke test of the image: `bash scripts/docker-smoke.sh [image]` (without an image it builds one):
+  start with epoll and OpenSSL (a module missing from the jlink list fails here), `/admin` 200, `/`
+  301, `override.d` order, entrypoint errors and `db.properties` mode. The workflow runs it on the
+  amd64 image before pushing anything. Works from Git Bash on Windows too.
 
 ## Tests
 

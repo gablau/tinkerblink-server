@@ -74,6 +74,20 @@ jobs:
             org.opencontainers.image.description=Self-hosted server compatible with Blynk Legacy
             org.opencontainers.image.licenses=GPL-3.0
 
+      # nothing is pushed if the image does not start or answer as expected (scripts/docker-smoke.sh)
+      - name: Build the image for the smoke test
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: tinkerblink-smoke:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test
+        run: bash scripts/docker-smoke.sh tinkerblink-smoke:ci
+
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
