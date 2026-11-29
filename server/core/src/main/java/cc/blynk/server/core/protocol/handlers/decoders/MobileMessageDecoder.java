@@ -26,6 +26,7 @@ import static cc.blynk.server.core.protocol.model.messages.MessageFactory.produc
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 18/1/2018.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class MobileMessageDecoder extends ByteToMessageDecoder {
 
@@ -36,10 +37,15 @@ public class MobileMessageDecoder extends ByteToMessageDecoder {
     private static final DecoderException decoderException =
             new DecoderException(new UnsupportedCommandException("Length field is wrong.", 1));
     private final QuotaLimitChecker limitChecker;
+    //the largest messages of the app are projects (CREATE_DASH, UPDATE_DASH), refused anyway above
+    //user.profile.max.size: twice that size still gets the usual answer, anything longer closes the
+    //connection before its body is buffered
+    private final int maxLength;
 
     public MobileMessageDecoder(GlobalStats stats, Limits limits) {
         this.stats = stats;
         this.limitChecker = new QuotaLimitChecker(limits.userQuotaLimit);
+        this.maxLength = 2 * limits.profileSizeLimitBytes;
     }
 
     @Override
@@ -64,12 +70,13 @@ public class MobileMessageDecoder extends ByteToMessageDecoder {
         if (command == Command.RESPONSE) {
             message = new ResponseMessage(messageId, codeOrLength);
         } else {
+            //checked before waiting for the body: a client could announce up to 4 GB and keep the server
+            //buffering
+            validateLength(codeOrLength);
             if (in.readableBytes() < codeOrLength) {
                 in.resetReaderIndex();
                 return;
             }
-
-            validateLength(codeOrLength);
 
             message = produce(messageId, command, (String) in.readCharSequence(codeOrLength, CharsetUtil.UTF_8));
         }
@@ -81,8 +88,8 @@ public class MobileMessageDecoder extends ByteToMessageDecoder {
         out.add(message);
     }
 
-    private static void validateLength(int length) {
-        if (length < 0 || length > 10_000_000) {
+    private void validateLength(int length) {
+        if (length < 0 || length > maxLength) {
             throw decoderException;
         }
     }

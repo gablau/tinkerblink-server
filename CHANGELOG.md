@@ -56,6 +56,11 @@ get an answer, so old clients don't break.
 - Deleting the account from the app (`DELETE_USER`) answers `NOT_ALLOWED`: accounts are deleted
   from the admin panel. Deleted from the app, an account left its device tokens working and its
   devices connected until the server restarted. Also in the upstream server up to 0.41.17.
+- Without logging in, a client of the app port could announce a message of up to 4 GB and make
+  the server buffer it, enough to fill the memory with a few connections. The length is checked
+  before the body is read now: messages of the app may be up to twice `user.profile.max.size`
+  (512 KB by default), longer ones close the connection. Also in the upstream server up to
+  0.41.17.
 
 ### Fixed
 
