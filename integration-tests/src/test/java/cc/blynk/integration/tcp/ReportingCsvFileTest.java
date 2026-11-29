@@ -104,7 +104,7 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(report);
         assertEquals((double) now, report.nextReportAt, 2000);
 
-        String date = LocalDate.now(report.tzName).toString();
+        String date = reportDay(now, report);
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
@@ -186,7 +186,7 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(report);
         assertEquals((double) now, report.nextReportAt, 2000);
 
-        String date = LocalDate.now(report.tzName).toString();
+        String date = reportDay(now, report);
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
@@ -276,7 +276,7 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(report);
         assertEquals((double) now, report.nextReportAt, 2000);
 
-        String date = LocalDate.now(report.tzName).toString();
+        String date = reportDay(now, report);
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
@@ -373,7 +373,7 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(report);
         assertEquals((double) now, report.nextReportAt, 2000);
 
-        String date = LocalDate.now(report.tzName).toString();
+        String date = reportDay(now, report);
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
@@ -468,7 +468,7 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(report);
         assertEquals((double) now, report.nextReportAt, 2000);
 
-        String date = LocalDate.now(report.tzName).toString();
+        String date = reportDay(now, report);
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
@@ -561,7 +561,7 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(report);
         assertEquals((double) now, report.nextReportAt, 2000);
 
-        String date = LocalDate.now(report.tzName).toString();
+        String date = reportDay(now, report);
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
@@ -662,7 +662,7 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(report);
         assertEquals((double) now, report.nextReportAt, 2000);
 
-        String date = LocalDate.now(report.tzName).toString();
+        String date = reportDay(now, report);
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
@@ -756,7 +756,7 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(report);
         assertEquals((double) now, report.nextReportAt, 2000);
 
-        String date = LocalDate.now(report.tzName).toString();
+        String date = reportDay(now, report);
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
@@ -850,7 +850,7 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(report);
         assertEquals((double) now, report.nextReportAt, 2000);
 
-        String date = LocalDate.now(report.tzName).toString();
+        String date = reportDay(now, report);
         String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
@@ -882,6 +882,12 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertNotNull(resultCsvString);
         assertEquals(resultCsvString, nowFormatted + ",Temperature,My Device,1.11\n" + nowFormatted + ",Humidity,My Device,1.12\n"
                 +                     nowFormatted + ",Temperature,\"My Device2 with, big name\",1.13\n" + nowFormatted + ",Humidity,\"My Device2 with, big name\",1.14\n");
+    }
+
+    //day in the name of the report file: the one of the run, 3 s ahead. LocalDate.now() gave the day
+    //before when the test started in the last seconds before midnight in the time zone of the report
+    private static String reportDay(long runAt, Report report) {
+        return LocalDate.ofInstant(Instant.ofEpochMilli(runAt), report.tzName).toString();
     }
 
 }
