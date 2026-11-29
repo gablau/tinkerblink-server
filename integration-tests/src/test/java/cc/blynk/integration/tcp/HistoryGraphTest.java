@@ -2141,10 +2141,14 @@ public class HistoryGraphTest extends SingleServerInstancePerTest {
 
         FileUtils.write(csvFile, 1.11D, 1);
         assertTrue(Files.exists(csvFile));
+        //the zips of the reports go too
+        Path reportZip = Paths.get(csvDir.toString(), "user@example.com_report_1_2026-01-01_abcdefghij.zip");
+        Files.write(reportZip, new byte[] {1});
 
         ReportingTruncateWorker truncateWorker = new ReportingTruncateWorker(holder.reportingDiskDao, 0, 0);
         truncateWorker.run();
         assertTrue(Files.notExists(csvFile));
+        assertTrue(Files.notExists(reportZip));
     }
 
     @Test

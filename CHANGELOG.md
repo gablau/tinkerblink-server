@@ -89,6 +89,11 @@ get an answer, so old clients don't break.
 - `POST /resetPassword` gives the same answer whether the account exists or not, and sends no
   new mail while a reset link of the same address is still valid (45 minutes): before, it told
   anyone which emails have an account and sent a mail at every request.
+- The CSV exports of the graphs and the zips of the reports are downloaded without login from the
+  link of their mail, and their names could be guessed (email, ids, date). The names end with 10
+  random characters now, and the zips of the reports are deleted after
+  `store.export.csv.report.days` like the exports (before, they were never deleted). Also in the
+  upstream server up to 0.41.17.
 - `mail.properties` requires STARTTLS by default (`mail.smtp.starttls.required=true`): whoever was
   in the middle could remove it and read the SMTP password in clear. A relay without TLS in the
   LAN needs `mail.smtp.starttls.required=false`.

@@ -24,6 +24,7 @@ import cc.blynk.server.core.protocol.model.messages.common.HardwareMessage;
 import cc.blynk.server.notifications.mail.MailWrapper;
 import cc.blynk.server.notifications.push.NtfyWrapper;
 import cc.blynk.utils.AppNameUtil;
+import cc.blynk.utils.FileUtils;
 import cc.blynk.utils.SHA256Util;
 import cc.blynk.utils.StringUtils;
 import cc.blynk.utils.properties.ServerProperties;
@@ -38,11 +39,15 @@ import javax.net.ssl.X509TrustManager;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.attribute.FileAttribute;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
 import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static cc.blynk.server.core.protocol.enums.Command.APP_SYNC;
 import static cc.blynk.server.core.protocol.enums.Command.BLYNK_INTERNAL;
@@ -285,6 +290,24 @@ public final class TestUtil {
         hardClient.reset();
 
         return new ClientPair(appClient, hardClient, token);
+    }
+
+    /**
+     * Report zips and CSV exports end with "_" and 10 random characters, so that nobody can guess
+     * their name: the pattern of a file name (or of its download link) with that part.
+     */
+    public static String withRandomPart(String nameOrUrl, String extension) {
+        return Pattern.quote(nameOrUrl) + "_[A-Za-z0-9_-]{10}" + Pattern.quote(extension);
+    }
+
+    //the report zip whose name starts with the given one (without the random part)
+    public static Path reportZip(String name) throws IOException {
+        String pattern = withRandomPart(name, ".zip");
+        try (Stream<Path> files = Files.list(Paths.get(FileUtils.CSV_DIR))) {
+            return files.filter(file -> file.getFileName().toString().matches(pattern))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("No report file " + name + "_*.zip"));
+        }
     }
 
     /**

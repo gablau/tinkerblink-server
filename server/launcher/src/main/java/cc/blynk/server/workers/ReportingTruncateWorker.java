@@ -67,7 +67,9 @@ public class ReportingTruncateWorker implements Runnable {
         int counter = 0;
         try (DirectoryStream<Path> csvFolder = Files.newDirectoryStream(Paths.get(FileUtils.CSV_DIR), "*")) {
             for (Path csvFile : csvFolder) {
-                if (csvFile.getFileName().toString().endsWith(CSVGenerator.EXPORT_CSV_EXTENSION)
+                String name = csvFile.getFileName().toString();
+                //the CSV exports of the graphs and the zips of the reports (these were never deleted)
+                if ((name.endsWith(CSVGenerator.EXPORT_CSV_EXTENSION) || name.endsWith(".zip"))
                         && isOutdated(csvFile, now)) {
                     counter++;
                     Files.delete(csvFile);

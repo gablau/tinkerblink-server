@@ -32,13 +32,16 @@ import java.util.concurrent.TimeUnit;
 
 import static cc.blynk.integration.TestUtil.illegalCommandBody;
 import static cc.blynk.integration.TestUtil.ok;
+import static cc.blynk.integration.TestUtil.reportZip;
 import static cc.blynk.integration.TestUtil.sleep;
+import static cc.blynk.integration.TestUtil.withRandomPart;
 import static cc.blynk.server.core.model.widgets.ui.reporting.ReportOutput.CSV_FILE_PER_DEVICE_PER_PIN;
 import static cc.blynk.server.core.model.widgets.ui.reporting.ReportResult.OK;
 import static cc.blynk.server.core.protocol.enums.Response.QUOTA_LIMIT;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.matches;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -108,10 +111,10 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
-                eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
+                matches(withRandomPart("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename, ".zip")),
                 eq("Report name: OneTime Report<br>Period: One time"));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
@@ -119,8 +122,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.map.size());
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);
@@ -192,10 +194,10 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
-                eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
+                matches(withRandomPart("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename, ".zip")),
                 eq("Report name: OneTime Report<br>Period: One time"));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
@@ -203,8 +205,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.map.size());
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);
@@ -271,10 +272,10 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com,test2@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
-                eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
+                matches(withRandomPart("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename, ".zip")),
                 eq("Report name: OneTime Report<br>Period: One time"));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
@@ -282,8 +283,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.map.size());
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);
@@ -359,10 +359,10 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
-                eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
+                matches(withRandomPart("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename, ".zip")),
                 eq("Report name: OneTime Report<br>Period: One time"));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
@@ -370,8 +370,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.map.size());
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);
@@ -496,10 +495,10 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(OK, report.lastRunResult);
 
         String date = LocalDate.now(report.tzName).toString();
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         verify(holder.mailWrapper, timeout(3000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your one time OneTime Report is ready"),
-                eq("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename),
+                matches(withRandomPart("http://127.0.0.1:" + properties.getHttpPort() + "/" + filename, ".zip")),
                 eq("Report name: OneTime Report<br>Period: One time"));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
@@ -507,8 +506,7 @@ public class ReportingOneTimeTest extends ReportingTestBase {
         assertEquals(0, holder.reportScheduler.map.size());
         assertEquals(0, holder.reportScheduler.getActiveCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         String resultCsvString = readStringFromFirstZipEntry(result);
         assertNotNull(resultCsvString);

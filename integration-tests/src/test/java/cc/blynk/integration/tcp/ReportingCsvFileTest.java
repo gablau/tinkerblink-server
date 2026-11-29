@@ -31,13 +31,16 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import static cc.blynk.integration.TestUtil.ok;
+import static cc.blynk.integration.TestUtil.reportZip;
 import static cc.blynk.integration.TestUtil.sleep;
+import static cc.blynk.integration.TestUtil.withRandomPart;
 import static cc.blynk.server.core.model.widgets.ui.reporting.ReportOutput.CSV_FILE_PER_DEVICE;
 import static cc.blynk.server.core.model.widgets.ui.reporting.ReportOutput.CSV_FILE_PER_DEVICE_PER_PIN;
 import static cc.blynk.server.core.model.widgets.ui.reporting.ReportOutput.MERGED_CSV;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.matches;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
@@ -105,18 +108,17 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = reportDay(now, report);
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
-                eq(downloadUrl),
+                matches(withRandomPart(downloadUrl, ".zip")),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         ZipFile zipFile = new ZipFile(result.toString());
 
@@ -187,18 +189,17 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = reportDay(now, report);
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
-                eq(downloadUrl),
+                matches(withRandomPart(downloadUrl, ".zip")),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         ZipFile zipFile = new ZipFile(result.toString());
 
@@ -277,18 +278,17 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = reportDay(now, report);
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
-                eq(downloadUrl),
+                matches(withRandomPart(downloadUrl, ".zip")),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         ZipFile zipFile = new ZipFile(result.toString());
 
@@ -374,18 +374,17 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = reportDay(now, report);
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
-                eq(downloadUrl),
+                matches(withRandomPart(downloadUrl, ".zip")),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         ZipFile zipFile = new ZipFile(result.toString());
 
@@ -469,18 +468,17 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = reportDay(now, report);
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
-                eq(downloadUrl),
+                matches(withRandomPart(downloadUrl, ".zip")),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         ZipFile zipFile = new ZipFile(result.toString());
 
@@ -562,18 +560,17 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = reportDay(now, report);
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
-                eq(downloadUrl),
+                matches(withRandomPart(downloadUrl, ".zip")),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         ZipFile zipFile = new ZipFile(result.toString());
 
@@ -663,18 +660,17 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = reportDay(now, report);
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
-                eq(downloadUrl),
+                matches(withRandomPart(downloadUrl, ".zip")),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         ZipFile zipFile = new ZipFile(result.toString());
 
@@ -757,18 +753,17 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = reportDay(now, report);
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
-                eq(downloadUrl),
+                matches(withRandomPart(downloadUrl, ".zip")),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         ZipFile zipFile = new ZipFile(result.toString());
 
@@ -851,18 +846,17 @@ public class ReportingCsvFileTest extends ReportingTestBase {
         assertEquals((double) now, report.nextReportAt, 2000);
 
         String date = reportDay(now, report);
-        String filename = getUserName() + "_report_" + report.id + "_" + date + ".zip";
+        String filename = getUserName() + "_report_" + report.id + "_" + date;
         String downloadUrl = "http://127.0.0.1:" + properties.getHttpPort() + "/" + filename;
         verify(holder.mailWrapper, timeout(6000)).sendReportEmail(eq("test@gmail.com"),
                 eq("Your daily DailyReport is ready"),
-                eq(downloadUrl),
+                matches(withRandomPart(downloadUrl, ".zip")),
                 eq("Report name: DailyReport<br>Period: Daily, at " + localTime));
         sleep(200);
         assertEquals(1, holder.reportScheduler.getCompletedTaskCount());
         assertEquals(2, holder.reportScheduler.getTaskCount());
 
-        Path result = Paths.get(FileUtils.CSV_DIR,
-                getUserName() + "_report_" + report.id + "_" + date + ".zip");
+        Path result = reportZip(filename);
         assertTrue(Files.exists(result));
         ZipFile zipFile = new ZipFile(result.toString());
 

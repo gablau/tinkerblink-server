@@ -196,8 +196,14 @@ public final class FileUtils {
         }
     }
 
+    //report zips and CSV exports are downloaded without login from the link of their mail: a random part
+    //makes their name impossible to guess (the email, the ids and the date are not secret)
+    public static String randomNamePart() {
+        return TokenGeneratorUtil.generateNewToken().substring(0, 10);
+    }
+
     public static Path getUserReportDir(String email, int reportId, String date) {
-        return Paths.get(FileUtils.CSV_DIR, email + "_report_" + reportId + "_" + date);
+        return Paths.get(FileUtils.CSV_DIR, email + "_report_" + reportId + "_" + date + "_" + randomNamePart());
     }
 
     public static String getUserStorageDir(String email, String appName) {

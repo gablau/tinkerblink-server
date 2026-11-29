@@ -3,6 +3,7 @@ package cc.blynk.server.core.dao;
 import cc.blynk.server.core.model.DataStream;
 import cc.blynk.server.core.model.auth.User;
 import cc.blynk.server.core.model.enums.PinType;
+import cc.blynk.utils.FileUtils;
 import cc.blynk.server.core.model.widgets.outputs.graph.GraphGranularityType;
 import cc.blynk.server.core.protocol.exceptions.NoDataException;
 import io.netty.util.CharsetUtil;
@@ -25,6 +26,7 @@ import static cc.blynk.utils.FileUtils.writeBufToCsv;
  * The Blynk Project.
  * Created by Dmitriy Dumanskiy.
  * Created on 08.03.17.
+ * Modified by Gabriele Lauricella, 2026.
  */
 public class CSVGenerator {
 
@@ -73,10 +75,10 @@ public class CSVGenerator {
 
     public static final String EXPORT_CSV_EXTENSION = ".csv.gz";
 
-    //"%s_%s_%c%d.csv.gz"
+    //"<email>_<dashId>_<deviceId>_<pin>_<millis>_<random>.csv.gz"
     private static String format(String email, int dashId, int deviceId, PinType pinType, short pin) {
         long now = System.currentTimeMillis();
         return email + "_" + dashId + "_" + deviceId + "_"
-                + pinType.pintTypeChar + pin + "_" + now + EXPORT_CSV_EXTENSION;
+                + pinType.pintTypeChar + pin + "_" + now + "_" + FileUtils.randomNamePart() + EXPORT_CSV_EXTENSION;
     }
 }
