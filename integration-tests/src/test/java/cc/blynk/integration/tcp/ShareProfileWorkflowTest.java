@@ -231,6 +231,29 @@ public class ShareProfileWorkflowTest extends SingleServerInstancePerTest {
         shared.stop();
     }
 
+    //wrong share tokens count as failed logins: after login.attempts.max the right one is refused too
+    @Test
+    public void shareLoginBlockedAfterTooManyFailures() throws Exception {
+        clientPair.appClient.send("getShareToken 1");
+        String token = clientPair.appClient.getBody();
+
+        holder.props.setProperty("login.attempts.max", "3");
+        try {
+            TestAppClient shared = new TestAppClient(properties);
+            shared.start();
+            for (int i = 1; i <= 3; i++) {
+                shared.send("shareLogin " + getUserName() + " WrongShareToken000000000000000 Android 24");
+                shared.verifyResult(notAllowed(i));
+            }
+            shared.send("shareLogin " + getUserName() + " " + token + " Android 24");
+            shared.verifyResult(notAllowed(4));
+            shared.stop();
+        } finally {
+            holder.props.setProperty("login.attempts.max", "100000");
+            holder.loginAttemptLimiter.clear();
+        }
+    }
+
     @Test
     public void getShareMultipleTokensAndLoginViaIt() throws Exception {
         clientPair.appClient.send("getShareToken 1");

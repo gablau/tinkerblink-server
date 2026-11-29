@@ -53,6 +53,7 @@ import java.util.Map;
 
 import static cc.blynk.integration.TestUtil.invalidToken;
 import static cc.blynk.integration.TestUtil.ok;
+import static cc.blynk.server.core.protocol.enums.Response.NOT_ALLOWED;
 import static cc.blynk.server.core.protocol.enums.Response.USER_NOT_AUTHENTICATED;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -182,6 +183,41 @@ public class AdminApiTest extends BaseTest {
         }
         //the session of the administrator who made the changes is still valid
         assertEquals(200, call(new HttpGet(api + "/users")).status);
+    }
+
+    //wrong passwords on the panel login count as failed logins, for the panel and for the app: the limit
+    //is per client address, whatever the channel
+    @Test
+    public void adminLoginBlockedAfterTooManyFailuresAlsoForTheApp() throws Exception {
+        holder.props.setProperty("login.attempts.max", "3");
+        try {
+            for (int i = 0; i < 3; i++) {
+                assertFalse(loginGivesSession(ADMIN, "wrong-pass"));
+            }
+            //blocked even with the right password
+            assertFalse(loginGivesSession(ADMIN, ADMIN_PASS));
+
+            TestAppClient app = new TestAppClient(properties);
+            app.start();
+            app.login(getUserName(), "1", "Android", "2.27.34");
+            app.verifyResult(new ResponseMessage(1, NOT_ALLOWED));
+            app.stop();
+        } finally {
+            holder.props.setProperty("login.attempts.max", "100000");
+            holder.loginAttemptLimiter.clear();
+        }
+        assertTrue(loginGivesSession(ADMIN, ADMIN_PASS));
+    }
+
+    private boolean loginGivesSession(String email, String password) throws Exception {
+        HttpPost post = new HttpPost(String.format("https://localhost:%s/admin/login", properties.getHttpsPort()));
+        post.setEntity(new UrlEncodedFormEntity(List.<NameValuePair>of(
+                new BasicNameValuePair("email", email),
+                new BasicNameValuePair("password", SHA256Util.makeHash(password, email)))));
+        try (CloseableHttpClient browser = newClient(); CloseableHttpResponse response = browser.execute(post)) {
+            assertEquals(301, response.getStatusLine().getStatusCode());
+            return response.getFirstHeader("set-cookie") != null;
+        }
     }
 
     @Test
