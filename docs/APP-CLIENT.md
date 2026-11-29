@@ -15,8 +15,9 @@ and the original app 2.27.34 works unchanged. Response codes mentioned below:
 
 - TLS 1.2 and 1.3; the server prefers ECDHE with AES-GCM. It also accepts older suites, which the
   ESP8266 devices need.
-- In production nginx sits in front, with a real certificate (Let's Encrypt), on port 443.
-- The test server uses a certificate signed by a local CA (see "Local test server").
+- Behind a reverse proxy (nginx) the apps can use port 443 with a real certificate: see
+  [DEPLOY.md](DEPLOY.md).
+- A test server needs a certificate the app accepts (see "Local test server").
 
 ## Accounts and login
 
@@ -142,7 +143,8 @@ by the server and stay only on the phone until the profile is loaded again.
 
 ## Local test server
 
-Startup and configuration in [DEPLOY.md](DEPLOY.md) and in `CLAUDE.md`. To connect an emulator:
+Build and startup in the [README](../README.md#build), configuration in [DEPLOY.md](DEPLOY.md). To
+connect an emulator:
 
 - address of the PC as seen from the emulator: `10.0.2.2` (Android Studio), `10.0.3.2`
   (Genymotion); from a real phone the PC's LAN IP, with the server listening on that address

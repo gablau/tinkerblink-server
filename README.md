@@ -70,6 +70,10 @@ mvn clean package -DskipTests
 The server jar is `server/launcher/target/server-0.51.0.jar`. Add `-DskipUi` to skip the admin
 panel build when working only on the Java code (the jar is then built without the panel).
 
+If the system JDK or Maven is older, unpack a JDK 21 (`jdk-21*`) and a Maven 3.9
+(`apache-maven-3.9*`) in `buildtools/` (ignored by git) and run `source setenv.sh` in the shell
+first: it puts them in front of the PATH.
+
 `scripts/check-vulnerabilities.sh` checks the libraries in the jar and the panel's npm packages
 against the [OSV](https://osv.dev) database (needs Internet; exits with 1 when it finds any).
 
