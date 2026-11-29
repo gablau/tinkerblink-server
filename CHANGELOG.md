@@ -104,6 +104,8 @@ get an answer, so old clients don't break.
   that keeps webhooks away from the local network.
 - Failed logins from IPv6 are counted by /64 prefix: a client usually has a whole /64 and could
   change address at every attempt.
+- Clone codes (QR) of the projects work for 30 days: their files are deleted afterwards. Before,
+  they were never deleted and an old QR kept working.
 - `mail.properties` requires STARTTLS by default (`mail.smtp.starttls.required=true`): whoever was
   in the middle could remove it and read the SMTP password in clear. A relay without TLS in the
   LAN needs `mail.smtp.starttls.required=false`.

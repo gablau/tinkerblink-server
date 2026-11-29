@@ -60,6 +60,9 @@ final class JobLauncher {
 
         scheduler.scheduleAtFixedRate(holder.tokenManager::clearTemporaryTokens, 7, 1, DAYS);
 
+        //clone codes (QR) of the projects work for 30 days, then their files are deleted
+        scheduler.scheduleAtFixedRate(() -> holder.fileManager.deleteOldClones(DAYS.toMillis(30)), 1, 24, HOURS);
+
         //running once every 3 day
         //todo could be removed?
         var reportingDataDiskCleaner =

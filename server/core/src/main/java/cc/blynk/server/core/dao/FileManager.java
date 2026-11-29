@@ -15,6 +15,7 @@ import org.apache.logging.log4j.Logger;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -272,5 +273,28 @@ public class FileManager {
             log.warn("Didn't find cloned project on disk. Path {}. Reason {}", path.toString(), e.getMessage());
         }
         return null;
+    }
+
+    /**
+     * Deletes the clones older than the given age: a clone code (QR) works as long as its file exists,
+     * and nothing deleted them. Returns how many were deleted.
+     */
+    public int deleteOldClones(long maxAgeMillis) {
+        long limit = System.currentTimeMillis() - maxAgeMillis;
+        int deleted = 0;
+        try (DirectoryStream<Path> clones = Files.newDirectoryStream(Paths.get(cloneDataDir))) {
+            for (Path clone : clones) {
+                if (Files.isRegularFile(clone) && Files.getLastModifiedTime(clone).toMillis() < limit) {
+                    Files.delete(clone);
+                    deleted++;
+                }
+            }
+        } catch (IOException e) {
+            log.error("Error deleting old clones. {}", e.getMessage());
+        }
+        if (deleted > 0) {
+            log.info("Deleted {} old clones.", deleted);
+        }
+        return deleted;
     }
 }
