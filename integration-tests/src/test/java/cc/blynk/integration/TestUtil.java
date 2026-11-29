@@ -45,6 +45,7 @@ import java.nio.file.attribute.FileAttribute;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -300,12 +301,13 @@ public final class TestUtil {
         return Pattern.quote(nameOrUrl) + "_[A-Za-z0-9_-]{10}" + Pattern.quote(extension);
     }
 
-    //the report zip whose name starts with the given one (without the random part)
+    //the report zip whose name starts with the given one (without the random part): the newest, as the
+    //zips of earlier tests of the same fork (same user, report id and day) stay in the folder
     public static Path reportZip(String name) throws IOException {
         String pattern = withRandomPart(name, ".zip");
         try (Stream<Path> files = Files.list(Paths.get(FileUtils.CSV_DIR))) {
             return files.filter(file -> file.getFileName().toString().matches(pattern))
-                    .findFirst()
+                    .max(Comparator.comparingLong(file -> file.toFile().lastModified()))
                     .orElseThrow(() -> new AssertionError("No report file " + name + "_*.zip"));
         }
     }
