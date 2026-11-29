@@ -112,6 +112,20 @@ location / {
 
 Adapt it to your current configuration: what matters is `X-Real-IP` and the `/admin` block.
 
+**`proxy_set_header X-Real-IP $remote_addr;` is required**, in every `location` that reaches the
+server. The server trusts the `X-Real-IP` and `X-Forwarded-For` headers of connections from
+loopback (nginx on the same machine) and of `trusted.proxies`, and nginx passes the headers of the
+client as they are unless it sets them itself. Without that line a client could send its own
+`X-Real-IP` and choose the address the server sees: a new one at every attempt to get around the
+login limit, or a private one if `/admin` were ever proxied. `X-Forwarded-For` alone is not
+enough: the server reads `X-Real-IP` first. Check it after a login that goes through nginx (over
+WebSocket: Node-RED, or an app on `/dashws`): the "last login" address of the user in the admin
+panel must be the public address of the client, not 127.0.0.1. The original app connects to port
+9443 directly and is not affected.
+
+Any other process on the server machine is trusted as well: do not run untrusted services that
+could connect to port 9443 from loopback on behalf of others.
+
 Firewall: port 9443 stays open (original app and devices over TLS), port 8080 only from the LAN.
 
 ## 6. systemd service
